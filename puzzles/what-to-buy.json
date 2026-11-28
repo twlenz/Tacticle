@@ -7,15 +7,13 @@
   "author": "Tommy",
   "map": "world_war_ii_classic",
   "ruleset": "1942",
-  "difficulty": "medium",
+  "difficulty": "hard",
   "playable": [
     "japan",
     "japan_sea_zone",
     "kwangtung",
-    "kwangtung_sea_zone",
     "manchuria",
-    "soviet_far_east",
-    "soviet_far_east_sea_zone"
+    "soviet_far_east"
   ],
   "maxTurns": 4,
   "winCheck": "turnEnd",
@@ -71,7 +69,7 @@
     "manchuria": {
       "units": {
         "Soviet Union": {
-          "infantry": 4,
+          "infantry": 3,
           "aaa": 2
         }
       },
@@ -102,5 +100,5 @@
       ]
     }
   ],
-  "edited": "2026-11-28T20:42:34.050Z"
+  "edited": "2026-11-28T20:58:20.391Z"
 }
