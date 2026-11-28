@@ -7,8 +7,7 @@
       "map": "world_war_ii_v5_1942_second_edition",
       "ruleset": "1942",
       "maxTurns": 2,
-      "difficulty": "medium",
-      "edited": "2026-11-26T04:42:12.000Z"
+      "difficulty": "medium"
     },
     {
       "id": "desert-sweep",
@@ -17,8 +16,7 @@
       "map": "world1942",
       "ruleset": "1942",
       "maxTurns": 3,
-      "difficulty": "medium",
-      "edited": "2026-11-26T02:39:21.000Z"
+      "difficulty": "medium"
     },
     {
       "id": "east-african-sweep",
@@ -27,8 +25,7 @@
       "map": "world_at_war",
       "ruleset": "1942",
       "maxTurns": 3,
-      "difficulty": "easy",
-      "edited": "2026-11-18T06:30:59.000Z"
+      "difficulty": "easy"
     },
     {
       "id": "hong-kong",
@@ -37,8 +34,7 @@
       "map": "world_at_war",
       "ruleset": "1942",
       "maxTurns": 3,
-      "difficulty": "medium",
-      "edited": "2026-11-22T02:23:54.000Z"
+      "difficulty": "medium"
     },
     {
       "id": "india-s-moment",
@@ -47,8 +43,7 @@
       "map": "world_war_ii_classic",
       "ruleset": "1942",
       "maxTurns": 1,
-      "difficulty": "hard",
-      "edited": "2026-11-20T04:49:48.000Z"
+      "difficulty": "hard"
     },
     {
       "id": "karelian-front",
@@ -57,8 +52,7 @@
       "map": "total_world_war",
       "ruleset": "1942",
       "maxTurns": 4,
-      "difficulty": "easy",
-      "edited": "2026-11-18T06:30:59.000Z"
+      "difficulty": "easy"
     },
     {
       "id": "malayan-gambit",
@@ -67,8 +61,7 @@
       "map": "total_world_war",
       "ruleset": "1942",
       "maxTurns": 2,
-      "difficulty": "medium",
-      "edited": "2026-11-26T04:12:26.000Z"
+      "difficulty": "medium"
     },
     {
       "id": "moscow-gambit",
@@ -77,8 +70,7 @@
       "map": "world1942",
       "ruleset": "1942",
       "maxTurns": 3,
-      "difficulty": "medium",
-      "edited": "2026-11-18T06:15:08.000Z"
+      "difficulty": "medium"
     },
     {
       "id": "over-the-salween",
@@ -87,8 +79,7 @@
       "map": "total_world_war",
       "ruleset": "1942",
       "maxTurns": 3,
-      "difficulty": "hard",
-      "edited": "2026-11-18T06:30:59.000Z"
+      "difficulty": "hard"
     },
     {
       "id": "over-there",
@@ -97,8 +88,7 @@
       "map": "world_war_ii_v5_1942_second_edition",
       "ruleset": "1942",
       "maxTurns": 4,
-      "difficulty": "medium",
-      "edited": "2026-11-22T02:23:54.000Z"
+      "difficulty": "medium"
     },
     {
       "id": "ponape-landing",
@@ -107,48 +97,7 @@
       "map": "world_at_war",
       "ruleset": "1942",
       "maxTurns": 3,
-      "difficulty": "medium",
-      "edited": "2026-11-18T06:30:59.000Z"
-    },
-    {
-      "id": "road-to-cairo",
-      "file": "puzzles/road-to-cairo.json",
-      "title": "Road to Cairo",
-      "map": "total_world_war",
-      "ruleset": "1942",
-      "maxTurns": 4,
-      "difficulty": "medium",
-      "edited": "2026-11-18T06:30:59.000Z"
-    },
-    {
-      "id": "smolensk-counteroffensive",
-      "file": "puzzles/smolensk-counteroffensive.json",
-      "title": "Smolensk Counteroffensive",
-      "map": "total_world_war",
-      "ruleset": "1942",
-      "maxTurns": 2,
-      "difficulty": "hard",
-      "edited": "2026-11-18T06:30:59.000Z"
-    },
-    {
-      "id": "tobruk",
-      "file": "puzzles/tobruk.json",
-      "title": "Tobruk",
-      "map": "total_world_war",
-      "ruleset": "1942",
-      "maxTurns": 2,
-      "difficulty": "hard",
-      "edited": "2026-11-26T02:39:21.000Z"
-    },
-    {
-      "id": "vyborg-thrust",
-      "file": "puzzles/vyborg-thrust.json",
-      "title": "Vyborg Thrust",
-      "map": "world_at_war",
-      "ruleset": "1942",
-      "maxTurns": 2,
-      "difficulty": "medium",
-      "edited": "2026-11-18T06:30:59.000Z"
+      "difficulty": "medium"
     },
     {
       "id": "pooptest",
@@ -157,7 +106,43 @@
       "map": "world_war_ii_v5_1942_second_edition",
       "ruleset": "1942",
       "maxTurns": 4,
-      "edited": "2026-11-28T04:25:03.894Z"
+      "difficulty": "medium"
+    },
+    {
+      "id": "road-to-cairo",
+      "file": "puzzles/road-to-cairo.json",
+      "title": "Road to Cairo",
+      "map": "total_world_war",
+      "ruleset": "1942",
+      "maxTurns": 4,
+      "difficulty": "medium"
+    },
+    {
+      "id": "smolensk-counteroffensive",
+      "file": "puzzles/smolensk-counteroffensive.json",
+      "title": "Smolensk Counteroffensive",
+      "map": "total_world_war",
+      "ruleset": "1942",
+      "maxTurns": 2,
+      "difficulty": "hard"
+    },
+    {
+      "id": "tobruk",
+      "file": "puzzles/tobruk.json",
+      "title": "Tobruk",
+      "map": "total_world_war",
+      "ruleset": "1942",
+      "maxTurns": 2,
+      "difficulty": "hard"
+    },
+    {
+      "id": "vyborg-thrust",
+      "file": "puzzles/vyborg-thrust.json",
+      "title": "Vyborg Thrust",
+      "map": "world_at_war",
+      "ruleset": "1942",
+      "maxTurns": 2,
+      "difficulty": "medium"
     }
   ]
 }
