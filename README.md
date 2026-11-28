@@ -361,7 +361,7 @@ Rule sets are chosen per puzzle. The default is **1942 Second Edition**:
 | Destroyer | 8 | 2 | 2 | 2 | cancels submarine abilities; lets its side's aircraft hit subs |
 | Cruiser | 12 | 3 | 3 | 2 | shore bombardment |
 | Carrier | 14 | 1 | 2 | 2 | holds 2 fighters |
-| Battleship | 20 | 4 | 4 | 2 | two hits, repaired at the end of its owner's turn; shore bombardment |
+| Battleship | 20 | 4 | 4 | 2 | two hits, repaired as soon as a battle it survives ends; shore bombardment |
 | Transport | 7 | 0 | 0 | 2 | 2 infantry or 1 infantry + 1 other; defenceless, taken last |
 | Factory | 15 | – | – | – | produces up to the territory's IPC value; captured |
 
@@ -384,6 +384,10 @@ Checked against the 1942 Second Edition rulebook:
   happens then. On a later turn, a power whose ships share a sea zone with enemy surface
   warships must fight there or move away (p. 9). Ships left there are in a battle when combat
   move ends, and the combat-move panel warns about it.
+- **Fighters landing on a new carrier**: a fighter may end its noncombat move in a sea zone,
+  hostile or not, where it will land on an aircraft carrier bought this turn. The zone must be
+  next to an industrial complex you can place from, and have had no combat this turn. If no
+  carrier is placed there, the fighter is lost when placement ends (the page warns first).
 - **Submarines** (pp. 16, 30): each round starts with the surprise strike (attacker's subs
   hit on 2, then defender's on 1; hits are removed before anyone fires back) or submerging.
   Attacker and defender may both submerge; the player decides with the buttons, the computer

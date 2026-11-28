@@ -468,6 +468,7 @@
       this.s.phase = this.sc.purchase === false ? 'combatMove' : 'purchase';
       this.s.buy = {};
       this.s.battles = [];
+      this.s.fought = [];
       this.s.battle = null;
       this.s.startOwned = {};
       for (const id of Object.keys(this.s.terr)) {
@@ -494,6 +495,8 @@
       if (s.phase === 'combatMove') {
         s.battles = this.findBattles();
         s.battleCount = s.battles.length;
+        s.fought = s.battles.slice(); // where combat happens this turn
+
         s.phase = 'combat';
         if (!s.battles.length) s.phase = 'noncombatMove';
         return { ok: true };
@@ -517,8 +520,10 @@
         return { ok: true, lost };
       }
       if (s.phase === 'place') {
+        // fighters waiting at sea for a new carrier that was not placed there are lost now
+        const lost = this.crashAir();
         this.endTurn();
-        return { ok: true };
+        return { ok: true, lost };
       }
       return { ok: false, error: 'Unknown phase' };
     }
@@ -795,7 +800,8 @@
         const hostile = this.enemies(to, p).length > 0;
         if (combat) {
           if (!hostile && !this.friendlyOwner(to, p) && !toSea) return { error: 'Aircraft cannot capture territory' };
-        } else if (hostile && !this.enemies(to, p).every((e) => !this.blocksShips(e) && toSea)) {
+        } else if (hostile && !this.enemies(to, p).every((e) => !this.blocksShips(e) && toSea) &&
+          !(toSea && !d.bomber && this.newCarrierZones().has(to))) {
           return { error: 'Cannot move into enemy units now' };
         } else if (!toSea && !this.friendlyOwner(to, p)) return { error: 'Must stay in friendly territory' };
         if (d.bomber && toSea && !hostile) return { error: 'Bombers cannot land at sea' };
@@ -965,12 +971,34 @@
       if (left < 0) return false;
       const dist = this.airDist(at, Math.max(0, left));
       const carriers = d.bomber ? null : this._carrierZones(p, strict);
+      if (carriers && p === this.current()) for (const z of this.newCarrierZones()) carriers.add(z);
       for (const id of Object.keys(dist)) {
         if (this.B.isLand(id)) {
           if (this.friendlyOwner(id, p) && this.s.startOwned[id] && this.team(this.s.startOwned[id]) === this.team(p) && !this.enemies(id, p).length) return true;
         } else if (carriers && carriers.has(id)) return true;
       }
       return false;
+    }
+    /**
+     * Noncombat move only: sea zones where a carrier bought this turn could be placed, so fighters may
+     * end their move there to land on it (rulebook: even a hostile sea zone, if placing among enemy
+     * warships is allowed). The zone must be next to an industrial complex the power can place from and
+     * have had no combat this turn. Fighters there that have no carrier once placement ends are lost.
+     */
+    newCarrierZones() {
+      const out = new Set();
+      if (this.s.phase !== 'noncombatMove') return out;
+      const buy = this.s.buy || {};
+      if (!Object.keys(buy).some((k) => buy[k] > 0 && this.R.units[k] && this.R.units[k].carrierCapacity)) return out;
+      const p = this.current();
+      const fac = this.factories();
+      const fought = this.s.fought || [];
+      for (const id of this.B.playable) {
+        if (!this.B.isSea(id) || fought.includes(id)) continue;
+        if (this.hostileSurface(id, p) && !this.R.placeInHostileSea) continue;
+        if (this.B.adj[id].some((x) => fac[x] > 0)) out.add(id);
+      }
+      return out;
     }
     /** Sea zones where a friendly carrier is, or that one of the mover's carriers can still reach. */
     _carrierZones(p, strict) {
@@ -1102,11 +1130,13 @@
       this.log(`${newOwner === p ? p + ' captures' : p + ' liberates'} ${this.B.name(id)}${newOwner !== p ? ' for ' + newOwner : ''}`);
     }
 
-    /** Air units that cannot stay where they are are lost at the end of noncombat. */
+    /** Air units that cannot stay where they are are lost at the end of noncombat (fighters waiting for a new carrier: at the end of placement). */
     crashAir() {
       const p = this.current();
       const lost = [];
       const T = this.s.terr;
+      // at the end of noncombat, fighters waiting for a carrier still to be placed are checked after placement
+      const pending = this.newCarrierZones();
       for (const id of Object.keys(T)) {
         const air = T[id].u.filter((u) => u.o === p && this.def(u).domain === 'air');
         if (!air.length) continue;
@@ -1123,7 +1153,7 @@
           lost.push(...bombers.map((u) => ({ u, id })));
           need -= bombers.length;
           const fighters = air.filter((u) => !this.def(u).bomber);
-          let over = need - cap;
+          let over = pending.has(id) ? 0 : need - cap;
           for (const f of fighters) { if (over <= 0) break; lost.push({ u: f, id }); over--; }
         }
       }
@@ -1845,6 +1875,13 @@
         for (const u of air.slice(cap)) this._kill(u);
         void defTeam;
       }
+      // multi-hit ships that survive a battle are repaired as soon as it ends, on both sides, including
+      // ones that retreated
+      let repaired = 0;
+      for (const id of new Set([b.id, b.retreatedTo].filter(Boolean))) {
+        for (const u of this.units(id)) if (u.h && this.def(u).hp > 1) { u.h = 0; repaired++; }
+      }
+      if (repaired) b.lines.push(`${repaired} damaged ship${repaired === 1 ? '' : 's'} repaired`);
       b.result = result;
       b.over = true;
       b.need = 'done';

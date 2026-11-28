@@ -893,3 +893,68 @@ test('troops waiting to land sink with their transport even if the sea battle is
   g._kill(tr);
   for (const id of cargo) assert.equal(g.unit(id), null);
 });
+
+test('a battleship that survives a battle is repaired when the battle ends, on either side', () => {
+  const g = seaGame({ S1: { units: { Germany: { battleship: 1 } } }, S2: { units: { 'United Kingdom': { battleship: 1, destroyer: 1 } } } }, 5);
+  g.nextPhase();
+  assert.ok(g.move('S1', ids(g, 'S1', 'battleship'), 'S2').ok);
+  g.nextPhase();
+  assert.ok(g.startBattle('S2').ok);
+  let sawDamage = false;
+  let n = 0;
+  while (!g.s.battle.over && n++ < 200) {
+    const b = g.s.battle;
+    if (b.need === 'roll') g.battleRoll();
+    else if (b.need === 'casualties') { for (const side of ['A', 'D']) if (b.pend[side] && !b.picks[side]) g.battleAssign(side, g.casualtyChoice(side).auto); }
+    else if (b.need === 'decision') g.battleContinue();
+    if (g.units('S2').some((u) => u.t === 'battleship' && u.h)) sawDamage = true;
+  }
+  assert.ok(sawDamage, 'a battleship took a hit during the battle');
+  assert.ok(g.units('S2').filter((u) => u.t === 'battleship').every((u) => !u.h), 'survivors are repaired at once');
+});
+
+// ---- fighters landing on a carrier bought this turn (rulebook: even in a hostile sea zone)
+function newCarrierGame(over, buyCarrier) {
+  const g = seaGame(Object.assign({ S1: { units: { 'United Kingdom': { destroyer: 1 } } } }, over || {}));
+  if (buyCarrier !== false) assert.ok(g.buy('carrier', 1).ok !== false);
+  toPhase(g, 'noncombatMove');
+  return g;
+}
+test('noncombat: a fighter may end in a hostile sea zone next to its factory to land on a carrier bought this turn', () => {
+  const g = newCarrierGame();
+  const f = ids(g, 'A1', 'fighter');
+  const r = g.move('A1', f, 'S1');
+  assert.ok(r.ok, r.error);
+  assert.equal(g.strandedAir().length, 0, 'not lost at the end of noncombat');
+  toPhase(g, 'place');
+  assert.equal(g.unit(f[0]) && g.whereIs(f[0]), 'S1');
+  assert.equal(g.strandedAir().length, 1, 'lost unless the carrier is placed there');
+  assert.ok(g.place('carrier', 'S1').ok);
+  assert.equal(g.strandedAir().length, 0);
+  g.nextPhase();
+  assert.equal(g.whereIs(f[0]), 'S1', 'landed on the new carrier');
+});
+test('a fighter waiting for a new carrier that is not placed there is lost when placement ends', () => {
+  const g = newCarrierGame();
+  const f = ids(g, 'A1', 'fighter');
+  assert.ok(g.move('A1', f, 'S1').ok);
+  toPhase(g, 'place');
+  const r = g.nextPhase();
+  assert.equal(r.lost.length, 1);
+  assert.equal(g.unit(f[0]), null);
+});
+test('no new carrier, no factory next to the zone, or combat there this turn: the fighter cannot end there', () => {
+  let g = newCarrierGame({}, false);
+  assert.equal(g.checkMove('A1', ids(g, 'A1', 'fighter'), 'S1').ok, false, 'no carrier bought');
+  g = newCarrierGame({ S2: { units: { 'United Kingdom': { destroyer: 1 } } } });
+  assert.equal(g.checkMove('A1', ids(g, 'A1', 'fighter'), 'S2').ok, false, 'S2 is not next to a German factory');
+  // combat in S1 this turn
+  g = seaGame({ S1: { units: { 'United Kingdom': { battleship: 3 } } }, S2: { units: { Germany: { destroyer: 1 } } } });
+  g.buy('carrier', 1);
+  toPhase(g, 'combatMove');
+  assert.ok(g.move('S2', ids(g, 'S2', 'destroyer', 'Germany'), 'S1').ok);
+  g.nextPhase();
+  assert.ok(g.startBattle('S1').ok); g.autoResolve(); g.closeBattle();
+  toPhase(g, 'noncombatMove');
+  assert.equal(g.checkMove('A1', ids(g, 'A1', 'fighter'), 'S1').ok, false, 'combat happened there');
+});
