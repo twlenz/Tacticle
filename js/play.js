@@ -691,6 +691,8 @@
     }
     if (g.phase === 'place') {
       const left = Object.values(g.s.buy).reduce((a, b) => a + b, 0);
+      const lost = g.strandedAir();
+      if (lost.length && !await ask('Aircraft cannot land', `<p>${lost.length} fighter${lost.length === 1 ? ' is' : 's are'} waiting at sea for a new carrier that has not been placed there, and will be lost.</p>`, 'End Unit Placement', 'Keep placing')) return;
       if (left && !await ask('Units not placed', `<p>${left} unit${left === 1 ? ' is' : 's are'} not placed. They wait until your next turn.</p>`, 'End Unit Placement', 'Keep placing')) return;
       g.clearBorn();
     }
