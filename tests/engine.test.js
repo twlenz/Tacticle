@@ -893,3 +893,22 @@ test('troops waiting to land sink with their transport even if the sea battle is
   g._kill(tr);
   for (const id of cargo) assert.equal(g.unit(id), null);
 });
+
+test('a battleship that survives a battle is repaired when the battle ends, on either side', () => {
+  const g = seaGame({ S1: { units: { Germany: { battleship: 1 } } }, S2: { units: { 'United Kingdom': { battleship: 1, destroyer: 1 } } } }, 5);
+  g.nextPhase();
+  assert.ok(g.move('S1', ids(g, 'S1', 'battleship'), 'S2').ok);
+  g.nextPhase();
+  assert.ok(g.startBattle('S2').ok);
+  let sawDamage = false;
+  let n = 0;
+  while (!g.s.battle.over && n++ < 200) {
+    const b = g.s.battle;
+    if (b.need === 'roll') g.battleRoll();
+    else if (b.need === 'casualties') { for (const side of ['A', 'D']) if (b.pend[side] && !b.picks[side]) g.battleAssign(side, g.casualtyChoice(side).auto); }
+    else if (b.need === 'decision') g.battleContinue();
+    if (g.units('S2').some((u) => u.t === 'battleship' && u.h)) sawDamage = true;
+  }
+  assert.ok(sawDamage, 'a battleship took a hit during the battle');
+  assert.ok(g.units('S2').filter((u) => u.t === 'battleship').every((u) => !u.h), 'survivors are repaired at once');
+});

@@ -361,7 +361,7 @@ Rule sets are chosen per puzzle. The default is **1942 Second Edition**:
 | Destroyer | 8 | 2 | 2 | 2 | cancels submarine abilities; lets its side's aircraft hit subs |
 | Cruiser | 12 | 3 | 3 | 2 | shore bombardment |
 | Carrier | 14 | 1 | 2 | 2 | holds 2 fighters |
-| Battleship | 20 | 4 | 4 | 2 | two hits, repaired at the end of its owner's turn; shore bombardment |
+| Battleship | 20 | 4 | 4 | 2 | two hits, repaired as soon as a battle it survives ends; shore bombardment |
 | Transport | 7 | 0 | 0 | 2 | 2 infantry or 1 infantry + 1 other; defenceless, taken last |
 | Factory | 15 | – | – | – | produces up to the territory's IPC value; captured |
 

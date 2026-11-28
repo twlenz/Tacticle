@@ -1845,6 +1845,13 @@
         for (const u of air.slice(cap)) this._kill(u);
         void defTeam;
       }
+      // multi-hit ships that survive a battle are repaired as soon as it ends, on both sides, including
+      // ones that retreated
+      let repaired = 0;
+      for (const id of new Set([b.id, b.retreatedTo].filter(Boolean))) {
+        for (const u of this.units(id)) if (u.h && this.def(u).hp > 1) { u.h = 0; repaired++; }
+      }
+      if (repaired) b.lines.push(`${repaired} damaged ship${repaired === 1 ? '' : 's'} repaired`);
       b.result = result;
       b.over = true;
       b.need = 'done';
