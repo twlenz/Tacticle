@@ -1,0 +1,106 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "what-to-buy",
+  "title": "What to buy?",
+  "description": "",
+  "author": "Tommy",
+  "map": "world_war_ii_classic",
+  "ruleset": "1942",
+  "difficulty": "medium",
+  "playable": [
+    "japan",
+    "japan_sea_zone",
+    "kwangtung",
+    "kwangtung_sea_zone",
+    "manchuria",
+    "soviet_far_east",
+    "soviet_far_east_sea_zone"
+  ],
+  "maxTurns": 4,
+  "winCheck": "turnEnd",
+  "income": true,
+  "purchase": true,
+  "powers": {
+    "Japan": {
+      "team": "Axis",
+      "controller": "human",
+      "money": 12,
+      "income": 12
+    },
+    "Soviet Union": {
+      "team": "Allies",
+      "controller": "ai",
+      "money": 0,
+      "income": 0,
+      "incomeFixed": true
+    },
+    "United States": {
+      "team": "Allies",
+      "controller": "ai",
+      "money": 0
+    }
+  },
+  "turnOrder": [
+    "Soviet Union",
+    "Japan",
+    "United States"
+  ],
+  "setup": {
+    "japan_sea_zone": {
+      "units": {
+        "United States": {
+          "destroyer": 1,
+          "submarine": 1,
+          "battleship": 1
+        }
+      }
+    },
+    "japan": {
+      "units": {
+        "Japan": {
+          "tank": 1,
+          "infantry": 3,
+          "fighter": 2,
+          "factory": 1,
+          "aaa": 1
+        }
+      },
+      "owner": "Japan"
+    },
+    "manchuria": {
+      "units": {
+        "Soviet Union": {
+          "infantry": 4,
+          "aaa": 2
+        }
+      },
+      "owner": "Soviet Union"
+    },
+    "kwangtung": {
+      "units": {
+        "Japan": {
+          "infantry": 2
+        }
+      },
+      "owner": "Japan"
+    },
+    "soviet_far_east": {
+      "units": {
+        "Soviet Union": {
+          "infantry": 1
+        }
+      },
+      "owner": "Soviet Union"
+    }
+  },
+  "objectives": [
+    {
+      "type": "capture",
+      "territories": [
+        "manchuria"
+      ]
+    }
+  ],
+  "edited": "2026-11-28T20:42:34.050Z"
+}
