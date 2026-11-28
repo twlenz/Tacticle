@@ -111,6 +111,15 @@
       "edited": "2026-11-18T06:30:59.000Z"
     },
     {
+      "id": "pooptest",
+      "file": "puzzles/pooptest.json",
+      "title": "Untitled puzzle",
+      "map": "world_war_ii_v5_1942_second_edition",
+      "ruleset": "1942",
+      "maxTurns": 4,
+      "difficulty": "medium"
+    },
+    {
       "id": "road-to-cairo",
       "file": "puzzles/road-to-cairo.json",
       "title": "Road to Cairo",
