@@ -121,6 +121,16 @@
       "edited": "2026-11-28T04:25:03.894Z"
     },
     {
+      "id": "preserve-egypt",
+      "file": "puzzles/preserve-egypt.json",
+      "title": "Preserve Egypt",
+      "map": "world_war_ii_v5_1942_second_edition",
+      "ruleset": "1942",
+      "maxTurns": 1,
+      "difficulty": "medium",
+      "edited": "2026-11-30T18:49:51.962Z"
+    },
+    {
       "id": "road-to-cairo",
       "file": "puzzles/road-to-cairo.json",
       "title": "Road to Cairo",
@@ -167,16 +177,8 @@
       "map": "world_war_ii_classic",
       "ruleset": "1942",
       "maxTurns": 4,
+      "difficulty": "hard",
       "edited": "2026-11-30T17:48:54.683Z"
-    },
-    {
-      "id": "preserve-egypt",
-      "file": "puzzles/preserve-egypt.json",
-      "title": "Preserve Egypt",
-      "map": "world_war_ii_v5_1942_second_edition",
-      "ruleset": "1942",
-      "maxTurns": 1,
-      "edited": "2026-11-30T18:49:51.962Z"
     }
   ]
 }

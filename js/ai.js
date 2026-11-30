@@ -10,7 +10,8 @@
  *   noncombat - fighters land where they defend best; land units reinforce the
  *               most threatened valuable territories, else move toward the front
  *   place     - at the most threatened factory
- * It does not plan amphibious assaults.
+ * Amphibious: its capture objectives get every transport, every unit they can carry, direct attackers and
+ * bombarding warships (on its last chance, at any odds); other landings when the odds are good.
  *
  * Usage: const ai = new TacticleAI(game); while ((a = ai.step())) render(a);
  * step() returns null when it is not an AI decision (human turn or human casualty choice).
@@ -155,7 +156,14 @@
         g.s.battles = [];
       }
       if (g.phase === 'purchase') g.commitPurchase();
-      if (g.phase === 'place') g.clearBorn();
+      if (g.phase === 'place') {
+        // anything that still fits must be placed (the rest is refunded)
+        let guard = 0, t;
+        while ((t = g.placeableLeft()[0]) && guard++ < 200) {
+          const at = g.placeTargets(t)[0];
+          if (!g.place(t, at).ok) break;
+        }
+      }
       const ph = g.phase;
       const res = g.nextPhase();
       return { type: 'phase', from: ph, to: g.phase, lost: res.lost };
@@ -593,6 +601,8 @@
         const def = rest.reduce((a, x) => a + g.def(x).def, 0);
         return def >= keep[from];
       };
+      // the computer's own capture objectives come first: everything that can reach them, by land, air and sea
+      this._planObjectiveAssaults(used, committed, sit);
       // a strike: wiping out exposed units for little loss is worth it without the usual odds of taking the ground
       const strike = (o) => this.opts.strike > 0 && o.defLoss - o.attLoss >= this.opts.strike && o.defLoss >= 2.5 * Math.max(1, o.attLoss);
       for (let iter = 0; iter < 12; iter++) {
@@ -672,10 +682,153 @@
       return done.map((m) => ({ type: 'shown', ...m }));
     }
 
+    /** True when the computer still has territory to capture for its objectives (then transports go nowhere else). */
+    _objectiveFocus(sit) {
+      return !sit.forPlayer && (sit.opp || []).some((x) => x.id && x.type !== 'hold' && !x.met);
+    }
+    /** No later turn of the computer's side can still meet its objectives: a long shot beats no try. */
+    _lastChance() {
+      const g = this.g;
+      const team = g.team(g.current());
+      const order = g.s.order;
+      for (let i = g.s.turn + 1; i < order.length; i++) if (g.team(order[i]) === team) return false;
+      return g.s.round >= g.s.maxTurns;
+    }
+    /**
+     * Everything that can join an attack on land territory `to` this combat move: units that move there
+     * directly, every transport that can sail next to it with the strongest cargo it can pick up, and
+     * warships that can sail to a landing zone and bombard. Returns null when no land unit can get there.
+     */
+    _assaultPlan(to, used) {
+      const g = this.g;
+      const p = g.current();
+      const taken = new Set(used);
+      const extra = this._attackersFor(to, taken);
+      for (const c of extra) taken.add(c.u.id);
+      const landZones = g.B.adj[to].filter((z) => g.B.isSea(z) && g.B.playable.has(z) && !g.hostileSurface(z, p));
+      const loads = [];
+      if (landZones.length) {
+        const transports = [];
+        for (const z0 of g.B.playable) {
+          if (!g.B.isSea(z0)) continue;
+          for (const tr of g.units(z0)) {
+            if (tr.o !== p || !g.def(tr).transport || tr.unl || taken.has(tr.id) || !g.canUnitMove(tr, z0) && !landZones.includes(z0)) continue;
+            const z1 = landZones.includes(z0) ? z0 : landZones.find((z) => !g.route(tr, z0, z).error);
+            if (z1) transports.push({ tr, z0, z1 });
+          }
+        }
+        // loadable land units, strongest first; each transport takes the best that still fits
+        const pool = [];
+        for (const t of transports) {
+          if (t.tr.ml !== g.def(t.tr).move) continue; // loads only before the transport sails
+          for (const L of g.B.adj[t.z0]) {
+            if (!g.B.isLand(L) || !g.friendlyOwner(L, p)) continue;
+            for (const u of g.units(L)) {
+              const d = g.def(u);
+              if (u.o !== p || taken.has(u.id) || d.domain !== 'land' || d.infrastructure || d.aa || d.noCombatMove || !g.canUnitMove(u, L)) continue;
+              if (!pool.some((c) => c.u.id === u.id)) pool.push({ u, from: L });
+            }
+          }
+        }
+        pool.sort((a, b) => g.def(b.u).att - g.def(a.u).att || g.def(a.u).transportCost - g.def(b.u).transportCost);
+        for (const t of transports) {
+          const aboard = g.units(t.z0).filter((u) => u.tr === t.tr.id);
+          let space = g._space(t.tr, t.z0);
+          const units = [];
+          if (t.tr.ml === g.def(t.tr).move) {
+            for (const c of pool) {
+              if (taken.has(c.u.id) || !g.B.adj[t.z0].includes(c.from)) continue;
+              const cost = g.def(c.u).transportCost || 3;
+              if (cost <= space) { units.push(c); space -= cost; taken.add(c.u.id); }
+            }
+          }
+          if (!units.length && !aboard.length) continue;
+          taken.add(t.tr.id);
+          loads.push({ tr: t.tr, z0: t.z0, z1: t.z1, units, aboard });
+        }
+      }
+      const landers = loads.reduce((a, l) => a + l.units.length + l.aboard.length, 0);
+      if (!landers && !extra.some((c) => g.def(c.u).domain === 'land')) return null;
+      // warships that can reach a landing zone bombard the shore
+      const ships = [];
+      if (landers) {
+        const zones = [...new Set(loads.map((l) => l.z1))];
+        for (const z of g.B.playable) {
+          if (!g.B.isSea(z)) continue;
+          for (const u of g.units(z)) {
+            if (u.o !== p || taken.has(u.id) || !g.def(u).bombard || !g.canUnitMove(u, z)) continue;
+            const z1 = zones.includes(z) ? z : zones.find((y) => !g.route(u, z, y).error);
+            if (!z1) continue;
+            ships.push({ u, from: z, z1 });
+            taken.add(u.id);
+          }
+        }
+        if (g.R.bombardLimitedByLanders) ships.splice(landers);
+      }
+      const all = extra.map((c) => c.u).concat(...loads.map((l) => l.aboard.concat(l.units.map((c) => c.u))));
+      const foes = g.enemies(to, p).filter((e) => !g.def(e).infrastructure || g.def(e).aa);
+      let odds = { win: 1, attLoss: 0, defLoss: 0 };
+      if (foes.length) {
+        odds = E.simulate(count(all), count(foes), {
+          ruleset: g.R.id, trials: Math.max(this.opts.trials, 100), seed: (g.s.rng ^ hash('assault' + to)) | 0,
+          amphibious: landers > 0, bombard: ships.length ? count(ships.map((c) => c.u)) : null,
+        });
+      }
+      return { to, extra, loads, ships, odds, landers };
+    }
+    /** Carry out an assault plan: load, sail, bring up the bombarding ships, land, and move in the rest. */
+    _executeAssault(plan, used) {
+      const g = this.g;
+      const record = (from, to, uids, path) => { this._lastMoves = (this._lastMoves || []).concat([{ from, to, uids, path }]); };
+      const mv = (from, uids, to, opts) => {
+        if (!uids.length) return false;
+        const r = g.move(from, uids, to, opts);
+        if (r.ok) { record(from, to, uids, r.path); uids.forEach((id) => used.add(id)); }
+        return r.ok;
+      };
+      for (const l of plan.loads) {
+        const byFrom = {};
+        for (const c of l.units) (byFrom[c.from] = byFrom[c.from] || []).push(c.u.id);
+        for (const from of Object.keys(byFrom)) mv(from, byFrom[from], l.z0, { transport: l.tr.id });
+        if (l.z1 !== l.z0) mv(l.z0, [l.tr.id], l.z1);
+        else used.add(l.tr.id);
+      }
+      for (const c of plan.ships) { if (c.z1 !== c.from) mv(c.from, [c.u.id], c.z1); else used.add(c.u.id); }
+      for (const l of plan.loads) mv(l.z1, g.units(l.z1).filter((u) => u.tr === l.tr.id).map((u) => u.id), plan.to);
+      const ex = {};
+      for (const c of plan.extra) if (!used.has(c.u.id)) (ex[c.from] = ex[c.from] || []).push(c.u.id);
+      for (const from of Object.keys(ex)) mv(from, ex[from], plan.to);
+    }
+    /**
+     * The computer's capture objectives: throw everything that can reach each one at it, transports and all.
+     * On its last chance any odds will do; before that, the usual odds for what rides on the battle.
+     */
+    _planObjectiveAssaults(used, committed, sit) {
+      const g = this.g;
+      const p = g.current();
+      if (!this._objectiveFocus(sit)) return;
+      const last = this._lastChance();
+      const targets = [...new Set(sit.opp.filter((x) => x.id && x.type !== 'hold' && !x.met).map((x) => x.id))]
+        .filter((id) => g.B.isLand(id) && !g.friendlyOwner(id, p) && g.s.terr[id].o)
+        .map((id) => ({ id, bonus: this._objBonus(id, sit) }))
+        .sort((a, b) => b.bonus - a.bonus);
+      for (const t of targets) {
+        if (committed.has(t.id)) continue;
+        const plan = this._assaultPlan(t.id, used);
+        if (!plan) continue;
+        const need = last ? 0.005 : this._minOdds(t.bonus);
+        if (plan.odds.win < need) continue;
+        committed.add(t.id);
+        this._executeAssault(plan, used);
+      }
+    }
+
     /** Load transports, sail next to an enemy coast and land, when the odds are good. */
     _planAmphibious(used, committed) {
       const g = this.g;
       const p = g.current();
+      // while the computer's own capture objectives are open, transports go nowhere else
+      const focus = this._objectiveFocus(this._situation());
       const record = (from, to, uids, path) => { this._lastMoves = (this._lastMoves || []).concat([{ from, to, uids, path }]); };
       for (let iter = 0; iter < 3; iter++) {
         let best = null;
@@ -705,6 +858,7 @@
             if (!cargo.length) continue;
             for (const to of g.B.playable) {
               if (!g.B.isLand(to) || committed.has(to) || g.friendlyOwner(to, p) || !g.s.terr[to].o) continue;
+              if (focus && !this._objBonus(to, this._situation())) continue;
               const zones = g.B.adj[to].filter((z) => g.B.isSea(z) && !g.hostileSurface(z, p));
               let z1 = null;
               for (const z of zones) {
