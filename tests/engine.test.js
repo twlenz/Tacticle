@@ -1034,3 +1034,11 @@ test('a new carrier must be placed where a fighter is waiting for it', () => {
   assert.match(r.error, /waiting/);
   assert.ok(g.place('carrier', 'S1').ok);
 });
+
+test('default casualties take the infantry that artillery does not support first', () => {
+  const R = require('../js/rulesets.js').get('1942');
+  const units = [{ id: 1, t: 'infantry' }, { id: 2, t: 'infantry' }, { id: 3, t: 'infantry' }, { id: 4, t: 'artillery' }];
+  // one artillery supports infantry 1 (the lowest id); hits fall on 2 and 3 first
+  assert.deepEqual(E.autoPicks(R, units, { any: 2, notAir: 0, notSub: 0 }, 'A', {}).sort(), [2, 3]);
+  assert.deepEqual(E.autoPicks(R, units, { any: 3, notAir: 0, notSub: 0 }, 'A', {}).sort(), [1, 2, 3]);
+});

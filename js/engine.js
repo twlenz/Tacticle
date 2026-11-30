@@ -169,9 +169,17 @@
       for (let k = 0; k < hp(d) - (u.h || 0); k++) pool.push({ u, k });
     }
     const round = (opts && opts.round) || 1;
+    // attacking infantry paired with artillery (the lowest ids, as the battle window shows them) go after
+    // the unpaired ones: the same loss, but the rows read more naturally
+    const paired = new Set();
+    if (role === 'A') {
+      let art = supportCount(R, units, role).art;
+      for (const u of units.slice().sort((x, y) => x.id - y.id)) if (art > 0 && R.units[u.t].supportable && R.units[u.t].att > 0) { paired.add(u.id); art--; }
+    }
+    const score = (p) => keepScore(R, p.u, role, round) + (paired.has(p.u.id) ? 0.005 : 0) + (p.k === 0 ? 0 : 0.01 + (hp(R.units[p.u.t]) > 1 ? 30 : 0));
     pool.sort((a, b) => {
-      const sa = a.k === 0 ? keepScore(R, a.u, role, round) : keepScore(R, a.u, role, round) + 0.01 + (hp(R.units[a.u.t]) > 1 ? 30 : 0);
-      const sb = b.k === 0 ? keepScore(R, b.u, role, round) : keepScore(R, b.u, role, round) + 0.01 + (hp(R.units[b.u.t]) > 1 ? 30 : 0);
+      const sa = score(a);
+      const sb = score(b);
       return sa - sb || a.u.id - b.u.id;
     });
     const picks = [];

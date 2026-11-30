@@ -457,7 +457,8 @@
   }
   function renderHeader() {
     $('hdrTitle').textContent = (A.sc.id ? A.sc.id + ' · ' : '') + (A.sc.title || 'Untitled');
-    $('saveState').textContent = dirty() ? '● unsaved changes' : 'saved';
+    // the schedule page has nothing to say "saved" about unless changes really reach the files
+    $('saveState').textContent = A.page === 'schedule' && !A.server && !A.dir ? '' : dirty() ? '● unsaved changes' : 'saved';
     $('bUndo').disabled = !A.hist.length;
     $('bRedo').disabled = !A.fut.length;
   }
@@ -652,7 +653,7 @@
     if (A.page === 'select') leftSelect(body);
     else if (A.page === 'edit') ({ territories: subTerritories, owners: subOwners, units: subUnits, objectives: subObjectives, test: subTest })[A.sub](body);
     else body.innerHTML = A.page === 'schedule'
-      ? '<p class="hint" style="padding:12px">Choose which saved puzzle players get each day. Changes save as you make them.</p>'
+      ? `<p class="hint" style="padding:12px">Choose which saved puzzle players get each day. ${A.server || A.dir ? 'Changes save as you make them.' : 'With no local server or connected folder, changes are kept in this browser until you download schedule.json.'}</p>`
       : '<p class="hint" style="padding:12px">Open, save, download and delete puzzle files.</p>';
     if (A.page === 'schedule' || A.page === 'files') {
       page.innerHTML = '<div class="wide" id="pageIn"></div>';
