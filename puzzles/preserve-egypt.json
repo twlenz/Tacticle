@@ -20,7 +20,7 @@
     "trans_jordan"
   ],
   "maxTurns": 1,
-  "winCheck": "roundEnd",
+  "winCheck": "turnEnd",
   "income": true,
   "purchase": true,
   "powers": {
@@ -134,7 +134,7 @@
       ]
     }
   ],
-  "edited": "2026-11-30T18:47:33.320Z",
+  "edited": "2026-11-30T18:49:51.962Z",
   "balance": {
     "winRate": 1,
     "games": 30,
