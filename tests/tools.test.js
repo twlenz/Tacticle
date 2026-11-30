@@ -399,3 +399,45 @@ test('win-probability model: features, a trained model, and probabilities that f
   h.s.phase = 'gameOver'; h.s.result = { won: false };
   assert.equal(V.predict(h), 0);
 });
+
+// ---- endgame planning (see AI _stageForObjectives, _planHold)
+test('AI: one turn before its last chance, units two moves from its objective move into reach', () => {
+  const { map, scenario } = require('./fixture.js');
+  const sc = scenario({
+    maxTurns: 2, turnOrder: ['Germany', 'Soviet Union'],
+    objectives: [{ type: 'capture', territories: ['N'] }, { type: 'capture', side: 'opponent', territories: ['A1'] }],
+    setup: Object.assign(scenario().setup, {
+      A1: { owner: 'Germany', units: { Germany: { infantry: 1, factory: 1 } } }, A2: { owner: 'Germany', units: {} }, A3: { owner: 'Germany', units: { Germany: { infantry: 3 } } },
+      B2: { owner: 'Soviet Union', units: { 'Soviet Union': { infantry: 3, factory: 1 } } }, S1: { units: {} },
+    }),
+  });
+  const g = E.Game.create(map, sc, { seed: 3 });
+  g.s.powers['Soviet Union'].money = 0;
+  for (let i = 0; i < 4; i++) g.nextPhase(); // the player passes
+  const ai = new AI(g);
+  let n = 0;
+  while (g.current() === 'Soviet Union' && ai.step() && n++ < 200);
+  assert.equal(g.units('B1').filter((u) => u.t === 'infantry').length, 3, 'all three infantry next to A1');
+});
+
+test('AI: before the player\'s last turn, defenders go where they best stop the player meeting its objectives', () => {
+  const { map, scenario } = require('./fixture.js');
+  const sc = scenario({
+    maxTurns: 2, turnOrder: ['Germany', 'Soviet Union'],
+    objectives: [{ type: 'capture', territories: ['B1', 'B2'] }],
+    setup: Object.assign(scenario().setup, {
+      A1: { owner: 'Germany', units: { Germany: { infantry: 3, tank: 2, factory: 1 } } }, A2: { owner: 'Germany', units: { Germany: { infantry: 2, tank: 1 } } },
+      A3: { owner: 'Germany', units: { Germany: { infantry: 2 } } },
+      B1: { owner: 'Soviet Union', units: { 'Soviet Union': { infantry: 3 } } }, B2: { owner: 'Soviet Union', units: { 'Soviet Union': { infantry: 3 } } }, S1: { units: {} },
+    }),
+  });
+  const g = E.Game.create(map, sc, { seed: 3 });
+  g.s.powers['Soviet Union'].money = 0;
+  for (let i = 0; i < 4; i++) g.nextPhase();
+  const ai = new AI(g);
+  let n = 0;
+  while (g.current() === 'Soviet Union' && ai.step() && n++ < 200);
+  // the player needs both: B1 cannot be held against the big stack, so everything holds B2
+  assert.equal(g.units('B2').filter((u) => u.o === 'Soviet Union').length, 6);
+  assert.equal(g.units('B1').filter((u) => u.o === 'Soviet Union').length, 0);
+});

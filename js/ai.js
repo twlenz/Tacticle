@@ -95,7 +95,7 @@
      * (js/value.js) rates the position best for the moving side, until no single move improves it. Each
      * candidate is tried by moving the unit in place, scoring, and moving it back.
      */
-    _valueMoves(doMove, D) {
+    _valueMoves(doMove, D, pinned) {
       const g = this.g;
       const p = g.current();
       const forPlayer = g.team(p) === g.humanTeam();
@@ -107,7 +107,7 @@
         const tried = new Set();
         for (const from of friendly) {
           for (const u of g.units(from)) {
-            if (u.o !== p || g.def(u).domain !== 'land' || !g.canUnitMove(u, from)) continue;
+            if (u.o !== p || g.def(u).domain !== 'land' || !g.canUnitMove(u, from) || (pinned && pinned.has(u.id))) continue;
             const sig = from + '|' + u.t + '|' + (u.h || 0);
             if (tried.has(sig)) continue; // one unit of each kind per territory is enough to try
             tried.add(sig);
@@ -290,7 +290,8 @@
       const w = this._incomeWeight();
       let v = (g.B.ipc(id) + 1) * w + (1 - w) * 0.6;
       for (const p of Object.keys(g.s.powers)) if (g.s.powers[p].capital === id) v += 6 * w;
-      if (g.units(id).some((u) => u.t === 'factory')) v += 3 * w;
+      // a factory is only worth guarding while the player has turns left to use it (at least two)
+      if (g.units(id).some((u) => u.t === 'factory') && (g.team(g.current()) === g.humanTeam() || this._laterHumanTurns() >= 2)) v += 3 * w;
       return v;
     }
     /**
@@ -682,22 +683,95 @@
       return done.map((m) => ({ type: 'shown', ...m }));
     }
 
-    /** True when the computer still has territory to capture for its objectives (then transports go nowhere else). */
-    _objectiveFocus(sit) {
-      return !sit.forPlayer && (sit.opp || []).some((x) => x.id && x.type !== 'hold' && !x.met);
+    /**
+     * Land territories the computer wins by taking: its own capture objectives, and territories the
+     * player must hold (losing one ends the game).
+     */
+    _attackTargets(sit) {
+      const g = this.g;
+      if (sit.forPlayer) return [];
+      const ids = new Set();
+      for (const x of sit.opp || []) if (x.id && x.type !== 'hold' && !x.met) ids.add(x.id);
+      for (const x of sit.targets || []) if (x.id && x.type === 'hold') ids.add(x.id);
+      // its last turn comes after the player's last before the check: winning back what the player took counts too
+      if (this._lastChance() && this._counterAfterLast()) for (const x of sit.targets || []) if (x.id && x.type === 'capture' && x.met) ids.add(x.id);
+      return [...ids].filter((id) => g.B.isLand(id) && g.s.terr[id].o && !g.friendlyOwner(id, sit.p));
     }
-    /** No later turn of the computer's side can still meet its objectives: a long shot beats no try. */
-    _lastChance() {
+    /**
+     * The computer gets a turn after the player's last one before the player's objectives are checked
+     * (checked at the end of the round, and a computer power moves after the player's last power).
+     */
+    _counterAfterLast() {
+      const g = this.g;
+      const holds = (g.sc.objectives || []).some((o) => o.side !== 'opponent' && o.type === 'hold');
+      const atRound = g.sc.winCheck === 'roundEnd' || (g.sc.winCheck !== 'turn' && holds);
+      if (!atRound) return false;
+      const ht = g.humanTeam();
+      const order = g.s.order;
+      let lastHuman = -1;
+      order.forEach((q, i) => { if (g.team(q) === ht) lastHuman = i; });
+      return order.some((q, i) => i > lastHuman && g.team(q) !== ht);
+    }
+    /** True when the computer still has territory to take for its objectives (then transports go nowhere else). */
+    _objectiveFocus(sit) {
+      return this._attackTargets(sit).length > 0;
+    }
+    /** Turns the moving side's team still gets after this one before the game ends. */
+    _laterTeamTurns() {
       const g = this.g;
       const team = g.team(g.current());
       const order = g.s.order;
-      for (let i = g.s.turn + 1; i < order.length; i++) if (g.team(order[i]) === team) return false;
-      return g.s.round >= g.s.maxTurns;
+      let n = 0;
+      for (let i = g.s.turn + 1; i < order.length; i++) if (g.team(order[i]) === team) n++;
+      return n + order.filter((q) => g.team(q) === team).length * Math.max(0, g.s.maxTurns - g.s.round);
+    }
+    /** No later turn of the computer's side can still meet its objectives: a long shot beats no try. */
+    _lastChance() {
+      return this._laterTeamTurns() === 0;
+    }
+    /**
+     * Sea zones ship `u` could reach from `from` with `ml` moves this phase (ships stop in zones with
+     * enemy warships, canals need a friendly owner): {zone: moves}. Zones with enemy warships are left out.
+     */
+    _seaReach(u, from, ml) {
+      const g = this.g;
+      const p = u.o;
+      const blocked = (x) => g.enemies(x, p).some((e) => g.blocksShips(e, u));
+      const dist = { [from]: 0 };
+      const q = [from];
+      while (q.length) {
+        const x = q.shift();
+        if (dist[x] >= ml) continue;
+        for (const y of g.B.adj[x]) {
+          if (!g.B.isSea(y) || dist[y] !== undefined || blocked(y)) continue;
+          const canals = g.B.canalKey[x + '|' + y];
+          if (canals && !canals.some((c) => c.requires.every((r) => g._canalFriendly(r, p)))) continue;
+          dist[y] = dist[x] + 1;
+          q.push(y);
+        }
+      }
+      return dist;
+    }
+    /** Own land units that could board at sea zone `z` this phase: {u, from} in territories next to it. */
+    _boarders(z, taken) {
+      const g = this.g;
+      const p = g.current();
+      const out = [];
+      for (const L of g.B.adj[z]) {
+        if (!g.B.isLand(L) || !g.friendlyOwner(L, p)) continue;
+        for (const u of g.units(L)) {
+          const d = g.def(u);
+          if (u.o !== p || taken.has(u.id) || d.domain !== 'land' || d.infrastructure || d.aa || d.noCombatMove || !g.canUnitMove(u, L)) continue;
+          out.push({ u, from: L });
+        }
+      }
+      return out;
     }
     /**
      * Everything that can join an attack on land territory `to` this combat move: units that move there
-     * directly, every transport that can sail next to it with the strongest cargo it can pick up, and
-     * warships that can sail to a landing zone and bombard. Returns null when no land unit can get there.
+     * directly, every transport that can sail next to it with the strongest cargo it can pick up (where it
+     * starts and at one more sea zone on the way), and warships that can sail to a landing zone and bombard.
+     * Returns null when no land unit can get there.
      */
     _assaultPlan(to, used) {
       const g = this.g;
@@ -707,44 +781,45 @@
       for (const c of extra) taken.add(c.u.id);
       const landZones = g.B.adj[to].filter((z) => g.B.isSea(z) && g.B.playable.has(z) && !g.hostileSurface(z, p));
       const loads = [];
+      const strength = (u) => g.def(u).att * 10 - (g.def(u).transportCost || 3);
       if (landZones.length) {
         const transports = [];
         for (const z0 of g.B.playable) {
           if (!g.B.isSea(z0)) continue;
           for (const tr of g.units(z0)) {
-            if (tr.o !== p || !g.def(tr).transport || tr.unl || taken.has(tr.id) || !g.canUnitMove(tr, z0) && !landZones.includes(z0)) continue;
-            const z1 = landZones.includes(z0) ? z0 : landZones.find((z) => !g.route(tr, z0, z).error);
-            if (z1) transports.push({ tr, z0, z1 });
+            if (tr.o !== p || !g.def(tr).transport || tr.unl || taken.has(tr.id)) continue;
+            transports.push({ tr, z0 });
           }
         }
-        // loadable land units, strongest first; each transport takes the best that still fits
-        const pool = [];
-        for (const t of transports) {
-          if (t.tr.ml !== g.def(t.tr).move) continue; // loads only before the transport sails
-          for (const L of g.B.adj[t.z0]) {
-            if (!g.B.isLand(L) || !g.friendlyOwner(L, p)) continue;
-            for (const u of g.units(L)) {
-              const d = g.def(u);
-              if (u.o !== p || taken.has(u.id) || d.domain !== 'land' || d.infrastructure || d.aa || d.noCombatMove || !g.canUnitMove(u, L)) continue;
-              if (!pool.some((c) => c.u.id === u.id)) pool.push({ u, from: L });
-            }
+        // transports with the most to pick up go first; each takes the strongest units that fit
+        const fill = (cands, space) => {
+          const out = [];
+          for (const c of cands.slice().sort((a, b) => strength(b.u) - strength(a.u))) {
+            const cost = g.def(c.u).transportCost || 3;
+            if (cost <= space && !out.includes(c)) { out.push(c); space -= cost; }
           }
-        }
-        pool.sort((a, b) => g.def(b.u).att - g.def(a.u).att || g.def(a.u).transportCost - g.def(b.u).transportCost);
+          return out;
+        };
         for (const t of transports) {
-          const aboard = g.units(t.z0).filter((u) => u.tr === t.tr.id);
-          let space = g._space(t.tr, t.z0);
-          const units = [];
-          if (t.tr.ml === g.def(t.tr).move) {
-            for (const c of pool) {
-              if (taken.has(c.u.id) || !g.B.adj[t.z0].includes(c.from)) continue;
-              const cost = g.def(c.u).transportCost || 3;
-              if (cost <= space) { units.push(c); space -= cost; taken.add(c.u.id); }
-            }
+          const ml = g.canUnitMove(t.tr, t.z0) ? t.tr.ml : 0;
+          const reach = this._seaReach(t.tr, t.z0, ml);
+          let best = null;
+          // pick-up zone zp: reachable now, with a landing zone in reach of the moves left
+          for (const zp of Object.keys(reach)) {
+            const rest = this._seaReach(t.tr, zp, ml - reach[zp]);
+            const z1 = landZones.find((z) => rest[z] !== undefined);
+            if (!z1) continue;
+            const here = this._boarders(t.z0, taken);
+            const there = zp === t.z0 ? [] : this._boarders(zp, taken).filter((c) => !here.some((h) => h.u.id === c.u.id));
+            const aboard = g.units(t.z0).filter((u) => u.tr === t.tr.id);
+            const picked = fill(here.map((c) => Object.assign({ at: t.z0 }, c)).concat(there.map((c) => Object.assign({ at: zp }, c))), g._space(t.tr, t.z0));
+            const score = aboard.concat(picked.map((c) => c.u)).reduce((a, u) => a + strength(u) + 100, 0) - reach[zp] * 0.1;
+            if (!best || score > best.score) best = { score, zp, z1, picked, aboard };
           }
-          if (!units.length && !aboard.length) continue;
+          if (!best || (!best.picked.length && !best.aboard.length)) continue;
+          for (const c of best.picked) taken.add(c.u.id);
           taken.add(t.tr.id);
-          loads.push({ tr: t.tr, z0: t.z0, z1: t.z1, units, aboard });
+          loads.push({ tr: t.tr, z0: t.z0, zp: best.zp, z1: best.z1, units: best.picked, aboard: best.aboard });
         }
       }
       const landers = loads.reduce((a, l) => a + l.units.length + l.aboard.length, 0);
@@ -757,7 +832,8 @@
           if (!g.B.isSea(z)) continue;
           for (const u of g.units(z)) {
             if (u.o !== p || taken.has(u.id) || !g.def(u).bombard || !g.canUnitMove(u, z)) continue;
-            const z1 = zones.includes(z) ? z : zones.find((y) => !g.route(u, z, y).error);
+            const reach = this._seaReach(u, z, u.ml);
+            const z1 = zones.find((y) => reach[y] !== undefined);
             if (!z1) continue;
             ships.push({ u, from: z, z1 });
             taken.add(u.id);
@@ -776,7 +852,7 @@
       }
       return { to, extra, loads, ships, odds, landers };
     }
-    /** Carry out an assault plan: load, sail, bring up the bombarding ships, land, and move in the rest. */
+    /** Carry out an assault plan: load, sail (picking up more on the way), bring up the bombarding ships, land, and move in the rest. */
     _executeAssault(plan, used) {
       const g = this.g;
       const record = (from, to, uids, path) => { this._lastMoves = (this._lastMoves || []).concat([{ from, to, uids, path }]); };
@@ -786,35 +862,50 @@
         if (r.ok) { record(from, to, uids, r.path); uids.forEach((id) => used.add(id)); }
         return r.ok;
       };
-      for (const l of plan.loads) {
+      const board = (l, at) => {
         const byFrom = {};
-        for (const c of l.units) (byFrom[c.from] = byFrom[c.from] || []).push(c.u.id);
-        for (const from of Object.keys(byFrom)) mv(from, byFrom[from], l.z0, { transport: l.tr.id });
-        if (l.z1 !== l.z0) mv(l.z0, [l.tr.id], l.z1);
-        else used.add(l.tr.id);
+        for (const c of l.units) if (c.at === at) (byFrom[c.from] = byFrom[c.from] || []).push(c.u.id);
+        for (const from of Object.keys(byFrom)) mv(from, byFrom[from], at, { transport: l.tr.id });
+      };
+      for (const l of plan.loads) {
+        board(l, l.z0);
+        if (l.zp !== l.z0) { mv(l.z0, [l.tr.id], l.zp); board(l, l.zp); }
+        if (l.z1 !== l.zp) mv(l.zp, [l.tr.id], l.z1);
+        used.add(l.tr.id);
       }
       for (const c of plan.ships) { if (c.z1 !== c.from) mv(c.from, [c.u.id], c.z1); else used.add(c.u.id); }
-      for (const l of plan.loads) mv(l.z1, g.units(l.z1).filter((u) => u.tr === l.tr.id).map((u) => u.id), plan.to);
+      for (const l of plan.loads) {
+        const at = g.whereIs(l.tr.id);
+        if (at) mv(at, g.units(at).filter((u) => u.tr === l.tr.id).map((u) => u.id), plan.to);
+      }
       const ex = {};
       for (const c of plan.extra) if (!used.has(c.u.id)) (ex[c.from] = ex[c.from] || []).push(c.u.id);
       for (const from of Object.keys(ex)) mv(from, ex[from], plan.to);
     }
     /**
-     * The computer's capture objectives: throw everything that can reach each one at it, transports and all.
+     * The computer's objectives: throw everything that can reach each one at it, transports and all.
      * On its last chance any odds will do; before that, the usual odds for what rides on the battle.
      */
     _planObjectiveAssaults(used, committed, sit) {
-      const g = this.g;
-      const p = g.current();
       if (!this._objectiveFocus(sit)) return;
       const last = this._lastChance();
-      const targets = [...new Set(sit.opp.filter((x) => x.id && x.type !== 'hold' && !x.met).map((x) => x.id))]
-        .filter((id) => g.B.isLand(id) && !g.friendlyOwner(id, p) && g.s.terr[id].o)
+      // before the last chance only its own capture objectives get this; territories the player must hold
+      // are left to the usual attack planning until then
+      const own = new Set((sit.opp || []).filter((x) => x.id && x.type !== 'hold' && !x.met).map((x) => x.id));
+      const targets = this._attackTargets(sit).filter((id) => last || own.has(id))
         .map((id) => ({ id, bonus: this._objBonus(id, sit) }))
         .sort((a, b) => b.bonus - a.bonus);
+      // on the last chance, the target the most can reach first (one big push beats two small ones)
+      const plans = [];
       for (const t of targets) {
         if (committed.has(t.id)) continue;
         const plan = this._assaultPlan(t.id, used);
+        if (plan) plans.push({ t, plan });
+      }
+      if (last) plans.sort((a, b) => b.plan.odds.win - a.plan.odds.win);
+      for (const { t } of plans) {
+        if (committed.has(t.id)) continue;
+        const plan = this._assaultPlan(t.id, used); // again: units used by an earlier target are gone
         if (!plan) continue;
         const need = last ? 0.005 : this._minOdds(t.bonus);
         if (plan.odds.win < need) continue;
@@ -936,6 +1027,251 @@
         if (best) doMove(best.from, [best.u.id], z);
       }
     }
+    /**
+     * Staging (the turn before the computer's last chance at its objectives): land units that are two
+     * turns away move to friendly territory from which they reach an objective next turn, by land or from
+     * a coast where a transport waits; transports sail to zones from which a landing zone is in reach next
+     * turn. Units already in reach stay put. Returns the ids of the units it placed (kept there).
+     */
+    _stageForObjectives(doMove, sit, keep) {
+      const g = this.g;
+      const p = g.current();
+      const pinned = new Set();
+      const kept = (u) => keep && keep.has(u.id);
+      const targets = this._attackTargets(sit);
+      if (!targets.length || this._laterTeamTurns() !== 1) return pinned;
+      const D = this._dist();
+      const landZonesOf = (t) => g.B.adj[t].filter((z) => g.B.isSea(z));
+      // next turn, can a land unit at X reach a target on foot?
+      const onFoot = (X, u) => targets.some((t) => D.land[X] && D.land[X][t] !== undefined && D.land[X][t] <= g.def(u).move);
+      // sea zones from which a transport reaches a landing zone next turn (full move)
+      const trMove = g.R.units.transport ? g.R.units.transport.move : 2;
+      const launch = new Set();
+      for (const z of g.B.playable) {
+        if (!g.B.isSea(z) || g.hostileSurface(z, p)) continue;
+        const probe = { o: p, t: 'transport' };
+        const reach = this._seaReach(probe, z, trMove);
+        if (targets.some((t) => landZonesOf(t).some((lz) => reach[lz] !== undefined && !g.hostileSurface(lz, p)))) launch.add(z);
+      }
+      const risk = (X) => this._threat(X, p) - this._defense(X, p);
+      // 1) transports: sail to (or stay in) a launch zone, preferring one next to our land units
+      const ownLand = (X) => g.units(X).filter((u) => u.o === p && g.def(u).domain === 'land' && !g.def(u).infrastructure && !g.def(u).aa).length;
+      const trZones = new Set();
+      for (const z0 of [...g.B.playable]) {
+        if (!g.B.isSea(z0)) continue;
+        for (const tr of g.units(z0).filter((u) => u.o === p && g.def(u).transport && !kept(u))) {
+          if (launch.has(z0)) { pinned.add(tr.id); trZones.add(z0); continue; }
+          if (!g.canUnitMove(tr, z0)) continue;
+          const reach = this._seaReach(tr, z0, tr.ml);
+          let best = null;
+          for (const z of Object.keys(reach)) {
+            if (!launch.has(z) || !g.checkMove(z0, [tr.id], z).ok) continue;
+            const sc = g.B.adj[z].reduce((a, X) => a + (g.B.isLand(X) && g.friendlyOwner(X, p) ? ownLand(X) : 0), 0) - reach[z] * 0.1;
+            if (!best || sc > best.sc) best = { z, sc };
+          }
+          if (best && doMove(z0, [tr.id], best.z)) { pinned.add(tr.id); trZones.add(best.z); }
+        }
+      }
+      // coasts where a waiting transport can pick units up next turn
+      const pickup = (X) => g.B.isLand(X) && g.friendlyOwner(X, p) && g.B.adj[X].some((z) => trZones.has(z));
+      // 2) land units
+      for (const from of [...g.B.playable]) {
+        if (g.B.isSea(from)) continue;
+        for (const u of g.units(from).filter((x) => x.o === p && g.def(x).domain === 'land' && !g.def(x).infrastructure && !g.def(x).aa && !kept(x))) {
+          if (onFoot(from, u)) { pinned.add(u.id); continue; } // already in reach: stay
+          if (!g.canUnitMove(u, from)) continue;
+          let best = null;
+          for (const X of g.B.playable) {
+            if (X === from || !g.B.isLand(X) || !g.friendlyOwner(X, p)) continue;
+            const foot = onFoot(X, u);
+            if (!foot && !pickup(X)) continue;
+            if (!g.checkMove(from, [u.id], X).ok) continue;
+            const sc = (foot ? 5 : 0) - Math.max(0, risk(X)) * 0.3;
+            if (!best || sc > best.sc) best = { X, sc };
+          }
+          if (best && doMove(from, [u.id], best.X)) pinned.add(u.id);
+          else if (pickup(from)) pinned.add(u.id);
+        }
+      }
+      return pinned;
+    }
+
+    /**
+     * The most the player's side could throw at territory `id` on its next turn, every unit that can
+     * reach it going there: land units by land, aircraft in range, and land units its transports can
+     * carry, with warships that could bombard. {att: {type: n}, bombard: {type: n}}
+     */
+    _maxEnemyAttack(id) {
+      const g = this.g;
+      const p = g.current();
+      const D = this._dist();
+      const att = [], bombard = [];
+      const counted = new Set();
+      for (const x of g.B.playable) {
+        for (const u of g.units(x)) {
+          if (!g.isEnemy(u.o, p) || u.tr) continue;
+          const d = g.def(u);
+          if (d.infrastructure || d.aa || !d.att) continue;
+          if (d.domain === 'land') {
+            const dd = D.land[x] && D.land[x][id];
+            if (dd !== undefined && dd <= d.move) { att.push(u); counted.add(u.id); }
+          } else if (d.domain === 'air') {
+            const dd = D.any[x][id];
+            if (dd !== undefined && dd <= Math.ceil(d.move / 2) + 1) { att.push(u); counted.add(u.id); }
+          }
+        }
+      }
+      // transports: what they carry now, or the strongest units next to them, if they reach a landing zone
+      const coast = g.B.adj[id].filter((z) => g.B.isSea(z));
+      let landers = 0;
+      for (const z of g.B.playable) {
+        if (!g.B.isSea(z)) continue;
+        for (const tr of g.units(z)) {
+          if (!g.isEnemy(tr.o, p) || !g.def(tr).transport) continue;
+          const reach = this._seaReach(tr, z, g.def(tr).move);
+          if (!coast.some((c) => reach[c] !== undefined)) continue;
+          let space = g.def(tr).capacity || 5;
+          const cargo = g.units(z).filter((u) => u.tr === tr.id);
+          for (const u of cargo) space -= g.def(u).transportCost || 3;
+          const near = [];
+          for (const L of g.B.adj[z]) if (g.B.isLand(L)) for (const u of g.units(L)) if (u.o === tr.o && g.def(u).domain === 'land' && !g.def(u).infrastructure && !g.def(u).aa && !counted.has(u.id)) near.push(u);
+          near.sort((a, b) => g.def(b).att - g.def(a).att);
+          for (const u of near) { const c = g.def(u).transportCost || 3; if (c <= space) { cargo.push(u); space -= c; } }
+          for (const u of cargo) if (!counted.has(u.id)) { att.push(u); counted.add(u.id); landers++; }
+        }
+      }
+      if (landers) {
+        for (const z of g.B.playable) {
+          if (!g.B.isSea(z)) continue;
+          for (const u of g.units(z)) {
+            if (!g.isEnemy(u.o, p) || !g.def(u).bombard) continue;
+            const reach = this._seaReach(u, z, g.def(u).move);
+            if (coast.some((c) => reach[c] !== undefined)) bombard.push(u);
+          }
+        }
+        if (g.R.bombardLimitedByLanders) bombard.splice(landers);
+      }
+      return { att: count(att), bombard: bombard.length ? count(bombard) : null, landers };
+    }
+
+    /**
+     * Defence before the player's last turn: every unit that can reach a territory the player still has
+     * to capture goes to one, split between them to make it least likely that the player takes as many
+     * as it needs, assuming it throws everything it can reach at each one. When the player needs all of
+     * them, one strong objective can be worth more than two half-defended ones.
+     * Returns the ids of the units it placed (kept there).
+     */
+    _planHold(doMove, sit) {
+      const g = this.g;
+      const p = g.current();
+      const pinned = new Set();
+      // only when the player's last turn decides it: with a computer turn still to come before the check,
+      // keeping units free to win the objectives back is worth more
+      if (sit.forPlayer || this._laterHumanTurns() !== 1 || this._counterAfterLast()) return pinned;
+      const T = [...new Set(sit.targets.filter((x) => x.id && x.type === 'capture' && !x.met).map((x) => x.id))]
+        .filter((id) => g.B.isLand(id) && g.friendlyOwner(id, p));
+      if (!T.length) return pinned;
+      const metNow = sit.targets.filter((x) => x.type !== 'hold' && x.met).length;
+      const k = sit.need - metNow; // captures the player still needs
+      if (k <= 0 || k > T.length) return pinned;
+      const enemy = {};
+      for (const t of T) enemy[t] = this._maxEnemyAttack(t);
+      // units: those that can end this move in a target (staying counts)
+      const units = [];
+      for (const from of g.B.playable) {
+        for (const u of g.units(from)) {
+          if (u.o !== p || u.tr) continue;
+          const d = g.def(u);
+          if (d.infrastructure || d.aa || d.domain === 'sea') continue;
+          const opts = [];
+          if (T.includes(from) && (d.domain !== 'air' || !g.s.terr[from].conq)) opts.push(from);
+          if (g.canUnitMove(u, from)) for (const t of T) if (t !== from && g.checkMove(from, [u.id], t).ok) opts.push(t);
+          if (opts.length) units.push({ u, from, opts });
+        }
+      }
+      if (!units.length) return pinned;
+      const moving = new Set(units.map((x) => x.u.id));
+      const fixed = {};
+      for (const t of T) fixed[t] = g.units(t).filter((u) => g.team(u.o) === g.team(p) && !moving.has(u.id) && !u.tr && (!g.def(u).infrastructure || g.def(u).aa));
+      const cache = {};
+      const pTake = (t, assigned) => {
+        const def = count(fixed[t].concat(assigned));
+        const e = enemy[t];
+        if (!Object.keys(e.att).some((x) => g.R.units[x].domain === 'land')) return 0;
+        if (!Object.keys(def).length) return 1;
+        const key = t + JSON.stringify(def);
+        if (cache[key] === undefined) {
+          const o = E.simulate(e.att, def, { ruleset: g.R.id, trials: 120, seed: hash('hold' + t) | 0, amphibious: false, bombard: e.bombard });
+          cache[key] = o.win;
+        }
+        return cache[key];
+      };
+      // chance of at least k captures, the battles taken as independent
+      const total = (asg) => {
+        const by = {};
+        for (const t of T) by[t] = [];
+        units.forEach((x, i) => by[asg[i]].push(x.u));
+        let dp = [1];
+        for (const t of T) {
+          const q = pTake(t, by[t]);
+          const nx = new Array(dp.length + 1).fill(0);
+          for (let j = 0; j < dp.length; j++) { nx[j] += dp[j] * (1 - q); nx[j + 1] += dp[j] * q; }
+          dp = nx;
+        }
+        return dp.slice(k).reduce((a, b) => a + b, 0);
+      };
+      // starting points: everyone where they are (or the first target in reach), and everyone at each single target
+      const starts = [units.map((x) => (x.opts.includes(x.from) ? x.from : x.opts[0]))];
+      for (const t of T) starts.push(units.map((x) => (x.opts.includes(t) ? t : x.opts.includes(x.from) ? x.from : x.opts[0])));
+      let best = null;
+      for (const s0 of starts) {
+        const asg = s0.slice();
+        let cur = total(asg);
+        for (let iter = 0; iter < 60; iter++) {
+          let step = null;
+          // move one unit, or every unit at one target that can go to another
+          for (let i = 0; i < units.length; i++) {
+            for (const t of units[i].opts) {
+              if (t === asg[i]) continue;
+              const old = asg[i];
+              asg[i] = t;
+              const v = total(asg);
+              asg[i] = old;
+              if (v < cur - 0.004 && (!step || v < step.v)) step = { v, one: [i, t] };
+            }
+          }
+          for (const a of T) {
+            for (const b of T) {
+              if (a === b) continue;
+              const idx = units.map((x, i) => i).filter((i) => asg[i] === a && units[i].opts.includes(b));
+              if (!idx.length) continue;
+              for (const i of idx) asg[i] = b;
+              const v = total(asg);
+              for (const i of idx) asg[i] = a;
+              if (v < cur - 0.004 && (!step || v < step.v)) step = { v, all: [idx, b] };
+            }
+          }
+          if (!step) break;
+          if (step.one) asg[step.one[0]] = step.one[1];
+          else for (const i of step.all[0]) asg[i] = step.all[1];
+          cur = step.v;
+        }
+        if (!best || cur < best.v) best = { v: cur, asg: asg.slice() };
+      }
+      // carry it out
+      const groups = {};
+      units.forEach((x, i) => {
+        const to = best.asg[i];
+        pinned.add(x.u.id);
+        if (to !== x.from) (groups[x.from + '>' + to] = groups[x.from + '>' + to] || { from: x.from, to, ids: [] }).ids.push(x.u.id);
+      });
+      for (const gr of Object.values(groups)) {
+        if (!doMove(gr.from, gr.ids, gr.to)) for (const id of gr.ids) if (doMove(gr.from, [id], gr.to) === false) pinned.delete(id);
+      }
+      this._holdOdds = best.v;
+      return pinned;
+    }
+
     _planNoncombat() {
       const g = this.g;
       const p = g.current();
@@ -947,7 +1283,11 @@
         if (r.ok) moves.push({ type: 'shown', from, to, uids, path: r.path });
         return r.ok;
       };
-      if (this.opts.valueMoves && V && V.model) this._valueMoves(doMove, D);
+      // the endgame: bring everything to the objectives (and keep it there)
+      const held = this._planHold(doMove, sit);
+      const pinned = new Set([...held, ...this._stageForObjectives(doMove, sit, held)]);
+      const free = (u) => !pinned.has(u.id);
+      if (this.opts.valueMoves && V && V.model) this._valueMoves(doMove, D, pinned);
       if (this.opts.seaOccupy) this._occupySeas(doMove, sit);
       // need score per friendly land territory
       const need = () => {
@@ -964,7 +1304,7 @@
       };
       // 1) aircraft: land somewhere safe and useful
       for (const from of [...g.B.playable]) {
-        for (const u of g.units(from).filter((x) => x.o === p && g.def(x).domain === 'air' && x.ml > 0)) {
+        for (const u of g.units(from).filter((x) => x.o === p && g.def(x).domain === 'air' && x.ml > 0 && free(x))) {
           const N = need();
           let best = null;
           const reach = g.airDist(from, u.ml);
@@ -1006,7 +1346,7 @@
       for (let pass = 0; pass < 2; pass++) {
         for (const from of [...g.B.playable]) {
           if (g.B.isSea(from)) continue;
-          const mine = g.units(from).filter((u) => u.o === p && g.def(u).domain === 'land' && g.canUnitMove(u, from));
+          const mine = g.units(from).filter((u) => u.o === p && g.def(u).domain === 'land' && g.canUnitMove(u, from) && free(u));
           for (const u of mine) {
             const N = need();
             const here = N[from];

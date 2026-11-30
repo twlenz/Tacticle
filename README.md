@@ -441,12 +441,28 @@ The objective race changes its priorities:
 - **Hold objectives:** territories the player must hold are always worth attacking.
 - **Playing the player's side** (balance checks): it goes all-in for the missing
   objectives on the last turn.
-- **Its own capture objectives** (the player must hold them): before any other attack it
-  throws everything that can reach each one at it: units that can move in directly,
-  aircraft, every transport that can sail next to it loaded with the strongest units it can
-  pick up, and warships that can reach a landing zone to bombard. On its last chance it
-  attacks at any odds; before that it needs about 12%. While such an objective is still
-  open, its transports land nowhere else.
+- **Territories it wins by taking** (its own capture objectives, and territories the player
+  must hold): before any other attack it throws everything that can reach each one at it:
+  units that can move in directly, aircraft, every transport that can sail next to it loaded
+  with the strongest units it can pick up (where it starts and at one more sea zone on the
+  way), and warships that can reach a landing zone to bombard. Its own capture objectives get
+  this every turn, at about 12% odds or better; on its last chance every such territory gets
+  it, at any odds, and so do objectives the player has taken when the computer still moves
+  before they are checked. While such a territory is still to take, its transports land
+  nowhere else.
+- **One turn before its last chance:** in noncombat, units two turns from those territories
+  move to friendly territory from which they reach one next turn (by land, or from a coast
+  where a transport waits); transports sail to sea zones from which a landing zone is in reach
+  next turn. Units already in reach stay.
+- **Its last turn before the player's last turn** (when the player's objectives are checked
+  right after it, with no computer turn in between): every unit that can reach a territory
+  the player still has to capture goes to one of them. It estimates the most the player could
+  throw at each one (land units in reach, aircraft, what its transports can carry, bombarding
+  ships) and splits its units to make it least likely that the player takes as many as it
+  needs. If the player needs all of them, that can mean holding one strongly and leaving
+  another empty.
+- **Factories** add to how strongly it guards a territory only while the player has at least
+  two turns left.
 
 It also plans other amphibious landings when the odds are good, retreats from hopeless fights,
 and only counts landing spots that exist (it doesn't plan carrier moves). It makes no
