@@ -11,6 +11,7 @@
   "playable": [
     "15_sea_zone",
     "17_sea_zone",
+    "33_sea_zone",
     "34_sea_zone",
     "algeria",
     "egypt",
@@ -67,7 +68,7 @@
     "libya": {
       "units": {
         "Germany": {
-          "infantry": 2
+          "infantry": 1
         }
       },
       "owner": "Germany"
@@ -94,7 +95,7 @@
       "units": {
         "Germany": {
           "transport": 3,
-          "cruiser": 1
+          "destroyer": 2
         }
       }
     },
@@ -105,6 +106,13 @@
         }
       },
       "owner": "United Kingdom"
+    },
+    "33_sea_zone": {
+      "units": {
+        "United Kingdom": {
+          "submarine": 1
+        }
+      }
     }
   },
   "objectives": [
@@ -134,7 +142,7 @@
       ]
     }
   ],
-  "edited": "2026-11-30T18:49:51.962Z",
+  "edited": "2026-11-30T20:11:13.607Z",
   "balance": {
     "winRate": 1,
     "games": 30,
