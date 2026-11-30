@@ -367,7 +367,7 @@ Rule sets are chosen per puzzle. The default is **1942 Second Edition**:
 
 Also implemented: combat and noncombat movement with automatic routing, blitzing,
 loading, amphibious assaults (resolved after any sea battle in the launch zone; a lost
-sea battle sinks or re-embarks the landing force), shore bombardment limited to the
+sea battle, or a sunk transport, destroys the units waiting to land), shore bombardment limited to the
 number of landing units, retreats to a territory an attacker came from, aircraft
 range (an aircraft may only move, in combat or noncombat, to a territory or sea zone
 from which its remaining movement still reaches a landing spot: friendly land held since
@@ -387,7 +387,17 @@ Checked against the 1942 Second Edition rulebook:
 - **Fighters landing on a new carrier**: a fighter may end its noncombat move in a sea zone,
   hostile or not, where it will land on an aircraft carrier bought this turn. The zone must be
   next to an industrial complex you can place from, and have had no combat this turn. If no
-  carrier is placed there, the fighter is lost when placement ends (the page warns first).
+  carrier is placed there, the fighter is lost when placement ends (the page warns first), and
+  a new carrier must be placed where a fighter is waiting for it (p. 25).
+- **Placement** (p. 21): every bought unit that can be placed must be; placement can't end
+  while one still fits. Units that don't fit once the factories are full are refunded at cost.
+  You choose which ones by placing the others first.
+- **Fighters on a defending carrier** (pp. 20, 26): they stay on their carrier. If it is sunk,
+  each surviving fighter gets one move to friendly land or a friendly carrier with room, and is
+  lost if there is none. The defender picks where in the end-of-battle window (the computer
+  picks friendly land first). The rulebook moves them at the start of noncombat movement;
+  here they move when the battle closes, which gives the same result because any territory
+  still to be fought over already holds enemy units and is not a landing spot.
 - **Submarines** (pp. 16, 30): each round starts with the surprise strike (attacker's subs
   hit on 2, then defender's on 1; hits are removed before anyone fires back) or submerging.
   Attacker and defender may both submerge; the player decides with the buttons, the computer
@@ -407,7 +417,7 @@ AA guns fire at every plane and are captured; transports defend at 1), and **Cla
 Simplifications compared with the board games: no strategic bombing raids (bombers
 fight as normal attackers); transports carry only their own power's units; a
 transport can't load in a zone with enemy warships; units loaded during combat movement
-that stay aboard simply remain loaded; unplaced purchases carry over to the next turn;
+that stay aboard simply remain loaded;
 a sea zone that holds only enemy submarines is always attacked when ships end a combat
 move there (the rulebook lets them ignore the subs: move there in noncombat instead); and canals (Suez, Panama) open only
 when their territory is controlled by the mover's team.
@@ -431,8 +441,14 @@ The objective race changes its priorities:
 - **Hold objectives:** territories the player must hold are always worth attacking.
 - **Playing the player's side** (balance checks): it goes all-in for the missing
   objectives on the last turn.
+- **Its own capture objectives** (the player must hold them): before any other attack it
+  throws everything that can reach each one at it: units that can move in directly,
+  aircraft, every transport that can sail next to it loaded with the strongest units it can
+  pick up, and warships that can reach a landing zone to bombard. On its last chance it
+  attacks at any odds; before that it needs about 12%. While such an objective is still
+  open, its transports land nowhere else.
 
-It also plans amphibious landings from loaded transports, retreats from hopeless fights,
+It also plans other amphibious landings when the odds are good, retreats from hopeless fights,
 and only counts landing spots that exist (it doesn't plan carrier moves). It makes no
 multi-turn plans.
 

@@ -270,10 +270,30 @@ test('purchase, placement at factory with capacity, income', () => {
   assert.ok(g.place('infantry', 'A1').ok);
   assert.equal(g.place('infantry', 'A1').ok, false, 'A1 produces up to 3');
   assert.equal(g.place('infantry', 'A2').ok, false, 'no factory');
-  g.nextPhase();
+  assert.ok(g.nextPhase().ok);
   assert.equal(g.current(), 'Soviet Union');
-  assert.equal(g.s.powers.Germany.unplaced.infantry, 1, 'unplaced units carry over');
-  assert.equal(g.s.powers.Germany.money, 8 + 6, 'income from A1, A2, A3');
+  assert.deepEqual(g.s.powers.Germany.unplaced, {}, 'nothing carries over');
+  assert.equal(g.s.powers.Germany.money, 8 + 3 + 6, 'the infantry that did not fit is refunded; income from A1, A2, A3');
+});
+
+test('placement cannot end while a bought unit still fits; the player chooses which units fill the factory', () => {
+  const g = newGame();
+  assert.ok(g.buy('infantry', 2).ok);
+  assert.ok(g.buy('artillery', 2).ok);
+  g.commitPurchase();
+  const money = g.s.powers.Germany.money;
+  g.nextPhase(); g.nextPhase(); g.nextPhase();
+  assert.equal(g.phase, 'place');
+  assert.deepEqual(g.placeableLeft().sort(), ['artillery', 'infantry']);
+  assert.ok(g.place('artillery', 'A1').ok);
+  assert.ok(g.place('artillery', 'A1').ok);
+  const r = g.nextPhase();
+  assert.equal(r.ok, false, 'one more fits in A1');
+  assert.match(r.error, /Infantry/);
+  assert.ok(g.place('infantry', 'A1').ok);
+  assert.deepEqual(g.refundDue(), { units: { infantry: 1 }, ipc: 3 });
+  assert.ok(g.nextPhase().ok);
+  assert.equal(g.s.powers.Germany.money, money + 3 + 6);
 });
 
 test('IPCs per turn: a set amount, changed by captures unless fixed', () => {
@@ -939,6 +959,8 @@ test('a fighter waiting for a new carrier that is not placed there is lost when 
   const f = ids(g, 'A1', 'fighter');
   assert.ok(g.move('A1', f, 'S1').ok);
   toPhase(g, 'place');
+  assert.equal(g.nextPhase().ok, false, 'the carrier still fits, so it must be placed');
+  delete g.s.buy.carrier; // say it could not be placed after all
   const r = g.nextPhase();
   assert.equal(r.lost.length, 1);
   assert.equal(g.unit(f[0]), null);
@@ -957,4 +979,58 @@ test('no new carrier, no factory next to the zone, or combat there this turn: th
   assert.ok(g.startBattle('S1').ok); g.autoResolve(); g.closeBattle();
   toPhase(g, 'noncombatMove');
   assert.equal(g.checkMove('A1', ids(g, 'A1', 'fighter'), 'S1').ok, false, 'combat happened there');
+});
+
+// ---- defending fighters on a carrier
+function carrierSunk(over) {
+  const g = seaGame(Object.assign({ S1: { units: { Germany: { battleship: 3 } } }, S2: { units: { 'United Kingdom': { carrier: 1, fighter: 2 } } } }, over), 5);
+  g.nextPhase();
+  assert.ok(g.move('S1', ids(g, 'S1', 'battleship'), 'S2').ok);
+  g.nextPhase();
+  assert.ok(g.startBattle('S2').ok);
+  g._kill(g.units('S2').find((u) => u.t === 'carrier'));
+  g._endBattle();
+  return g;
+}
+test('defending fighters whose carrier sinks get one move to friendly land or a carrier with room', () => {
+  // I is UK land next to S2; S3 has a UK carrier with room for one fighter
+  const g = carrierSunk({ B2: { owner: 'Germany', units: {} }, I: { owner: 'United Kingdom', units: {} }, S3: { units: { 'United Kingdom': { carrier: 1, fighter: 1 } } } });
+  const b = g.s.battle;
+  assert.equal(b.airOut.length, 2);
+  for (const a of b.airOut) assert.deepEqual(a.options.slice().sort(), ['I', 'S3']);
+  const [f1, f2] = b.airOut.map((a) => a.uid);
+  g.closeBattle({ [f1]: 'S3', [f2]: 'S3' }); // only one fits: the other takes the default
+  assert.equal(g.whereIs(f1), 'S3');
+  assert.equal(g.whereIs(f2), 'I');
+});
+test('defending fighters stay on a carrier that survives, and are lost with nowhere to land', () => {
+  const g = carrierSunk({ B2: { owner: 'Germany', units: {} }, I: { owner: 'Germany', units: {} } });
+  assert.equal(g.s.battle.airOut.length, 0);
+  assert.equal(g.units('S2').filter((u) => u.t === 'fighter').length, 0, 'no friendly land or carrier within one move');
+  const g2 = seaGame({ S1: { units: { Germany: { destroyer: 1 } } }, S2: { units: { 'United Kingdom': { carrier: 1, fighter: 2 } } } }, 5);
+  g2.nextPhase();
+  g2.move('S1', ids(g2, 'S1', 'destroyer', 'Germany'), 'S2');
+  g2.nextPhase();
+  g2.startBattle('S2');
+  g2._kill(g2.units('S2').find((u) => u.t === 'destroyer'));
+  g2._endBattle();
+  assert.equal(g2.s.battle.airOut.length, 0);
+  assert.equal(g2.units('S2').filter((u) => u.t === 'fighter').length, 2);
+});
+
+test('a new carrier must be placed where a fighter is waiting for it', () => {
+  // a second sea zone, S4, next to Germany's factory in A1
+  const m = JSON.parse(JSON.stringify(require('./fixture.js').map));
+  m.territories.push({ id: 'S4', name: 'S4', type: 'sea', adj: ['A1'] });
+  m.territories.find((t) => t.id === 'A1').adj.push('S4');
+  const sc = scenario({ playable: scenario().playable.concat(['S4']), setup: Object.assign(scenario().setup, { S1: { units: { 'United Kingdom': { destroyer: 1 } } } }) });
+  const g = E.Game.create(m, sc, { seed: 3 });
+  g.buy('carrier', 1);
+  toPhase(g, 'noncombatMove');
+  assert.ok(g.move('A1', ids(g, 'A1', 'fighter'), 'S1').ok);
+  toPhase(g, 'place');
+  const r = g.place('carrier', 'S4');
+  assert.equal(r.ok, false);
+  assert.match(r.error, /waiting/);
+  assert.ok(g.place('carrier', 'S1').ok);
 });

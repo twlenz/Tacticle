@@ -520,8 +520,11 @@
         return { ok: true, lost };
       }
       if (s.phase === 'place') {
+        const fits = this.placeableLeft();
+        if (fits.length) return { ok: false, error: `Place every unit that still fits first (${fits.map((t) => this.R.units[t].name).join(', ')})` };
         // fighters waiting at sea for a new carrier that was not placed there are lost now
         const lost = this.crashAir();
+        this.clearBorn();
         this.endTurn();
         return { ok: true, lost };
       }
@@ -531,10 +534,13 @@
     endTurn() {
       const s = this.s;
       const p = this.current();
-      // unplaced units carry over
-      const left = {};
-      for (const k of Object.keys(s.buy)) if (s.buy[k] > 0) left[k] = s.buy[k];
-      s.powers[p].unplaced = left;
+      // units that could not be placed (no production capacity left) are refunded
+      const refund = this.refundDue();
+      if (refund.ipc) {
+        s.powers[p].money += refund.ipc;
+        this.log(`${p} gets ${refund.ipc} IPCs back for ${Object.keys(refund.units).map((k) => refund.units[k] + ' ' + this.R.units[k].name).join(', ')} that could not be placed`);
+      }
+      s.powers[p].unplaced = {};
       s.buy = {};
       // income
       if (this.sc.income !== false) {
@@ -1216,10 +1222,42 @@
         }
         const f = this.B.adj[at].find((x) => fac[x] > 0);
         if (!f) return { ok: false, error: 'No factory with capacity next to this sea zone' };
+        // a new carrier goes where a fighter is waiting for it first (rulebook p. 25)
+        if (d.carrierCapacity && !this._waitingFighters(at)) {
+          const wait = this.B.playable && [...this.B.playable].find((z) => z !== at && this.B.isSea(z) && this._waitingFighters(z) && this.B.adj[z].some((x) => fac[x] > 0) && (!this.hostileSurface(z, p) || this.R.placeInHostileSea));
+          if (wait) return { ok: false, error: `A fighter is waiting for this carrier in ${this.B.name(wait)}` };
+        }
         return { ok: true, factory: f };
       }
       if (!(fac[at] > 0)) return { ok: false, error: fac[at] === 0 ? 'Factory is at capacity' : 'Needs a factory you held all turn' };
       return { ok: true, factory: at };
+    }
+    /** Own fighters in sea zone `z` without carrier space (waiting for a new carrier). */
+    _waitingFighters(z) {
+      const p = this.current();
+      let cap = 0, need = 0, mine = 0;
+      for (const u of this.units(z)) {
+        if (this.team(u.o) !== this.team(p)) continue;
+        cap += this.def(u).carrierCapacity || 0;
+        if (this.def(u).domain === 'air') { need++; if (u.o === p) mine++; }
+      }
+      return mine > 0 && need > cap ? need - cap : 0;
+    }
+    /** Unit types still to place that have somewhere to go: placement cannot end while there are any. */
+    placeableLeft() {
+      if (this.s.phase !== 'place') return [];
+      return Object.keys(this.s.buy || {}).filter((t) => this.s.buy[t] > 0 && this.placeTargets(t).length);
+    }
+    /** What ending the turn now refunds: units not placed, at their cost. */
+    refundDue() {
+      const units = {};
+      let ipc = 0;
+      for (const k of Object.keys(this.s.buy || {})) {
+        if (!(this.s.buy[k] > 0) || !this.R.units[k]) continue;
+        units[k] = this.s.buy[k];
+        ipc += this.s.buy[k] * this.R.units[k].cost;
+      }
+      return { units, ipc };
     }
     place(type, at) {
       const r = this.canPlace(type, at);
@@ -1863,17 +1901,22 @@
       else result = 'draw';
       // remove leftover enemy AA (1942: AA can be destroyed; Revised: captured in conquer)
       if (b.sea) this._resolveLandings(b.id, result === 'attacker');
-      // defending fighters without carriers after a sea battle are lost
+      // defending fighters stay on their carrier; those whose carrier was sunk get one move to land on
+      // friendly territory or a friendly carrier with room (chosen when the battle is closed), or are lost
+      b.airOut = [];
       if (b.sea) {
-        const defTeam = this.team(p) === 'Axis' ? 'Allies' : 'Axis';
-        let cap = 0, air = [];
+        let cap = 0;
+        const air = [];
         for (const u of this.units(b.id)) {
           if (this.team(u.o) === this.team(p)) continue;
           if (this.def(u).carrierCapacity) cap += this.def(u).carrierCapacity;
           if (this.def(u).domain === 'air') air.push(u);
         }
-        for (const u of air.slice(cap)) this._kill(u);
-        void defTeam;
+        for (const u of air.slice(cap)) {
+          const options = this._airLandOptions(u, b.id);
+          if (options.length) b.airOut.push({ uid: u.id, t: u.t, o: u.o, options });
+          else { this._kill(u); b.lines.push(`${this.def(u).name} has nowhere to land and is lost`); }
+        }
       }
       // multi-hit ships that survive a battle are repaired as soon as it ends, on both sides, including
       // ones that retreated
@@ -1920,10 +1963,57 @@
         this.log(`${p} loses ${lost} unit${lost === 1 ? '' : 's'} that could not land from ${this.B.name(zone)}`);
       }
     }
-    /** Close the finished battle and drop it from the list. */
-    closeBattle() {
+    /** One move from a sea zone: friendly land (owned by the fighter's side, no enemies) or a friendly carrier with room. */
+    _airLandOptions(u, zone, taken) {
+      const out = [];
+      for (const id of this.B.adj[zone]) {
+        if (!this.B.playable.has(id)) continue;
+        if (this.B.isLand(id)) {
+          const o = this.s.terr[id].o;
+          if (o && this.team(o) === this.team(u.o) && !this.enemies(id, u.o).length) out.push(id);
+          continue;
+        }
+        let cap = 0, used = (taken && taken[id]) || 0;
+        for (const x of this.units(id)) {
+          if (this.team(x.o) !== this.team(u.o)) continue;
+          cap += this.def(x).carrierCapacity || 0;
+          if (this.def(x).domain === 'air') used++;
+        }
+        if (cap > used && !this.hostileSurface(id, u.o)) out.push(id);
+      }
+      return out;
+    }
+    /** Where the defender's fighters that lost their carrier land by default: friendly land first, then the first carrier with room. */
+    airLandingDefault() {
+      const b = this.s.battle;
+      const out = {};
+      if (!b || !b.airOut) return out;
+      for (const a of b.airOut) out[a.uid] = a.options.find((id) => this.B.isLand(id)) || a.options[0];
+      return out;
+    }
+    /**
+     * Close the finished battle and drop it from the list. `landing` ({unit id: territory}) says where
+     * fighters whose carrier was sunk fly to; others, and any choice that is no longer possible, use the default.
+     */
+    closeBattle(landing) {
       const b = this.s.battle;
       if (!b || !b.over) return { ok: false, error: 'Battle not finished' };
+      if (b.airOut && b.airOut.length) {
+        const taken = {};
+        const def = this.airLandingDefault();
+        for (const a of b.airOut) {
+          const u = this.unit(a.uid);
+          if (!u || this.whereIs(u.id) !== b.id) continue;
+          const opts = this._airLandOptions(u, b.id, taken);
+          const want = landing && landing[a.uid];
+          const to = opts.includes(want) ? want : opts.includes(def[a.uid]) ? def[a.uid] : (opts.find((id) => this.B.isLand(id)) || opts[0]);
+          if (!to) { this._recordLoss(u); this.s.terr[b.id].u.splice(this.s.terr[b.id].u.indexOf(u), 1); this.log(`${this.def(u).name} could not land and was lost`); continue; }
+          if (this.B.isSea(to)) taken[to] = (taken[to] || 0) + 1;
+          this._moveUnit(u, b.id, to);
+          this.log(`${u.o}'s ${this.def(u).name} flies from ${this.B.name(b.id)} to ${this.B.name(to)}`);
+        }
+        b.airOut = [];
+      }
       const i = this.s.battles.indexOf(b.id);
       if (i >= 0) this.s.battles.splice(i, 1);
       this.s.battle = null;

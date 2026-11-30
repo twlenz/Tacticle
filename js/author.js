@@ -1076,9 +1076,9 @@
           ? `<div class="two">${field('IPC of damage', `<input type="number" min="1" data-onum="${i}|inflict" value="${o.inflict != null ? o.inflict : ''}">`)}${field('Most IPC lost', `<input type="number" min="0" data-onum="${i}|maxLoss" value="${o.maxLoss != null ? o.maxLoss : ''}" placeholder="no limit">`)}</div>`
           : `<div class="chips">${o.territories.map((id) => `<span class="chipx">${esc(A.T[id] ? A.T[id].name : id)}<button data-orm="${i}|${esc(id)}" title="Remove">✕</button></span>`).join('') || `<span class="hint">${A.brush.obj === i ? 'Click territories on the map' : 'Click here, then territories on the map'}</span>`}</div>`;
       return `<div class="objbox ${A.brush.obj === i ? 'on' : ''}" data-opick="${i}" style="cursor:pointer">
-        <div class="row"><b>#${i + 1}</b><select data-oside="${i}" style="width:auto"><option value="player">You</option><option value="opponent" ${opp ? 'selected' : ''}>Opponent</option></select>
-        <select data-otype="${i}" style="width:auto">${types.map(([k, n]) => `<option value="${k}" ${o.type === k ? 'selected' : ''}>${n}</option>`).join('')}</select>
-        <div class="grow"></div><button class="small" data-odel="${i}" title="Delete objective #${i + 1}" aria-label="Delete objective #${i + 1}">✕</button></div>
+        <div class="row"><b>#${i + 1}</b><select data-oside="${i}" style="flex:1 1 0;min-width:0;width:auto"><option value="player">You</option><option value="opponent" ${opp ? 'selected' : ''}>Opponent</option></select>
+        <select data-otype="${i}" style="flex:1.4 1 0;min-width:0;width:auto">${types.map(([k, n]) => `<option value="${k}" ${o.type === k ? 'selected' : ''}>${n}</option>`).join('')}</select>
+        <button class="small" style="flex:none" data-odel="${i}" title="Delete objective #${i + 1}" aria-label="Delete objective #${i + 1}">✕</button></div>
         <div class="hint" style="margin:2px 0 4px">${esc(info)}</div>${body}
         <div class="hint"><i>${esc(opp ? 'The opponent wins if it ' + D.objectiveWords(o, namesOf(o), true) : D.objectiveWords(o, namesOf(o), false))}</i></div></div>`;
     };

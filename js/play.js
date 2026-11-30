@@ -690,11 +690,16 @@
       if (lost.length && !await ask('Aircraft cannot land', `<p>${lost.length} aircraft ${lost.length === 1 ? 'has' : 'have'} no friendly territory or carrier to land on and will be lost.</p>`, 'End Noncombat Moves', 'Back to moves')) return;
     }
     if (g.phase === 'place') {
-      const left = Object.values(g.s.buy).reduce((a, b) => a + b, 0);
+      const fits = g.placeableLeft();
+      if (fits.length) {
+        await ask('Units still fit', `<p>Every unit that can be placed must be. Still to place: ${fits.map((t) => `${g.s.buy[t]} ${esc(g.R.units[t].name)}`).join(', ')}. Units that do not fit once your factories are full are refunded.</p>`, 'Keep placing', 'Close');
+        return;
+      }
+      const refund = g.refundDue();
+      const left = Object.values(refund.units).reduce((a, b) => a + b, 0);
       const lost = g.strandedAir();
       if (lost.length && !await ask('Aircraft cannot land', `<p>${lost.length} fighter${lost.length === 1 ? ' is' : 's are'} waiting at sea for a new carrier that has not been placed there, and will be lost.</p>`, 'End Unit Placement', 'Keep placing')) return;
-      if (left && !await ask('Units not placed', `<p>${left} unit${left === 1 ? ' is' : 's are'} not placed. They wait until your next turn.</p>`, 'End Unit Placement', 'Keep placing')) return;
-      g.clearBorn();
+      if (left && !await ask('Units refunded', `<p>${left} unit${left === 1 ? ' does' : 's do'} not fit in your factories and ${left === 1 ? 'is' : 'are'} refunded: ${refund.ipc} IPCs back.</p>`, 'End Unit Placement', 'Back')) return;
     }
     const r = g.nextPhase();
     if (!r.ok) { toast(r.error); return; }
@@ -970,10 +975,18 @@
   function finishBattle() {
     const g = G();
     const b = g.s.battle;
+    // the person's fighters whose carrier was sunk: show the landing choice before closing
+    if (b && b.over && S.battleOpen && S.airAsked !== b && (b.airOut || []).some((a) => isHumanPower(a.o))) {
+      S.airAsked = b;
+      render();
+      renderBattle();
+      return;
+    }
     if (b && b.over) {
       if (b.retreated && b.retreatedTo && b.retreatedTo !== b.id && !isHumanPower(b.att)) toast(`${b.att} retreats to ${S.mv.T[b.retreatedTo].name}`);
-      g.closeBattle();
+      g.closeBattle(S.airPick);
     }
+    S.airPick = null;
     S.edit = null;
     S.anim = {};
     save();
@@ -1177,6 +1190,15 @@
     } else if (act === 'over') {
       const r = b.result === 'attacker' ? `${att} wins` : b.retreated ? `${att} retreated` : b.result === 'defender' ? `${defOwner} holds` : 'No winner';
       h.push(`<p class="bstate"><b>${esc(r)}.</b></p>`);
+      // the person's fighters whose carrier was sunk: one move to a friendly territory or carrier
+      const out = (b.airOut || []).filter((a) => isHumanPower(a.o));
+      if (out.length) {
+        const def = g.airLandingDefault();
+        S.airPick = S.airPick || {};
+        S.airAsked = b;
+        h.push(`<p class="picknote">Your carrier was sunk. Each fighter gets one move to land:</p>` + out.map((a, i) =>
+          `<div class="field"><label for="airPick${i}">${esc(g.R.units[a.t].name)}</label><select id="airPick${i}" data-air="${a.uid}">${a.options.map((id) => `<option value="${esc(id)}" ${(S.airPick[a.uid] || def[a.uid]) === id ? 'selected' : ''}>${esc(S.mv.T[id].name)}${g.B.isSea(id) ? ' (carrier)' : ''}</option>`).join('')}</select></div>`).join(''));
+      }
       btns.push('<button class="primary" data-act="over">End of battle</button>');
     } else if (act === 'roll') {
       btns.push('<button class="primary" data-act="roll">Roll dice 🎲</button>');
@@ -1211,6 +1233,7 @@
       el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); togglePick(el.dataset.pick); } };
     });
     $('dialog').querySelectorAll('[data-act]').forEach((el) => el.onclick = () => battleAct(el.dataset.act));
+    $('dialog').querySelectorAll('[data-air]').forEach((el) => el.onchange = () => { S.airPick = S.airPick || {}; S.airPick[el.dataset.air] = el.value; });
   }
   /** While the computer's part of the battle runs: what comes next. */
   function waitText(b, att, defOwner) {
