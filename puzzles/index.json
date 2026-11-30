@@ -168,6 +168,15 @@
       "ruleset": "1942",
       "maxTurns": 4,
       "edited": "2026-11-30T17:48:54.683Z"
+    },
+    {
+      "id": "preserve-egypt",
+      "file": "puzzles/preserve-egypt.json",
+      "title": "Preserve Egypt",
+      "map": "world_war_ii_v5_1942_second_edition",
+      "ruleset": "1942",
+      "maxTurns": 1,
+      "edited": "2026-11-30T18:47:33.320Z"
     }
   ]
 }

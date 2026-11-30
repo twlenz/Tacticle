@@ -1,0 +1,143 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "preserve-egypt",
+  "title": "Preserve Egypt",
+  "description": "Hold Egypt. You get one turn.",
+  "author": "Tommy",
+  "map": "world_war_ii_v5_1942_second_edition",
+  "ruleset": "1942",
+  "difficulty": "medium",
+  "playable": [
+    "15_sea_zone",
+    "17_sea_zone",
+    "34_sea_zone",
+    "algeria",
+    "egypt",
+    "italy",
+    "libya",
+    "southern_europe",
+    "trans_jordan"
+  ],
+  "maxTurns": 1,
+  "winCheck": "roundEnd",
+  "income": true,
+  "purchase": true,
+  "powers": {
+    "Germany": {
+      "team": "Axis",
+      "controller": "ai",
+      "money": 9,
+      "income": 0
+    },
+    "United Kingdom": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 14,
+      "income": 0,
+      "incomeFixed": true
+    }
+  },
+  "turnOrder": [
+    "United Kingdom",
+    "Germany"
+  ],
+  "setup": {
+    "italy": {
+      "units": {
+        "Germany": {
+          "aaa": 1,
+          "tank": 2,
+          "factory": 1,
+          "infantry": 2
+        }
+      },
+      "owner": "Germany"
+    },
+    "egypt": {
+      "units": {
+        "United Kingdom": {
+          "infantry": 2,
+          "fighter": 1,
+          "factory": 1
+        }
+      },
+      "owner": "United Kingdom"
+    },
+    "libya": {
+      "units": {
+        "Germany": {
+          "infantry": 2
+        }
+      },
+      "owner": "Germany"
+    },
+    "algeria": {
+      "units": {
+        "Germany": {
+          "infantry": 1,
+          "artillery": 1
+        }
+      },
+      "owner": "Germany"
+    },
+    "southern_europe": {
+      "units": {
+        "Germany": {
+          "infantry": 1,
+          "artillery": 1
+        }
+      },
+      "owner": "Germany"
+    },
+    "15_sea_zone": {
+      "units": {
+        "Germany": {
+          "transport": 3,
+          "cruiser": 1
+        }
+      }
+    },
+    "trans_jordan": {
+      "units": {
+        "United Kingdom": {
+          "infantry": 1
+        }
+      },
+      "owner": "United Kingdom"
+    }
+  },
+  "objectives": [
+    {
+      "type": "hold",
+      "territories": [
+        "egypt"
+      ]
+    },
+    {
+      "type": "capture",
+      "side": "opponent",
+      "territories": [
+        "egypt"
+      ]
+    },
+    {
+      "type": "hold",
+      "territories": [
+        "egypt"
+      ]
+    },
+    {
+      "type": "hold",
+      "territories": [
+        "egypt"
+      ]
+    }
+  ],
+  "edited": "2026-11-30T18:47:33.320Z",
+  "balance": {
+    "winRate": 1,
+    "games": 30,
+    "ai": 2
+  }
+}
