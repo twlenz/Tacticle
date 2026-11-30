@@ -12,8 +12,10 @@
     "japan",
     "japan_sea_zone",
     "kwangtung",
+    "kwangtung_sea_zone",
     "manchuria",
-    "soviet_far_east"
+    "soviet_far_east",
+    "soviet_far_east_sea_zone"
   ],
   "maxTurns": 4,
   "winCheck": "turnEnd",
@@ -48,9 +50,8 @@
     "japan_sea_zone": {
       "units": {
         "United States": {
-          "destroyer": 1,
-          "submarine": 1,
-          "battleship": 1
+          "battleship": 1,
+          "destroyer": 1
         }
       }
     },
@@ -100,5 +101,5 @@
       ]
     }
   ],
-  "edited": "2026-11-28T20:58:20.391Z"
+  "edited": "2026-11-28T21:27:58.362Z"
 }
