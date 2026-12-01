@@ -31,6 +31,16 @@
       "edited": "2026-11-18T06:30:59.000Z"
     },
     {
+      "id": "hawaiian-defense",
+      "file": "puzzles/hawaiian-defense.json",
+      "title": "Hawaiian Defense (variant)",
+      "map": "world_war_ii_v5_1942_second_edition",
+      "ruleset": "1942",
+      "maxTurns": 3,
+      "difficulty": "medium",
+      "edited": "2026-12-01T16:28:50.135Z"
+    },
+    {
       "id": "hong-kong",
       "file": "puzzles/hong-kong.json",
       "title": "Hong Kong",
