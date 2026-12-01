@@ -1,0 +1,159 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "hawaiian-defense",
+  "title": "Hawaiian Defense (variant)",
+  "description": "As United States, facing Japan, hold Hawaiian Islands within 2 turns.",
+  "author": "Abie",
+  "map": "world_war_ii_v5_1942_second_edition",
+  "ruleset": "1942",
+  "difficulty": "medium",
+  "playable": [
+    "48_sea_zone",
+    "50_sea_zone",
+    "51_sea_zone",
+    "52_sea_zone",
+    "53_sea_zone",
+    "56_sea_zone",
+    "59_sea_zone",
+    "central_united_states",
+    "eastern_united_states",
+    "hawaiian_islands",
+    "iwo_jima",
+    "mexico",
+    "philippine_islands",
+    "western_united_states"
+  ],
+  "maxTurns": 3,
+  "winCheck": "roundEnd",
+  "income": true,
+  "purchase": true,
+  "powers": {
+    "Japan": {
+      "team": "Axis",
+      "controller": "ai",
+      "money": 10
+    },
+    "United States": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 13
+    }
+  },
+  "turnOrder": [
+    "United States",
+    "Japan"
+  ],
+  "setup": {
+    "hawaiian_islands": {
+      "units": {
+        "United States": {
+          "factory": 1,
+          "infantry": 1,
+          "artillery": 1
+        }
+      },
+      "owner": "United States"
+    },
+    "53_sea_zone": {
+      "units": {
+        "United States": {
+          "fighter": 1,
+          "submarine": 1,
+          "destroyer": 1,
+          "cruiser": 1,
+          "carrier": 1
+        }
+      }
+    },
+    "50_sea_zone": {
+      "units": {
+        "Japan": {
+          "fighter": 2,
+          "cruiser": 2,
+          "carrier": 2,
+          "transport": 1,
+          "tank": 1,
+          "infantry": 1
+        }
+      }
+    },
+    "59_sea_zone": {
+      "units": {
+        "Japan": {
+          "submarine": 2,
+          "battleship": 1,
+          "transport": 3
+        }
+      }
+    },
+    "iwo_jima": {
+      "units": {
+        "Japan": {
+          "infantry": 1,
+          "artillery": 3
+        }
+      },
+      "owner": "Japan"
+    },
+    "western_united_states": {
+      "units": {
+        "United States": {
+          "factory": 1,
+          "infantry": 2,
+          "fighter": 1
+        }
+      },
+      "owner": "United States"
+    },
+    "philippine_islands": {
+      "units": {
+        "Japan": {
+          "infantry": 1,
+          "tank": 1
+        }
+      },
+      "owner": "Japan"
+    },
+    "48_sea_zone": {
+      "units": {
+        "Japan": {
+          "transport": 1
+        }
+      }
+    },
+    "mexico": {
+      "owner": "United States"
+    },
+    "central_united_states": {
+      "owner": "United States"
+    },
+    "eastern_united_states": {
+      "owner": "United States"
+    }
+  },
+  "objectives": [
+    {
+      "type": "hold",
+      "territories": [
+        "53_sea_zone"
+      ]
+    },
+    {
+      "type": "destroy",
+      "side": "opponent",
+      "territories": [
+        "53_sea_zone"
+      ]
+    }
+  ],
+  "balance": {
+    "winRate": 0,
+    "games": 30,
+    "ai": 2
+  },
+  "generator": {
+    "winRate": 1,
+    "variantOf": "hawaiian-defense"
+  }
+}
