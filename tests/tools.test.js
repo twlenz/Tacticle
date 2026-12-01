@@ -441,3 +441,43 @@ test('AI: before the player\'s last turn, defenders go where they best stop the 
   assert.equal(g.units('B2').filter((u) => u.o === 'Soviet Union').length, 6);
   assert.equal(g.units('B1').filter((u) => u.o === 'Soviet Union').length, 0);
 });
+
+// ---- the last chance at an objective: amphibious through a contested sea zone, aircraft split, futile tries
+function lastChance(s1, a1, b1) {
+  const { map, scenario } = require('./fixture.js');
+  const sc = scenario({
+    maxTurns: 1, winCheck: 'roundEnd', turnOrder: ['Germany', 'Soviet Union'],
+    objectives: [{ type: 'capture', territories: ['N'] }, { type: 'capture', side: 'opponent', territories: ['A1'] }],
+    setup: Object.assign(scenario().setup, {
+      A1: { owner: 'Germany', units: { Germany: a1 } }, A2: { owner: 'Germany', units: {} },
+      S1: { units: { Germany: s1 } },
+      B1: { owner: 'Soviet Union', units: { 'Soviet Union': b1 } },
+      B2: { owner: 'Soviet Union', units: { 'Soviet Union': { infantry: 2, factory: 1 } } },
+      S2: { units: { 'Soviet Union': { transport: 1, destroyer: 1 } } },
+    }),
+  });
+  const g = E.Game.create(map, sc, { seed: 5 });
+  g.s.powers['Soviet Union'].money = 0;
+  while (g.current() === 'Germany') g.nextPhase();
+  g.nextPhase(); // the Soviet combat move
+  return { g, ai: new AI(g) };
+}
+test('AI last chance: transports sail into a contested sea zone with the warships and land after the sea battle', () => {
+  const { g, ai } = lastChance({ destroyer: 2, cruiser: 1 }, { infantry: 1 }, { fighter: 3 });
+  const plan = ai._assaultPlan('A1', new Set());
+  assert.equal(plan.sea && plan.sea.zone, 'S1', 'A1 can only be reached from S1, which German warships hold');
+  assert.equal(plan.sea.air.length, 3, 'fighters cannot take A1 on their own: they all help win the sea battle');
+  const { g: g2, ai: ai2 } = lastChance({ destroyer: 1 }, { infantry: 2 }, { fighter: 3 });
+  const p2 = ai2._assaultPlan('A1', new Set());
+  assert.ok(p2.sea.air.length >= 1 && p2.extra.some((c) => c.u.t === 'fighter'), 'a weaker fleet: fighters split between the two battles');
+  // carried out: the landing is declared behind the sea battle
+  ai._planCombat();
+  assert.ok(g.units('A1').some((u) => u.o === 'Soviet Union' && u.seaWait === 'S1'), 'troops landed, waiting on the sea battle');
+  void g2;
+});
+test('AI last chance: it attacks its objective even when the odds are hopeless', () => {
+  const { g, ai } = lastChance({}, { infantry: 6 }, { infantry: 1 });
+  g.s.terr.S2.u = []; // no transports
+  ai._planCombat();
+  assert.ok(g.units('A1').some((u) => u.o === 'Soviet Union'), 'the lone infantry attacks');
+});

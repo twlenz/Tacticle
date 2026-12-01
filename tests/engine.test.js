@@ -1042,3 +1042,21 @@ test('default casualties take the infantry that artillery does not support first
   assert.deepEqual(E.autoPicks(R, units, { any: 2, notAir: 0, notSub: 0 }, 'A', {}).sort(), [2, 3]);
   assert.deepEqual(E.autoPicks(R, units, { any: 3, notAir: 0, notSub: 0 }, 'A', {}).sort(), [1, 2, 3]);
 });
+
+test('objectives on a sea zone: hold means keeping a unit there, capture means having units there and the enemy none', () => {
+  const g = newGame({ objectives: [{ type: 'hold', territories: ['S1'] }, { type: 'destroy', side: 'opponent', territories: ['S1'] }] });
+  // Germany has a transport and a destroyer in S1
+  assert.ok(g.objectiveStatus()[0].met, 'held while Germany has units there');
+  assert.equal(g.opponentStatus()[0].met, false, 'not cleared');
+  g.nextPhase(); g.nextPhase(); g.nextPhase(); g.nextPhase(); // Germany ends its turn
+  assert.notEqual(g.phase, 'gameOver', 'the player does not lose for holding a sea zone');
+  g.s.terr.S1.u = [];
+  assert.equal(g.objectiveStatus()[0].met, false);
+  assert.ok(g.opponentStatus()[0].met);
+  const c = newGame({ objectives: [{ type: 'capture', territories: ['S2'] }] });
+  assert.equal(c.objectiveStatus()[0].met, false, 'no German units in S2');
+  c.s.terr.S2.u.push({ id: 999, t: 'destroyer', o: 'Germany', ml: 2, h: 0 });
+  assert.ok(c.objectiveStatus()[0].met);
+  c.s.terr.S2.u.push({ id: 998, t: 'destroyer', o: 'United Kingdom', ml: 2, h: 0 });
+  assert.equal(c.objectiveStatus()[0].met, false, 'contested');
+});

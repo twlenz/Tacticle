@@ -620,6 +620,12 @@
     }
     _territoryMet(type, id, mine) {
       if (type === 'destroy') return !this.units(id).some((u) => !mine(this.team(u.o)) && !this.def(u).infrastructure);
+      if (this.B.isSea(id)) {
+        // a sea zone has no owner: holding it means keeping a unit there; capturing it, having units there and the enemy none
+        const ours = this.units(id).some((u) => mine(this.team(u.o)) && !this.def(u).infrastructure);
+        if (type === 'hold') return ours;
+        return ours && !this.units(id).some((u) => !mine(this.team(u.o)) && !this.def(u).infrastructure);
+      }
       return !!(this.s.terr[id] && this.s.terr[id].o && mine(this.team(this.s.terr[id].o)));
     }
     /** The player's objectives with progress: [{type, side, territories, done, total, met, ...}]. */
@@ -680,7 +686,7 @@
       };
       // Losing a held territory at the end of any turn ends the game
       for (const o of holds) {
-        if (!o.met) return finish(false, `Lost ${o.territories.filter((id) => !(s.terr[id].o && this.team(s.terr[id].o) === ht)).map((id) => this.B.name(id)).join(', ')}`);
+        if (!o.met) return finish(false, `Lost ${o.territories.filter((id) => !this._territoryMet('hold', id, (t) => t === ht)).map((id) => this.B.name(id)).join(', ')}`);
       }
       // Player wiped out
       const alive = Object.keys(s.terr).some((id) => s.terr[id].o && this.team(s.terr[id].o) === ht) ||
@@ -2062,7 +2068,7 @@
 
   /**
    * Monte-Carlo battle odds without touching a real game.
-   * att/def: {type: count}. opts: {sea, ruleset, trials, seed, bombard:{type:n}, amphibious:bool}
+   * att/def: {type: count}. opts: {sea, ruleset, trials, seed, bombard:{type:n}, amphibious:bool, each(trial)}
    */
   function simulate(att, def, opts) {
     opts = opts || {};
@@ -2114,6 +2120,12 @@
       for (const u of T[terr].u) after[u.o] += cost(u);
       for (const u of T.L0.u) if (u.o === 'A') after.A += cost(u);
       if (res === 'attacker') aw++; else if (res === 'defender') dw++; else dr++;
+      // opts.each({result, att}): each trial's result and the attacker's surviving units by type
+      if (opts.each) {
+        const left = {};
+        for (const u of T[terr].u) if (u.o === 'A') left[u.t] = (left[u.t] || 0) + 1;
+        opts.each({ result: res, att: left });
+      }
       aLoss += before.A - after.A;
       dLoss += before.D - after.D;
       aLeft += T[terr].u.filter((u) => u.o === 'A').length;

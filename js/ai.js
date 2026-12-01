@@ -272,7 +272,13 @@
       // the units that live through this round's casualties (with hold they are still on the board)
       const A = g.survivors('A'), D = g.survivors('D');
       const odds = E.simulate(count(A), count(D), { sea: b.sea, ruleset: g.R.id, trials: 40, seed: g.s.rng ^ 0x5bd1 });
-      const bonus = this._objBonus(b.id, this._situation());
+      const sit = this._situation();
+      const bonus = this._objBonus(b.id, sit);
+      // its last chance at an objective: never give up that battle, or a sea battle a landing waits on
+      if (this._lastChance() && this._objectiveFocus(sit)) {
+        if (this._attackTargets(sit).includes(b.id)) return false;
+        if (b.sea && Object.keys(g.s.terr).some((id) => g.units(id).some((u) => u.o === b.att && u.seaWait === b.id))) return false;
+      }
       if (bonus >= 60) return odds.win < 0.03; // the game depends on it: fight on
       return odds.win < (bonus ? 0.15 : 0.3);
     }
@@ -525,14 +531,27 @@
       return g.s.battles.map((id) => ({ type: 'battle', id }));
     }
 
+    /** Sea zones the moving side must hold for its objectives (it keeps its ships there). */
+    _heldSeas() {
+      const g = this.g;
+      const forPlayer = g.team(g.current()) === g.humanTeam();
+      const out = new Set();
+      for (const o of g.sc.objectives || []) {
+        if (o.type !== 'hold' || (o.side === 'opponent') === forPlayer) continue;
+        for (const id of o.territories || []) if (g.B.isSea(id)) out.add(id);
+      }
+      return out;
+    }
     /** Units of p that could join an attack on `to`, with their origin. */
     _attackersFor(to, used) {
       const g = this.g;
       const p = g.current();
       const out = [];
+      const held = this._heldSeas();
       for (const from of g.B.playable) {
         for (const u of g.units(from)) {
           if (u.o !== p || used.has(u.id) || !g.canUnitMove(u, from) || u.tr) continue;
+          if (held.has(from) && g.def(u).domain === 'sea') continue; // ships stay in a sea zone that must be held
           const d = g.def(u);
           if (d.infrastructure || d.att <= 0 && !d.transport) continue;
           if (d.transport) continue;
@@ -559,10 +578,12 @@
       const sit = this._situation();
       // ships sharing a sea zone with enemy warships must fight there or leave: leave when the odds are poor
       this._lastMoves = this._lastMoves || [];
+      const heldSeas = this._heldSeas();
       for (const z of g.B.playable) {
         if (!g.B.isSea(z) || !g.hostileSurface(z, p)) continue;
         const mine = g.units(z).filter((u) => u.o === p && !u.tr && g.def(u).domain === 'sea');
         if (!mine.length) continue;
+        if (heldSeas.has(z)) { for (const u of mine) used.add(u.id); continue; } // a zone that must be held: stay
         const foes = g.enemies(z, p).filter((e) => !g.def(e).infrastructure);
         const odds = E.simulate(count(mine), count(foes), { sea: true, ruleset: g.R.id, trials: 60, seed: hash(z) ^ g.s.round });
         for (const u of mine) used.add(u.id);
@@ -731,9 +752,10 @@
     }
     /**
      * Sea zones ship `u` could reach from `from` with `ml` moves this phase (ships stop in zones with
-     * enemy warships, canals need a friendly owner): {zone: moves}. Zones with enemy warships are left out.
+     * enemy warships, canals need a friendly owner): {zone: moves}. Zones with enemy warships are left
+     * out, unless `endHostile` (then they can be the end of the move, as an attack).
      */
-    _seaReach(u, from, ml) {
+    _seaReach(u, from, ml, endHostile) {
       const g = this.g;
       const p = u.o;
       const blocked = (x) => g.enemies(x, p).some((e) => g.blocksShips(e, u));
@@ -743,9 +765,10 @@
         const x = q.shift();
         if (dist[x] >= ml) continue;
         for (const y of g.B.adj[x]) {
-          if (!g.B.isSea(y) || dist[y] !== undefined || blocked(y)) continue;
+          if (!g.B.isSea(y) || dist[y] !== undefined) continue;
           const canals = g.B.canalKey[x + '|' + y];
           if (canals && !canals.some((c) => c.requires.every((r) => g._canalFriendly(r, p)))) continue;
+          if (blocked(y)) { if (endHostile) dist[y] = dist[x] + 1; continue; } // may end there (an attack), not pass
           dist[y] = dist[x] + 1;
           q.push(y);
         }
@@ -771,6 +794,9 @@
      * Everything that can join an attack on land territory `to` this combat move: units that move there
      * directly, every transport that can sail next to it with the strongest cargo it can pick up (where it
      * starts and at one more sea zone on the way), and warships that can sail to a landing zone and bombard.
+     * When the transports can only land from a sea zone with enemy warships, the warships (and aircraft)
+     * that can reach it attack it first and the transports sail in with them; aircraft that could join
+     * either battle are split to make taking `to` most likely. odds.win is the chance of taking `to`.
      * Returns null when no land unit can get there.
      */
     _assaultPlan(to, used) {
@@ -779,80 +805,167 @@
       const taken = new Set(used);
       const extra = this._attackersFor(to, taken);
       for (const c of extra) taken.add(c.u.id);
-      const landZones = g.B.adj[to].filter((z) => g.B.isSea(z) && g.B.playable.has(z) && !g.hostileSurface(z, p));
-      const loads = [];
+      const landZones = g.B.adj[to].filter((z) => g.B.isSea(z) && g.B.playable.has(z));
+      const clear = (z) => !g.hostileSurface(z, p);
       const strength = (u) => g.def(u).att * 10 - (g.def(u).transportCost || 3);
-      if (landZones.length) {
-        const transports = [];
-        for (const z0 of g.B.playable) {
-          if (!g.B.isSea(z0)) continue;
-          for (const tr of g.units(z0)) {
-            if (tr.o !== p || !g.def(tr).transport || tr.unl || taken.has(tr.id)) continue;
-            transports.push({ tr, z0 });
+      const fill = (cands, space) => {
+        const out = [];
+        for (const c of cands.slice().sort((a, b) => strength(b.u) - strength(a.u))) {
+          const cost = g.def(c.u).transportCost || 3;
+          if (cost <= space && !out.includes(c)) { out.push(c); space -= cost; }
+        }
+        return out;
+      };
+      // each transport's best way in: where to pick up (zp) and where to land from (z1)
+      const options = (t, zones) => {
+        const ml = g.canUnitMove(t.tr, t.z0) ? t.tr.ml : 0;
+        const reach = this._seaReach(t.tr, t.z0, ml);
+        let best = null;
+        for (const zp of Object.keys(reach)) {
+          const rest = this._seaReach(t.tr, zp, ml - reach[zp], true);
+          const z1 = zones.find((z) => rest[z] !== undefined);
+          if (!z1) continue;
+          const here = this._boarders(t.z0, taken);
+          const there = zp === t.z0 ? [] : this._boarders(zp, taken).filter((c) => !here.some((h) => h.u.id === c.u.id));
+          const aboard = g.units(t.z0).filter((u) => u.tr === t.tr.id);
+          const picked = fill(here.map((c) => Object.assign({ at: t.z0 }, c)).concat(there.map((c) => Object.assign({ at: zp }, c))), g._space(t.tr, t.z0));
+          const score = aboard.concat(picked.map((c) => c.u)).reduce((a, u) => a + strength(u) + 100, 0) - reach[zp] * 0.1;
+          if (!best || score > best.score) best = { score, zp, z1, picked, aboard };
+        }
+        return best && (best.picked.length || best.aboard.length) ? best : null;
+      };
+      const transports = [];
+      for (const z0 of g.B.playable) {
+        if (!g.B.isSea(z0)) continue;
+        for (const tr of g.units(z0)) if (tr.o === p && g.def(tr).transport && !tr.unl && !taken.has(tr.id)) transports.push({ tr, z0 });
+      }
+      // warships that can attack a contested landing zone (unloading there needs a warship in the attack)
+      const warshipsFor = (z) => {
+        const out = [];
+        for (const x of g.B.playable) {
+          if (!g.B.isSea(x)) continue;
+          for (const u of g.units(x)) {
+            const d = g.def(u);
+            if (u.o !== p || taken.has(u.id) || d.domain !== 'sea' || d.transport || !g.canUnitMove(u, x)) continue;
+            if (x === z || this._seaReach(u, x, u.ml, true)[z] !== undefined) out.push({ u, from: x });
           }
         }
-        // transports with the most to pick up go first; each takes the strongest units that fit
-        const fill = (cands, space) => {
-          const out = [];
-          for (const c of cands.slice().sort((a, b) => strength(b.u) - strength(a.u))) {
-            const cost = g.def(c.u).transportCost || 3;
-            if (cost <= space && !out.includes(c)) { out.push(c); space -= cost; }
+        return out;
+      };
+      // landing zones: clear ones if a transport can use them; otherwise the contested zone most can reach
+      const clearZones = landZones.filter(clear);
+      const loads = [];
+      const left = [];
+      for (const t of transports) {
+        const o = clearZones.length ? options(t, clearZones) : null;
+        if (o) { for (const c of o.picked) taken.add(c.u.id); taken.add(t.tr.id); loads.push(Object.assign({ tr: t.tr, z0: t.z0 }, o, { units: o.picked })); } else left.push(t);
+      }
+      let sea = null;
+      const hostileZones = landZones.filter((z) => !clear(z) && warshipsFor(z).length);
+      if (left.length && hostileZones.length) {
+        let pick = null;
+        for (const z of hostileZones) {
+          const n = left.filter((t) => options(t, [z])).length;
+          if (n && (!pick || n > pick.n)) pick = { z, n };
+        }
+        if (pick) {
+          for (const t of left) {
+            const o = options(t, [pick.z]);
+            if (!o) continue;
+            for (const c of o.picked) taken.add(c.u.id);
+            taken.add(t.tr.id);
+            loads.push(Object.assign({ tr: t.tr, z0: t.z0 }, o, { units: o.picked }));
           }
-          return out;
-        };
-        for (const t of transports) {
-          const ml = g.canUnitMove(t.tr, t.z0) ? t.tr.ml : 0;
-          const reach = this._seaReach(t.tr, t.z0, ml);
-          let best = null;
-          // pick-up zone zp: reachable now, with a landing zone in reach of the moves left
-          for (const zp of Object.keys(reach)) {
-            const rest = this._seaReach(t.tr, zp, ml - reach[zp]);
-            const z1 = landZones.find((z) => rest[z] !== undefined);
-            if (!z1) continue;
-            const here = this._boarders(t.z0, taken);
-            const there = zp === t.z0 ? [] : this._boarders(zp, taken).filter((c) => !here.some((h) => h.u.id === c.u.id));
-            const aboard = g.units(t.z0).filter((u) => u.tr === t.tr.id);
-            const picked = fill(here.map((c) => Object.assign({ at: t.z0 }, c)).concat(there.map((c) => Object.assign({ at: zp }, c))), g._space(t.tr, t.z0));
-            const score = aboard.concat(picked.map((c) => c.u)).reduce((a, u) => a + strength(u) + 100, 0) - reach[zp] * 0.1;
-            if (!best || score > best.score) best = { score, zp, z1, picked, aboard };
-          }
-          if (!best || (!best.picked.length && !best.aboard.length)) continue;
-          for (const c of best.picked) taken.add(c.u.id);
-          taken.add(t.tr.id);
-          loads.push({ tr: t.tr, z0: t.z0, zp: best.zp, z1: best.z1, units: best.picked, aboard: best.aboard });
+          const ships = warshipsFor(pick.z);
+          for (const c of ships) taken.add(c.u.id);
+          sea = { zone: pick.z, ships, air: [] };
         }
       }
       const landers = loads.reduce((a, l) => a + l.units.length + l.aboard.length, 0);
-      if (!landers && !extra.some((c) => g.def(c.u).domain === 'land')) return null;
-      // warships that can reach a landing zone bombard the shore
+      const landExtra = extra.filter((c) => g.def(c.u).domain !== 'air');
+      if (!landers && !landExtra.length) return null;
+      // warships that can reach a clear landing zone in use bombard the shore
       const ships = [];
-      if (landers) {
-        const zones = [...new Set(loads.map((l) => l.z1))];
+      const bombardZones = [...new Set(loads.filter((l) => clear(l.z1)).map((l) => l.z1))];
+      if (bombardZones.length) {
         for (const z of g.B.playable) {
           if (!g.B.isSea(z)) continue;
           for (const u of g.units(z)) {
             if (u.o !== p || taken.has(u.id) || !g.def(u).bombard || !g.canUnitMove(u, z)) continue;
             const reach = this._seaReach(u, z, u.ml);
-            const z1 = zones.find((y) => reach[y] !== undefined);
+            const z1 = bombardZones.find((y) => y === z || reach[y] !== undefined);
             if (!z1) continue;
             ships.push({ u, from: z, z1 });
             taken.add(u.id);
           }
         }
-        if (g.R.bombardLimitedByLanders) ships.splice(landers);
+        if (g.R.bombardLimitedByLanders) ships.splice(loads.filter((l) => clear(l.z1)).reduce((a, l) => a + l.units.length + l.aboard.length, 0));
       }
-      const all = extra.map((c) => c.u).concat(...loads.map((l) => l.aboard.concat(l.units.map((c) => c.u))));
       const foes = g.enemies(to, p).filter((e) => !g.def(e).infrastructure || g.def(e).aa);
-      let odds = { win: 1, attLoss: 0, defLoss: 0 };
-      if (foes.length) {
-        odds = E.simulate(count(all), count(foes), {
-          ruleset: g.R.id, trials: Math.max(this.opts.trials, 100), seed: (g.s.rng ^ hash('assault' + to)) | 0,
-          amphibious: landers > 0, bombard: ships.length ? count(ships.map((c) => c.u)) : null,
+      const bombard = ships.length ? count(ships.map((c) => c.u)) : null;
+      const trials = Math.max(this.opts.trials, 100);
+      const landCache = {};
+      const landOdds = (units, amph) => {
+        if (!units.some((u) => g.def(u).domain === 'land')) return 0;
+        if (!foes.length) return 1;
+        const att = count(units);
+        const key = JSON.stringify(att) + amph;
+        if (landCache[key] === undefined) {
+          landCache[key] = E.simulate(att, count(foes), { ruleset: g.R.id, trials, seed: (g.s.rng ^ hash('assault' + to)) | 0, amphibious: amph, bombard: amph ? bombard : null }).win;
+        }
+        return landCache[key];
+      };
+      const cargoOf = (l) => l.aboard.concat(l.units.map((c) => c.u));
+      const safeLanders = loads.filter((l) => !sea || l.z1 !== sea.zone).reduce((a, l) => a.concat(cargoOf(l)), []);
+      // the chance of taking `to` with these aircraft over the contested zone (the rest over `to`)
+      const airAll = extra.filter((c) => g.def(c.u).domain === 'air');
+      const evaluate = (seaAir) => {
+        const landAir = airAll.filter((c) => !seaAir.includes(c)).map((c) => c.u);
+        const base = landExtra.map((c) => c.u).concat(landAir, safeLanders);
+        if (!sea) return landOdds(base, safeLanders.length > 0);
+        // the sea battle first; transports go down last, so the cargo of the surviving ones lands
+        const seaLoads = loads.filter((l) => l.z1 === sea.zone).map(cargoOf).sort((a, b) => b.reduce((s, u) => s + strength(u), 0) - a.reduce((s, u) => s + strength(u), 0));
+        const seaAtt = sea.ships.map((c) => c.u).concat(seaAir.map((c) => c.u));
+        const att = count(seaAtt);
+        att.transport = (att.transport || 0) + seaLoads.length;
+        let sum = 0, n = 0;
+        E.simulate(att, count(g.enemies(sea.zone, p).filter((e) => !g.def(e).infrastructure)), {
+          sea: true, ruleset: g.R.id, trials: 60, seed: (g.s.rng ^ hash('sea' + sea.zone)) | 0,
+          each: (r) => {
+            const won = r.result === 'attacker';
+            const kept = won ? Math.min(seaLoads.length, r.att.transport || 0) : 0;
+            const landing = [].concat(...seaLoads.slice(0, kept));
+            sum += landOdds(base.concat(landing), safeLanders.length + landing.length > 0);
+            n++;
+          },
         });
+        return n ? sum / n : 0;
+      };
+      // aircraft that could fly to either battle: try every split by type and keep the best
+      let bestAir = [];
+      let win = evaluate([]);
+      if (sea && airAll.length) {
+        const canSea = airAll.filter((c) => g.checkMove(c.from, [c.u.id], sea.zone).ok);
+        const types = [...new Set(canSea.map((c) => c.u.t))];
+        const combos = types.reduce((acc, t) => {
+          const n = canSea.filter((c) => c.u.t === t).length;
+          const out = [];
+          for (const a of acc) for (let k = 0; k <= n; k++) out.push(Object.assign({}, a, { [t]: k }));
+          return out;
+        }, [{}]).slice(0, 64);
+        for (const cmb of combos) {
+          const seaAir = [];
+          for (const t of types) seaAir.push(...canSea.filter((c) => c.u.t === t).slice(0, cmb[t]));
+          if (!seaAir.length) continue;
+          const v = evaluate(seaAir);
+          if (v > win + 0.005) { win = v; bestAir = seaAir; }
+        }
+        sea.air = bestAir;
       }
-      return { to, extra, loads, ships, odds, landers };
+      const landAir = airAll.filter((c) => !bestAir.includes(c));
+      return { to, extra: landExtra.concat(landAir), loads, ships, sea, odds: { win }, landers };
     }
-    /** Carry out an assault plan: load, sail (picking up more on the way), bring up the bombarding ships, land, and move in the rest. */
+    /** Carry out an assault plan: the sea battle's attackers, then load, sail (picking up on the way), bombard, land, and move in the rest. */
     _executeAssault(plan, used) {
       const g = this.g;
       const record = (from, to, uids, path) => { this._lastMoves = (this._lastMoves || []).concat([{ from, to, uids, path }]); };
@@ -862,6 +975,10 @@
         if (r.ok) { record(from, to, uids, r.path); uids.forEach((id) => used.add(id)); }
         return r.ok;
       };
+      if (plan.sea) {
+        for (const c of plan.sea.ships) { if (c.from !== plan.sea.zone) mv(c.from, [c.u.id], plan.sea.zone); else used.add(c.u.id); }
+        for (const c of plan.sea.air) mv(c.from, [c.u.id], plan.sea.zone);
+      }
       const board = (l, at) => {
         const byFrom = {};
         for (const c of l.units) if (c.at === at) (byFrom[c.from] = byFrom[c.from] || []).push(c.u.id);
@@ -907,7 +1024,7 @@
         if (committed.has(t.id)) continue;
         const plan = this._assaultPlan(t.id, used); // again: units used by an earlier target are gone
         if (!plan) continue;
-        const need = last ? 0.005 : this._minOdds(t.bonus);
+        const need = last ? 0 : this._minOdds(t.bonus); // the last chance: any try beats none
         if (plan.odds.win < need) continue;
         committed.add(t.id);
         this._executeAssault(plan, used);

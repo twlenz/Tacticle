@@ -251,6 +251,10 @@ Below the list:
    - *Inflict damage*: destroy that much enemy unit value (IPC cost) while losing no more
      than a limit, e.g. "Inflict 15 IPC of damage while losing no more than 10".
 
+   Sea zones have no owner, so on a sea zone *Hold* means keeping at least one of your units
+   there (a submerged submarine counts), and *Capture* means having units there and the
+   enemy none.
+
    The player wins when all their objectives are met at the check. **Needed to win** can
    lower that to "any N of M" (saved as `"objectivesNeeded": N`). The opponent wins as soon
    as all its objectives are met at the end of one of its turns. Also here: the number of
@@ -445,11 +449,16 @@ The objective race changes its priorities:
   must hold): before any other attack it throws everything that can reach each one at it:
   units that can move in directly, aircraft, every transport that can sail next to it loaded
   with the strongest units it can pick up (where it starts and at one more sea zone on the
-  way), and warships that can reach a landing zone to bombard. Its own capture objectives get
-  this every turn, at about 12% odds or better; on its last chance every such territory gets
-  it, at any odds, and so do objectives the player has taken when the computer still moves
-  before they are checked. While such a territory is still to take, its transports land
-  nowhere else.
+  way), and warships that can reach a landing zone to bombard. If the transports can only land
+  from a sea zone with enemy warships, its warships attack that zone and the transports sail
+  in with them, landing after the sea battle. Aircraft that could join either battle are
+  split to make taking the territory most likely; the estimate plays out the sea battle and
+  lands whatever cargo survives it. Its own capture objectives get this every turn, at about
+  12% odds or better; on its last chance every such territory gets it, whatever the odds
+  (even one infantry against a fortress), and so do objectives the player has taken when the
+  computer still moves before they are checked. On its last chance it never retreats from
+  those battles, or from a sea battle a landing waits on. While such a territory is still to
+  take, its transports land nowhere else.
 - **One turn before its last chance:** in noncombat, units two turns from those territories
   move to friendly territory from which they reach one next turn (by land, or from a coast
   where a transport waits); transports sail to sea zones from which a landing zone is in reach
@@ -463,6 +472,7 @@ The objective race changes its priorities:
   another empty.
 - **Factories** add to how strongly it guards a territory only while the player has at least
   two turns left.
+- **Sea zones its side must hold:** its ships there stay put.
 
 It also plans other amphibious landings when the odds are good, retreats from hopeless fights,
 and only counts landing spots that exist (it doesn't plan carrier moves). It makes no
