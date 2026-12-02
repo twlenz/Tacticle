@@ -77,15 +77,31 @@ can tell when an update has reached your browser. Bump it with each change that 
 - Moving: highlighted territories are legal destinations (red outline = attack). A dashed
   outline means only some of the selected units can go there (tanks two spaces away with
   infantry selected too, say): tapping it moves those, and the rest stay where they are.
-  Moving land units into a sea zone loads them onto your transport. Units aboard show as
-  their own icons with a dashed frame, right after their transport; tap them (or the
-  transport, or the sea zone) and then a coast to unload. Unloading from a sea zone where you are
-  attacking enemy warships declares the landing (or the move ashore into your own territory):
-  the sea battle is fought first, and if it is not won, or the units' transport sinks, the
-  units that were waiting to land are destroyed. Drag to pan, pinch or scroll to zoom, <kbd>Esc</kbd> cancels,
+  Moving land units into a sea zone loads them onto your transport. When they could board the
+  transports there in more than one way (five infantry and five empty transports, say), a popup
+  has a row per transport with −/+ for each unit type, plus **Pack** (fill as few transports as
+  possible) and **Spread** (one unit per transport as far as they go); units left unassigned stay
+  ashore. When the selection would exactly fill the transports, or there is only one way to load,
+  there is no popup. Units aboard show as their own icons with a dashed frame, right after their
+  transport; tap them (or the transport, or the sea zone) and then a coast to unload. Unloading
+  takes the units from as few transports as possible, leaving the cheapest units aboard on a tie
+  (three infantry from transports carrying infantry + tank, 2 infantry, and infantry + artillery
+  come off the second and third); the hover text says how many transports. In combat moves, units
+  loaded that combat move all come off together. Moving some but not all of the transports in a
+  sea zone, when their cargo differs, opens a popup with a checkbox per transport and its cargo.
+  Unloading from a sea zone with enemy units in it declares the landing (or the move ashore into
+  your own territory): any sea battle there is fought first. If it doesn't clear the zone, the
+  units go back aboard their transport (wherever it retreated to); if the transport sinks, they
+  sink with it. Drag to pan, pinch or scroll to zoom, <kbd>Esc</kbd> cancels,
   <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes a move.
 - Ending combat movement asks for confirmation in an in-page popup that lists the battles
-  about to be fought.
+  about to be fought. Moves the rules don't allow are listed first instead (units loaded for an
+  attack still aboard, transports in a zone with enemy subs or warships and no escort).
+- A sea battle against only enemy submarines (or transports, when a landing goes from that zone)
+  gets a **Leave alone** button next to **Fight**. Leaving it alone means no sea combat there, so
+  battleships and cruisers in that zone can still bombard.
+- When a landing's bombarding ships could also support another landing still to be fought, starting
+  the first one asks how many battleships and cruisers bombard it; the rest are kept for the other.
 - **Battles:**
   - With several battles you pick each one from the list, and the page returns to the
     list after each. A single battle opens by itself.
@@ -370,9 +386,9 @@ Rule sets are chosen per puzzle. The default is **1942 Second Edition**:
 | Factory | 15 | – | – | – | produces up to the territory's IPC value; captured |
 
 Also implemented: combat and noncombat movement with automatic routing, blitzing,
-loading, amphibious assaults (resolved after any sea battle in the launch zone; a lost
-sea battle, or a sunk transport, destroys the units waiting to land), shore bombardment limited to the
-number of landing units, retreats to a territory an attacker came from, aircraft
+loading, amphibious assaults (resolved after any sea battle in the launch zone; units
+waiting to land stay aboard if that battle doesn't clear the zone, and sink with their
+transport), shore bombardment, retreats to a territory an attacker came from, aircraft
 range (an aircraft may only move, in combat or noncombat, to a territory or sea zone
 from which its remaining movement still reaches a landing spot: friendly land held since
 the start of the turn, a friendly carrier, or a zone one of your carriers can still sail
@@ -408,6 +424,26 @@ Checked against the 1942 Second Edition rulebook:
   dives when its defence is likely lost. Subs can't hit aircraft. An enemy destroyer cancels
   surprise strike and submerging, and lets aircraft hit subs; whether a destroyer is present
   is judged when the round starts (p. 17, step 5 note).
+- **Amphibious assaults and shore bombardment**: battleships (hit on 4) and cruisers (hit on 3)
+  in a sea zone troops land from bombard in the first round, if there was no sea combat in that
+  zone this turn. At most one ship per seaborne land unit in that assault; the strongest ships go
+  first unless the player picks. Each ship bombards one territory a turn, and a ship that
+  bombarded counts as having fought (no noncombat move). Bombardment casualties fire back that
+  round. A sea zone whose defenders are only submarines and/or transports may be left alone;
+  enemy transports alone are attacked unless they're ignored to support a landing from that
+  zone. A sea zone counts as cleared for a landing when only transports and submerged submarines
+  are left. Sea zones where neither side can hit the other (transports against transports,
+  aircraft against subs with no destroyer) have no battle.
+- **Transports**: they can't attack without a unit with an attack value alongside, except to
+  land troops from a zone free of enemy subs and warships. Units loaded during combat movement
+  must land in it (or stay aboard a transport that retreats). A land unit that moved can't load.
+  A transport offloads into one territory a turn (more units may follow into the same one) and
+  can't move or load afterwards. In noncombat, land units may board a friendly power's transport;
+  they ride along on that power's turn and go ashore on a later turn of their own.
+- **Moving into enemies ends the move**: a land unit entering a territory with any enemy unit
+  stops there, and ships stop on entering enemy ships that block them (submarines and transports
+  don't). Tanks blitz only through territories with no enemy units at all, not even a factory or
+  AA gun.
 - **Defenceless units** (pp. 17, 25): transports with nothing left to protect them (no combat
   units, or only combat units that can't hit the enemy, such as subs against aircraft) are
   destroyed without a roll; attacking transports that can still retreat are not. AA guns
@@ -419,12 +455,10 @@ AA guns fire at every plane and are captured; transports defend at 1), and **Cla
 (no artillery, destroyers or cruisers; one-hit 24-IPC battleships; tanks 3/2).
 
 Simplifications compared with the board games: no strategic bombing raids (bombers
-fight as normal attackers); transports carry only their own power's units; a
-transport can't load in a zone with enemy warships; units loaded during combat movement
-that stay aboard simply remain loaded;
-a sea zone that holds only enemy submarines is always attacked when ships end a combat
-move there (the rulebook lets them ignore the subs: move there in noncombat instead); and canals (Suez, Panama) open only
-when their territory is controlled by the mover's team.
+fight as normal attackers); ships that start a turn alongside enemy submarines can't attack
+them without moving; and canals (Suez, Panama) open only when their territory is controlled by
+the mover's team. The computer opponent always fights optional sea battles and lets its
+bombardment go to the first landing fought.
 
 ### Computer opponent (`js/ai.js`)
 

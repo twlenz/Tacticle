@@ -484,6 +484,8 @@
         t.conq = false;
         if (t.o) this.s.startOwned[id] = t.o;
         for (const u of t.u) {
+          // a transport offloads in one territory a turn, whoever's turn it is (it may carry a friendly power's units)
+          if (u.unl) { delete u.unl; delete u.unlTo; }
           if (u.o !== p) continue;
           u.ml = this.def(u).move;
           delete u.cm; delete u.f; delete u.mv; delete u.prev; delete u.amph; delete u.seaWait; delete u.unl; delete u.trWas; delete u.loaded; delete u.sub;
@@ -493,7 +495,7 @@
     }
 
     /** Advance to the next phase. Returns {ok, error?, lost?: [...]} */
-    nextPhase() {
+    nextPhase(opts) {
       const s = this.s;
       if (s.phase === 'gameOver') return { ok: false, error: 'The game is over' };
       if (s.phase === 'purchase') {
@@ -501,9 +503,13 @@
         return { ok: true };
       }
       if (s.phase === 'combatMove') {
+        const problems = this.combatMoveProblems();
+        if (problems.length && !(opts && opts.force)) return { ok: false, error: problems.join(' '), problems };
         s.battles = this.findBattles();
         s.battleCount = s.battles.length;
         s.fought = s.battles.slice(); // where combat happens this turn
+        // landings from a sea zone with no sea battle go ahead
+        for (const id of Object.keys(s.terr)) for (const u of s.terr[id].u) if (u.seaWait && !s.battles.includes(u.seaWait)) delete u.seaWait;
 
         s.phase = 'combat';
         if (!s.battles.length) s.phase = 'noncombatMove';
@@ -770,9 +776,14 @@
       const ph = this.s.phase;
       if (d.move === 0 || d.infrastructure && d.move === 0) return false;
       if (u.tr) {
-        // cargo can unload unless its transport already unloaded
+        // cargo can unload unless its transport already unloaded somewhere (it may add more units to that
+        // same territory, see checkMove), or retreated / fought this turn (noncombat)
         const tr = this.units(at).find((x) => x.id === u.tr);
-        return !!tr && !tr.unl && !(ph === 'noncombatMove' && (tr.f));
+        if (!tr || (tr.unl && !tr.unlTo)) return false;
+        if (ph === 'noncombatMove' && tr.f) return false;
+        // units aboard a friendly power's transport load on their own turn and go ashore on a later one
+        if (tr.o !== u.o && u.loaded) return false;
+        return true;
       }
       if (u.ml <= 0) return false;
       if (ph === 'combatMove' && d.noCombatMove) return false;
@@ -874,7 +885,9 @@
           if (x !== from) {
             const friendly = this.friendlyOwner(x, p);
             if (!friendly) {
-              if (!(allowBlitz && d.blitz && combat && this.enemies(x, p).every((e) => this.def(e).infrastructure))) continue;
+              // "A tank may not blitz through a territory that contains an enemy unit, even if the unit is an
+              // antiaircraft artillery or industrial complex."
+              if (!(allowBlitz && d.blitz && combat && !this.enemies(x, p).length)) continue;
               if (!this.s.terr[x].o) continue;
             }
           }
@@ -936,6 +949,11 @@
         if (this.hostileSurface(from, p) && !(combat && this._attackingHere(from))) {
           return { ok: false, error: 'Clear the enemy warships first' };
         }
+        // a transport offloads into one territory a turn
+        for (const tid of new Set(us.map((u) => u.tr))) {
+          const tr = here.find((x) => x.id === tid);
+          if (tr && tr.unlTo && tr.unlTo !== to) return { ok: false, error: `That transport already unloaded into ${this.B.name(tr.unlTo)} this turn` };
+        }
         return { ok: true, kind: hostile ? 'amphibious' : 'unload', plan: us.map((u) => ({ uid: u.id, path: [from, to] })) };
       }
       if (us.some((u) => u.tr)) return { ok: false, error: 'Unload cargo separately from other units' };
@@ -943,19 +961,33 @@
       if (this.B.isSea(to) && us.every((u) => this.def(u).domain === 'land')) {
         if (!this.B.adj[from].includes(to)) return { ok: false, error: 'Load from a territory next to that sea zone' };
         if (this.hostileSurface(to, p)) return { ok: false, error: 'Enemy warships are there' };
-        const trs = this.units(to).filter((x) => x.o === p && this.def(x).transport && !x.unl);
+        // "Loading onto a transport counts as a land unit's entire move; it can't move before loading"
+        if (us.some((u) => u.mv)) return { ok: false, error: 'Units that already moved this turn cannot load' };
+        const trs = this.loadTransports(to);
         if (!trs.length) return { ok: false, error: 'No transport there' };
         const space = {};
         for (const t of trs) space[t.id] = this._space(t, to);
         const assign = [];
-        // put infantry with others first, greedy by space
+        if (opts.assign) {
+          // the player's own choice of transport for each unit
+          for (const u of us) {
+            const tid = opts.assign[u.id];
+            const c = this.def(u).transportCost || 3;
+            if (!trs.some((t) => t.id === tid)) return { ok: false, error: 'That transport cannot take units now' };
+            if (space[tid] < c) return { ok: false, error: 'Not enough room on that transport' };
+            space[tid] -= c;
+            assign.push({ uid: u.id, path: [from, to], tr: tid });
+          }
+          return { ok: true, kind: 'load', plan: assign };
+        }
+        // put infantry with others first, greedy by space; the power's own transports before a friend's
         const sorted = us.slice().sort((a, b) => (this.def(b).transportCost || 3) - (this.def(a).transportCost || 3));
         for (const u of sorted) {
           const c = this.def(u).transportCost || 3;
           const prefer = opts.transport ? trs.filter((t) => t.id === opts.transport) : [];
           const cand = prefer.concat(trs.filter((t) => !prefer.includes(t)))
             .filter((t) => space[t.id] >= c)
-            .sort((a, b) => space[a.id] - space[b.id]);
+            .sort((a, b) => (prefer.includes(b) - prefer.includes(a)) || ((b.o === p) - (a.o === p)) || space[a.id] - space[b.id]);
           if (!cand.length) return { ok: false, error: 'Not enough transport space' };
           space[cand[0].id] -= c;
           assign.push({ uid: u.id, path: [from, to], tr: cand[0].id });
@@ -969,15 +1001,34 @@
         if (r.error) return { ok: false, error: `${this.def(u).name}: ${r.error}` };
         plan.push({ uid: u.id, path: r.path, blitz: r.blitz || [] });
       }
+      // "Transports may not attack without being accompanied by at least one unit with an attack value"
+      if (combat && this.B.isSea(to) && us.every((u) => this.def(u).domain === 'sea' && this.def(u).att <= 0) &&
+        this._seaFoes(to, p).some((e) => !this.def(e).transport) &&
+        !this.units(to).some((x) => x.o === p && !x.tr && this.def(x).att > 0)) {
+        return { ok: false, error: 'Transports cannot attack on their own: send a warship or aircraft there first' };
+      }
       if (this.enemies(to, p).length && this.enemies(to, p).some((e) => !this.def(e).infrastructure)) kind = 'attack';
       else if (this.B.isLand(to) && !this.friendlyOwner(to, p)) kind = 'capture';
       if (plan.some((x) => x.blitz.length)) kind = kind === 'move' ? 'blitz' : kind;
       // (aircraft that could not get back were already refused in route())
       return { ok: true, kind, plan, warn: null };
     }
+    /** The current power attacks this sea zone with warships or aircraft (so a landing from it can be declared). */
     _attackingHere(sea) {
-      return this.units(sea).some((u) => u.o === this.current() && u.cm && this.def(u).domain === 'sea' && !this.def(u).transport) &&
+      return this.units(sea).some((u) => u.o === this.current() && u.cm && !u.tr && this.def(u).domain !== 'land' && !this.def(u).transport) &&
         this.enemies(sea, this.current()).length > 0;
+    }
+    /** Enemy units in a zone that a battle there would be fought against. */
+    _seaFoes(id, p) { return this.enemies(id, p).filter((e) => !this.def(e).infrastructure); }
+    /**
+     * Transports in sea zone `at` that the current power's land units may board: its own, and in noncombat
+     * moves a friendly power's (whose cargo goes ashore on its owner's later turn). Not once they unloaded.
+     */
+    loadTransports(at) {
+      const p = this.current();
+      const combat = this.s.phase === 'combatMove';
+      return this.units(at).filter((x) => this.def(x).transport && !x.unl &&
+        (x.o === p || (!combat && this.team(x.o) === this.team(p))));
     }
     /**
      * Can aircraft `u`, once at `at` with `left` movement, still reach a landing spot this turn?
@@ -1052,6 +1103,117 @@
       return out;
     }
 
+    /**
+     * Which units to unload so that `want` ({type: n}) of the current power's cargo in sea zone `from` goes
+     * ashore in `to`, from as few transports as possible (the rest stay free to move). Ties go to the plan
+     * that leaves the cheapest units aboard. In combat moves, units loaded this combat move must all land, and
+     * a transport lands in one territory, so taking any of them takes all of that transport's (fewest extra
+     * units first). Returns unit ids, or null if it cannot be done.
+     */
+    pickUnload(from, want, to) {
+      const p = this.current();
+      const types = Object.keys(want || {}).filter((t) => want[t] > 0);
+      if (!types.length) return null;
+      const combat = this.s.phase === 'combatMove';
+      const here = this.units(from);
+      const options = [];
+      for (const tr of here) {
+        if (!this.def(tr).transport) continue;
+        const cargo = here.filter((c) => c.tr === tr.id && c.o === p && this.canUnitMove(c, from));
+        if (!cargo.length || !this.checkMove(from, [cargo[0].id], to).ok) continue;
+        const must = combat ? cargo.filter((c) => c.loaded && c.cm) : [];
+        const seen = new Set();
+        const list = [];
+        for (let mask = 1; mask < (1 << cargo.length); mask++) {
+          const pick = cargo.filter((_, i) => mask & (1 << i));
+          if (must.some((m) => !pick.includes(m))) continue;
+          const got = {};
+          for (const c of pick) got[c.t] = (got[c.t] || 0) + 1;
+          const sig = Object.keys(got).sort().map((t) => t + got[t]).join();
+          if (seen.has(sig)) continue;
+          seen.add(sig);
+          const left = here.filter((c) => c.tr === tr.id && !pick.includes(c)).reduce((a, c) => a + (this.def(c).cost || 0), 0);
+          list.push({ ids: pick.map((c) => c.id), got, left });
+        }
+        options.push(list);
+      }
+      // exact DP over what is still wanted: costs (extra units, transports used, value left aboard) add up
+      const key = (rem) => types.map((t) => rem[t]).join(',');
+      const better = (a, b) => (a.extra - b.extra) || (a.used - b.used) || (a.left - b.left);
+      let dp = new Map([[key(want), { rem: Object.assign({}, want), extra: 0, used: 0, left: 0, ids: [] }]]);
+      for (const list of options) {
+        const next = new Map(dp);
+        for (const st of dp.values()) {
+          for (const o of list) {
+            const rem = {};
+            for (const t of types) rem[t] = st.rem[t];
+            let extra = st.extra;
+            for (const t of Object.keys(o.got)) {
+              const take = Math.min(rem[t] || 0, o.got[t]);
+              if (t in rem) rem[t] -= take;
+              extra += o.got[t] - take;
+            }
+            const cand = { rem, extra, used: st.used + 1, left: st.left + o.left, ids: st.ids.concat(o.ids) };
+            const k = key(rem);
+            const cur = next.get(k);
+            if (!cur || better(cand, cur) < 0) next.set(k, cand);
+          }
+        }
+        dp = next;
+      }
+      const done = dp.get(types.map(() => 0).join(','));
+      return done ? done.ids : null;
+    }
+    /**
+     * Loading `uids` (land units at `from`) into sea zone `to`: the transports they may board and whether the
+     * choice matters, that is whether the units can be spread over those transports in more than one way that
+     * leaves the transports differently loaded. {transports: [{id, o, space, ml, cargo: [types]}], choice}
+     */
+    loadChoice(from, uids, to) {
+      const trs = this.loadTransports(to);
+      const info = trs.map((t) => ({ id: t.id, o: t.o, space: this._space(t, to), ml: t.ml, cargo: this.cargo(t, to).map((c) => c.t).sort() }));
+      const need = {};
+      for (const id of uids) { const u = this.units(from).find((x) => x.id === id); if (u) need[u.t] = (need[u.t] || 0) + 1; }
+      const types = Object.keys(need);
+      const cost = (t) => this.def(t).transportCost || 3;
+      const sig = (t) => t.o + ':' + t.cargo.join('+') + ':' + t.space;
+      const order = info.slice().sort((a, b) => (sig(a) < sig(b) ? -1 : sig(a) > sig(b) ? 1 : 0));
+      // what each transport could take: every mix of the selected types that fits
+      const fits = (space) => {
+        const out = [];
+        const rec = (i, left, mix) => {
+          if (i === types.length) { out.push(mix.slice()); return; }
+          for (let k = 0; k * cost(types[i]) <= left && k <= need[types[i]]; k++) { mix.push(k); rec(i + 1, left - k * cost(types[i]), mix); mix.pop(); }
+        };
+        rec(0, space, []);
+        return out;
+      };
+      const room = order.map((t) => t.space);
+      const outcomes = new Set();
+      const rem = types.map((t) => need[t]);
+      const states = [];
+      const dfs = (i, minIdx) => {
+        if (outcomes.size > 1) return;
+        const left = rem.reduce((a, n, k) => a + n * cost(types[k]), 0);
+        if (i === order.length) { if (!left) outcomes.add(states.slice().sort().join('|')); return; }
+        if (room.slice(i).reduce((a, b) => a + b, 0) < left) return;
+        const opts = fits(order[i].space);
+        // identical transports take their loads in a fixed order, so swapping them is not a new outcome
+        const same = i + 1 < order.length && sig(order[i + 1]) === sig(order[i]);
+        for (let k = minIdx; k < opts.length; k++) {
+          const mix = opts[k];
+          if (mix.some((n, j) => n > rem[j])) continue;
+          mix.forEach((n, j) => { rem[j] -= n; });
+          states.push(sig(order[i]) + '<' + mix.join(','));
+          dfs(i + 1, same ? k : 0);
+          states.pop();
+          mix.forEach((n, j) => { rem[j] += n; });
+        }
+      };
+      dfs(0, 0);
+      return { transports: info, choice: outcomes.size > 1 };
+    }
+
     /** Destinations for highlight: {tid: kind} */
     destinations(from, uids) {
       const out = {};
@@ -1070,6 +1232,8 @@
       const combat = this.s.phase === 'combatMove';
       const src = this.s.terr[from];
       const moved = [];
+      // enemy units at the destination before anyone arrives (and before an empty territory is captured)
+      const foesThere = this.enemies(to, p);
       for (const step of r.plan) {
         const u = src.u.find((x) => x.id === step.uid);
         const d = this.def(u);
@@ -1083,14 +1247,14 @@
         }
         if (r.kind === 'unload' || r.kind === 'amphibious') {
           const tr = src.u.find((x) => x.id === u.tr);
-          if (tr) { tr.unl = true; tr.ml = 0; }
+          if (tr) { tr.unl = true; tr.unlTo = to; tr.ml = 0; }
           u.trWas = u.tr; delete u.tr;
           u.ml = 0; u.mv = true; u.prev = from;
           if (combat) u.cm = true;
           if (r.kind === 'amphibious') u.amph = from;
-          // unloading from a contested sea zone only goes ahead if that sea battle is won: until then the
-          // units are tied to it, and are lost if it fails or their transport sinks (see _resolveLandings)
-          if (combat && this.hostileSurface(from, p)) u.seaWait = from;
+          // unloading from a sea zone with enemy units in it only goes ahead if that zone has no sea battle, or
+          // the battle clears it: until then the units are tied to it (see _resolveLandings, ignoreBattle)
+          if (combat && this._seaFoes(from, p).length) u.seaWait = from;
           this._moveUnit(u, from, to);
           moved.push(u);
           continue;
@@ -1099,7 +1263,13 @@
         // blitzed territories are captured on the way
         for (const b of step.blitz || []) if (!this.friendlyOwner(b, p)) this.conquer(b, p);
         u.ml -= cost; u.mv = true; u.prev = step.path[step.path.length - 2];
-        if (combat) u.cm = true;
+        if (combat) {
+          u.cm = true;
+          // moving into enemy units ends the move: land units entering an occupied territory (only an empty
+          // one can be blitzed through), ships entering a zone whose enemy units stop them
+          if (d.domain === 'land' && foesThere.length) u.ml = 0;
+          else if (d.domain === 'sea' && foesThere.some((e) => this.blocksShips(e, u))) u.ml = 0;
+        }
         this._moveUnit(u, from, to);
         // cargo travels with its transport
         if (d.transport) for (const c of src.u.filter((x) => x.tr === u.id)) { this._moveUnit(c, from, to); c.prev = from; }
@@ -1304,7 +1474,10 @@
         const foes = this.enemies(id, p).filter((e) => !this.def(e).infrastructure || (this.def(e).aa));
         const realFoes = foes.filter((e) => !(this.R.aaCaptured && this.def(e).aa) || mine.some((m) => this.def(m).domain === 'air'));
         if (this.B.isSea(id)) {
-          if (foes.length) out.push(id);
+          // nothing either side could hit (transports against transports, aircraft against submarines with no
+          // destroyer): no sea combat, so a landing from here may still be bombarded
+          const A = this._sideAt(id, p, true, 'A'), D = this._sideAt(id, p, true, 'D');
+          if (foes.length && (this._canHit(A, D, 'A') || this._canHit(D, A, 'D'))) out.push(id);
         } else if (realFoes.length || (mine.some((u) => u.amph) && !this.friendlyOwner(id, p))) {
           out.push(id);
         }
@@ -1323,7 +1496,94 @@
       });
     }
 
-    startBattle(id) {
+    /**
+     * Combat moves the rules do not allow, checked when combat movement ends (a later move can still put each
+     * right): land units loaded this combat move must go ashore in it, and transports cannot attack, or land
+     * troops from a sea zone with enemy submarines or warships, without a unit with an attack value there.
+     */
+    combatMoveProblems() {
+      const p = this.current();
+      const out = [];
+      if (this.s.phase !== 'combatMove') return out;
+      for (const z of Object.keys(this.s.terr)) {
+        if (!this.B.isSea(z)) continue;
+        const here = this.units(z);
+        const stuck = here.filter((u) => u.o === p && u.tr && u.loaded && u.cm);
+        if (stuck.length) {
+          out.push(`Units loaded for an attack must land this combat move (${stuck.length} still aboard in ${this.B.name(z)}).`);
+        }
+        const moved = here.some((u) => u.o === p && u.cm && !u.tr);
+        const landing = Object.keys(this.s.terr).some((id) => this.units(id).some((u) => u.o === p && u.amph === z));
+        if (!moved && !landing) continue;
+        if (!this._seaFoes(z, p).some((e) => !this.def(e).transport)) continue;
+        if (!here.some((u) => u.o === p && !u.tr && this.def(u).att > 0)) {
+          out.push(`Transports in ${this.B.name(z)} cannot attack or land troops there without a warship or aircraft alongside.`);
+        }
+      }
+      return out;
+    }
+    /**
+     * Whether the attacker may leave a sea battle unfought: only enemy submarines and/or transports are there
+     * (they do not block movement), and enemy transports only when ignoring them supports an amphibious assault
+     * from that zone. Rulebook: amphibious assault step 1, submarines, transports.
+     */
+    canIgnore(id) {
+      const s = this.s;
+      if (s.phase !== 'combat' || s.battle || !this.B.isSea(id) || !(s.battles || []).includes(id)) return false;
+      const p = this.current();
+      const foes = this._seaFoes(id, p);
+      if (!foes.length) return false;
+      for (const e of foes) {
+        const d = this.def(e);
+        if (d.sub ? this.R.subsBlock : d.transport ? this.R.transportsBlock : true) return false;
+      }
+      if (foes.some((e) => this.def(e).transport) && !this._landingFrom(id)) return false;
+      return true;
+    }
+    _landingFrom(z) {
+      const p = this.current();
+      return Object.keys(this.s.terr).some((id) => this.units(id).some((u) => u.o === p && u.amph === z));
+    }
+    /** Leave the enemy submarines and/or transports in a sea zone alone: no sea combat there this turn. */
+    ignoreBattle(id) {
+      if (!this.canIgnore(id)) return { ok: false, error: 'That battle cannot be skipped' };
+      const s = this.s;
+      s.battles.splice(s.battles.indexOf(id), 1);
+      if (s.fought) { const i = s.fought.indexOf(id); if (i >= 0) s.fought.splice(i, 1); }
+      for (const t of Object.keys(s.terr)) for (const u of s.terr[t].u) if (u.seaWait === id) delete u.seaWait;
+      this.log(`${this.current()} leaves the enemy ${this._seaFoes(id, this.current()).some((e) => this.def(e).sub) ? 'submarines' : 'transports'} in ${this.B.name(id)} alone`);
+      return { ok: true };
+    }
+    /**
+     * Shore bombardment for an amphibious assault on `id`: the current power's battleships and cruisers in the
+     * sea zones its troops land from, where there was no sea combat this turn, that have not bombarded or fought
+     * yet. At most one ship per seaborne land unit (1942). `ships` lists the best first; `others` names other
+     * assaults still to fight that the same ships could support.
+     */
+    bombardOptions(id) {
+      const p = this.current();
+      const out = { ships: [], max: 0, others: [] };
+      if (this.B.isSea(id)) return out;
+      const landers = this.units(id).filter((u) => u.o === p && u.amph);
+      const fought = this.s.fought || [];
+      const zones = new Set(landers.map((u) => u.amph));
+      const eligible = (z) => !fought.includes(z) && !(this.s.battles || []).includes(z);
+      for (const z of zones) {
+        if (!eligible(z)) continue;
+        for (const u of this.units(z)) if (u.o === p && this.def(u).bombard && !u.f) out.ships.push(u);
+      }
+      out.ships.sort((a, b) => this.def(b).bombard - this.def(a).bombard || a.id - b.id);
+      out.max = this.R.bombardLimitedByLanders ? Math.min(landers.length, out.ships.length) : out.ships.length;
+      for (const other of this.s.battles || []) {
+        if (other === id || this.B.isSea(other)) continue;
+        const theirs = new Set(this.units(other).filter((u) => u.o === p && u.amph).map((u) => u.amph));
+        if (out.ships.some((u) => theirs.has(this.whereIs(u.id)))) out.others.push(other);
+      }
+      out.ships = out.ships.map((u) => u.id);
+      return out;
+    }
+
+    startBattle(id, opts) {
       if (this.s.phase !== 'combat') return { ok: false, error: 'Not the battle phase' };
       if (this.s.battle) return { ok: false, error: 'A battle is already in progress' };
       if (!this.readyBattles().includes(id)) return { ok: false, error: 'Fight the sea battle for this landing first' };
@@ -1334,14 +1594,12 @@
         pend: { A: null, D: null }, picks: { A: null, D: null }, doomed: [], dice: { A: [], D: [] },
         need: 'roll', lines: [], bombard: [], fired: {}, rollNo: 0,
       };
-      // bombardment: ships in the source zones of amphibious units that did not fight this turn
+      // bombardment: ships in the source zones of amphibious units, where there was no sea combat (bombardOptions);
+      // the attacker may pick which (opts.bombard), else the strongest up to the limit
       if (!sea) {
-        const zones = new Set(this.units(id).filter((u) => u.o === p && u.amph).map((u) => u.amph));
-        const landers = this.units(id).filter((u) => u.o === p && u.amph).length;
-        let ships = [];
-        for (const z of zones) ships = ships.concat(this.units(z).filter((u) => u.o === p && this.def(u).bombard && !u.f));
-        if (this.R.bombardLimitedByLanders) ships = ships.slice(0, landers);
-        b.bombard = ships.map((u) => u.id);
+        const o = this.bombardOptions(id);
+        const want = opts && Array.isArray(opts.bombard) ? opts.bombard.filter((x) => o.ships.includes(x)) : o.ships;
+        b.bombard = [...new Set(want)].slice(0, o.max);
       }
       // With uiHold, battles the player is part of advance one roll at a time, and casualties stay on
       // show (changeable) until the next action: see battleRoll.
@@ -1360,10 +1618,12 @@
     }
     _side(side) {
       const b = this.s.battle;
-      const p = b.att;
-      const sea = b.sea;
+      return this._sideAt(b.id, b.att, b.sea, side);
+    }
+    /** A side's units in a battle at `id` that `p` attacks (submerged submarines and cargo take no part). */
+    _sideAt(id, p, sea, side) {
       if (side === 'A') {
-        return this.units(b.id).filter((u) => {
+        return this.units(id).filter((u) => {
           if (u.o !== p || u.tr || u.sub) return false;
           const d = this.def(u);
           if (d.infrastructure || d.aa) return false;
@@ -1371,7 +1631,7 @@
           return d.domain !== 'sea';
         });
       }
-      return this.units(b.id).filter((u) => {
+      return this.units(id).filter((u) => {
         if (!this.isEnemy(u.o, p) || u.tr || u.sub) return false;
         const d = this.def(u);
         if (d.infrastructure && !d.aa) return false;
@@ -1537,6 +1797,8 @@
       if (b.sea || !b.bombard.length) return false;
       const ships = b.bombard.map((id) => this.unit(id)).filter(Boolean);
       if (!ships.length) return false;
+      // each ship bombards one territory a turn, and having fought it stays put in noncombat
+      for (const u of ships) u.f = true;
       const shot = this._fire(ships, 'A', { bombard: true });
       b.dice.A = b.dice.A.concat(this._tag(shot.dice, 'bombard'));
       const n = this._total(shot.hits);
@@ -1905,6 +2167,9 @@
       const p = b.att;
       const A = this.units(b.id).filter((u) => u.o === p && !u.tr);
       const D = this._hittable('D');
+      // a landing goes ahead if the attacker did not withdraw and the zone holds no defenders but transports and
+      // submerged submarines (rulebook: amphibious assault step 3)
+      const cleared = b.sea && !b.retreated && !this.enemies(b.id, p).some((e) => !e.sub && !this.def(e).infrastructure && !this.def(e).transport);
       for (const u of A) { u.f = true; if (this.def(u).domain !== 'air') u.ml = 0; }
       for (const u of this.units(b.id)) delete u.sub;
       let result;
@@ -1914,7 +2179,7 @@
       } else if (!A.length) result = 'defender';
       else result = 'draw';
       // remove leftover enemy AA (1942: AA can be destroyed; Revised: captured in conquer)
-      if (b.sea) this._resolveLandings(b.id, result === 'attacker');
+      if (b.sea) this._resolveLandings(b.id, cleared);
       // defending fighters stay on their carrier; those whose carrier was sunk get one move to land on
       // friendly territory or a friendly carrier with room (chosen when the battle is closed), or are lost
       b.airOut = [];
@@ -1949,21 +2214,31 @@
     }
     /**
      * After a sea battle: units unloaded from that zone this combat move (amphibious assaults and moves
-     * into friendly territory) go ahead only if the zone was cleared. Otherwise they are destroyed, and
-     * landings left with no attackers are dropped from the battle list.
+     * into friendly territory) go ahead only if the zone was cleared. Otherwise they stay aboard their
+     * transport, wherever it now is (it retreated, or the zone was not cleared), or were lost with it; and
+     * landings left with no attackers are dropped from the battle list (other attackers still fight a round).
      */
     _resolveLandings(zone, cleared) {
       const b = this.s.battle;
       const p = b.att;
-      const ok = cleared && !this.hostileSurface(zone, p);
-      let lost = 0;
+      let lost = 0, aboard = 0;
       for (const id of Object.keys(this.s.terr)) {
         if (this.B.isSea(id)) continue;
         for (const u of this.units(id).filter((x) => x.o === p && x.seaWait === zone)) {
-          if (ok && this.unit(u.trWas)) { delete u.seaWait; continue; }
+          const tr = this.unit(u.trWas);
+          if (cleared && tr) { delete u.seaWait; continue; }
           const list = this.s.terr[id].u;
-          this._recordLoss(u);
           list.splice(list.indexOf(u), 1);
+          if (tr) {
+            // "loaded this turn for an amphibious assault from which the transport retreated": still aboard
+            this.s.terr[this.whereIs(tr.id)].u.push(u);
+            u.tr = tr.id;
+            u.prev = this.whereIs(tr.id);
+            delete u.trWas; delete u.seaWait; delete u.amph;
+            aboard++;
+            continue;
+          }
+          this._recordLoss(u);
           b.lost = b.lost || { A: {}, D: {} };
           b.lost.A[u.t] = (b.lost.A[u.t] || 0) + 1;
           lost++;
@@ -1975,6 +2250,10 @@
       if (lost) {
         b.lines.push(`${lost} unit${lost === 1 ? '' : 's'} waiting to land from ${this.B.name(zone)} ${lost === 1 ? 'is' : 'are'} lost`);
         this.log(`${p} loses ${lost} unit${lost === 1 ? '' : 's'} that could not land from ${this.B.name(zone)}`);
+      }
+      if (aboard) {
+        b.lines.push(`${aboard} unit${aboard === 1 ? '' : 's'} waiting to land from ${this.B.name(zone)} stay${aboard === 1 ? 's' : ''} aboard`);
+        this.log(`${p}'s landing from ${this.B.name(zone)} is called off; ${aboard} unit${aboard === 1 ? '' : 's'} stay${aboard === 1 ? 's' : ''} aboard`);
       }
     }
     /** One move from a sea zone: friendly land (owned by the fighter's side, no enemies) or a friendly carrier with room. */

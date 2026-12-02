@@ -255,14 +255,27 @@
   function computeDest() {
     S.dest = {};
     S.unload = {};
+    S.unloadIds = {};
     S.part = {};
     if (!S.sel) return;
     const g = G();
+    const from = S.sel.from;
     const ids = selIds();
-    if (ids.length) S.dest = g.destinations(S.sel.from, ids);
-    const cargo = selIds(true).length ? selIds(true) : allCargo();
-    if (cargo.length && !(ids.length && ids.every((id) => cargo.includes(id)))) {
-      S.unload = g.destinations(S.sel.from, cargo);
+    const cargoSel = selIds(true);
+    if (ids.length && ids.length !== cargoSel.length) S.dest = g.destinations(from, ids);
+    // unloading: the picked units aboard (or, with only ships picked, everything aboard), taken from as few
+    // transports as possible for each coast (Game.pickUnload)
+    const cargo = cargoSel.length ? cargoSel : allCargo();
+    if (cargo.length && S.mv.T[from].type === 'sea') {
+      const want = {};
+      for (const id of cargo) { const u = g.unit(id); if (u) want[u.t] = (want[u.t] || 0) + 1; }
+      for (const to of g.B.adj[from]) {
+        if (!g.B.isLand(to) || S.dest[to]) continue;
+        const pick = g.pickUnload(from, want, to);
+        if (!pick) continue;
+        const chk = g.checkMove(from, pick, to);
+        if (chk.ok) { S.unload[to] = chk.kind; S.unloadIds[to] = pick; }
+      }
     }
     S.part = partialDest();
   }
@@ -307,7 +320,7 @@
     return parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0] || '';
   }
   function clearSel(silent) {
-    S.sel = null; S.dest = {}; S.unload = {}; S.part = {};
+    S.sel = null; S.dest = {}; S.unload = {}; S.unloadIds = {}; S.part = {};
     if (!silent) render();
   }
 
@@ -383,19 +396,37 @@
     if (!humanTurn() || !id) return;
     if (selectAt(id, true)) render();
   }
-  function doMove(to) {
+  async function doMove(to) {
     const g = G();
     const from = S.sel.from;
     let ids = selIds();
     let kind = S.dest[to];
     let left = [];
-    if (!kind && S.unload[to]) { ids = selIds(true).length ? selIds(true) : allCargo(); kind = S.unload[to]; }
+    let opts;
+    if (!kind && S.unload[to]) { ids = S.unloadIds[to]; kind = S.unload[to]; }
     // not all of the selection can go there: the ones that can do
     else if (!kind && S.part[to]) { left = ids.filter((x) => !S.part[to].ids.includes(x)); ids = S.part[to].ids; kind = S.part[to].kind; }
-    const chk = g.checkMove(from, ids, to);
+    if (kind === 'load') {
+      // several ways to fill the transports there: the player says which units board which transport
+      const lc = g.loadChoice(from, ids, to);
+      if (lc.choice) {
+        const pick = await chooseLoad(from, ids, to, lc);
+        if (!pick) return;
+        left = left.concat(pick.left);
+        ids = pick.ids;
+        opts = { assign: pick.assign };
+      }
+    } else if (kind !== 'unload' && kind !== 'amphibious') {
+      // some of the transports here, loaded differently: which ones go
+      const pick = await chooseTransports(from, ids, to);
+      if (!pick) return;
+      ids = pick;
+    }
+    if (!ids.length) return;
+    const chk = g.checkMove(from, ids, to, opts);
     if (!chk.ok) { toast(chk.error); return; }
     pushUndo();
-    const r = g.move(from, ids, to);
+    const r = g.move(from, ids, to, opts);
     if (!r.ok) { S.undo.pop(); toast(r.error); return; }
     S.mv.arrows([{ path: r.path || chk.plan[0].path }]);
     setTimeout(() => S.mv.arrows([]), 900);
@@ -421,7 +452,10 @@
       html += '<div>' + Object.keys(c).map((k) => { const [p, ty, ab] = k.split('|'); return `<span class="swatch" style="background:${color(p)}"></span> ${c[k]} ${esc(uname(ty))}${ab ? ' aboard' : ''}`; }).join('<br>') + '</div>';
     }
     const kind = S.dest[id] || S.unload[id];
-    if (kind) html += `<div class="hint">Click: ${kindText(kind)}</div>`;
+    if (kind && !S.dest[id] && S.unloadIds[id]) {
+      const trs = new Set(S.unloadIds[id].map((x) => (g.unit(x) || {}).tr));
+      html += `<div class="hint">Click: ${kindText(kind)} (${unitsText(S.unloadIds[id])} from ${trs.size} transport${trs.size === 1 ? '' : 's'})</div>`;
+    } else if (kind) html += `<div class="hint">Click: ${kindText(kind)}</div>`;
     else if (S.part && S.part[id]) html += `<div class="hint">Click: ${kindText(S.part[id].kind)} with ${unitsText(S.part[id].ids)} (the rest can't)</div>`;
     tip.innerHTML = html;
     tip.style.display = 'block';
@@ -601,7 +635,11 @@
     } else if (g.phase === 'combat') {
       const ready = g.readyBattles();
       if (!g.s.battles.length) h.push('<p class="hint">All battles fought.</p>');
-      h.push('<div class="list">' + g.s.battles.map((id) => `<div class="urow"><span class="nm">⚔️ ${esc(S.mv.T[id].name)}</span><button class="small ${ready.includes(id) ? 'primary' : ''}" data-fight="${id}" ${ready.includes(id) ? '' : 'disabled'}>Fight</button></div>`).join('') + '</div>');
+      h.push('<div class="list">' + g.s.battles.map((id) => {
+        const skip = g.canIgnore(id);
+        const what = skip ? (g.enemies(id, p).some((e) => g.def(e).sub) ? 'submarines' : 'transports') : '';
+        return `<div class="urow"><span class="nm">⚔️ ${esc(S.mv.T[id].name)}${skip ? `<small>Only enemy ${what}: you may leave them alone, and ships here can still bombard</small>` : ''}</span>${skip ? `<button class="small" data-ignore="${id}">Leave alone</button>` : ''}<button class="small ${ready.includes(id) ? 'primary' : ''}" data-fight="${id}" ${ready.includes(id) ? '' : 'disabled'}>Fight</button></div>`;
+      }).join('') + '</div>');
       h.push(`<div class="actions phasebar"><button class="primary" id="pNext" ${g.s.battles.length ? 'disabled title="Fight every battle first"' : ''}>End Battling</button></div>`);
     } else if (g.phase === 'place') {
       const left = g.toPlace();
@@ -644,6 +682,7 @@
       computeDest(); render();
     });
     q('[data-fight]').forEach((b) => b.onclick = () => fight(b.dataset.fight));
+    q('[data-ignore]').forEach((b) => b.onclick = () => ignoreBattle(b.dataset.ignore));
     const rb = $('pRetBack'); if (rb) rb.onclick = cancelRetreat;
     q('[data-ptype]').forEach((b) => b.onclick = () => { S.placeType = b.dataset.ptype; render(); });
     const on = (id, fn) => { const e = $(id); if (e) e.onclick = fn; };
@@ -668,20 +707,196 @@
   function ask(title, body, ok, cancel) {
     return new Promise((resolve) => {
       openDialog(`<div class="battle"><h2>${title}</h2>${body}
-        <div class="actions"><button id="askNo">${esc(cancel || 'Cancel')}</button><button class="primary" id="askYes">${esc(ok || 'OK')}</button></div></div>`, false);
+        <div class="actions">${cancel === null ? '' : `<button id="askNo">${esc(cancel || 'Cancel')}</button>`}<button class="primary" id="askYes">${esc(ok || 'OK')}</button></div></div>`, false);
       const done = (v) => { closeModal(); resolve(v); };
       $('askYes').onclick = () => done(true);
-      $('askNo').onclick = () => done(false);
+      if ($('askNo')) $('askNo').onclick = () => done(false);
       $('askYes').focus();
     });
   }
+  // ------------------------------------------------------------------ transport and bombardment choices
+  /** "1 infantry and 1 tank" for a list of unit types; "empty" for none. */
+  function typesText(types) {
+    if (!types.length) return 'empty';
+    const n = {};
+    for (const t of types) n[t] = (n[t] || 0) + 1;
+    const parts = Object.keys(n).map((t) => `${n[t]} ${uname(t).toLowerCase()}${n[t] === 1 || /y$/.test(uname(t)) ? '' : 's'}`);
+    return parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0];
+  }
+  /** A transport's name in a list: "Transport 2", or "United Kingdom transport 1" for a friendly power's. */
+  function trName(o, i) { return `${o === G().current() ? 'Transport' : esc(o) + ' transport'} ${i + 1}`; }
+  function icon(t, o) { return `<span class="ic" style="background:${color(o)}">${I.svg(t, 22, '#fff')}</span>`; }
+  /** Show a choice in the page's dialog; `draw(done)` fills it and wires its buttons. Resolves with done's value. */
+  function choose(draw) {
+    return new Promise((resolve) => {
+      openDialog('<div class="battle" id="choice"></div>', false);
+      const done = (v) => { closeModal(); resolve(v); };
+      draw(done);
+    });
+  }
+  /**
+   * Loading land units where there is more than one way to fill the transports: one row per transport, with
+   * how many of each selected type boards it. Resolves {ids, assign: {unit id: transport id}, left} or null.
+   */
+  function chooseLoad(from, ids, to, lc) {
+    const g = G();
+    const need = {};
+    for (const id of ids) { const u = g.unit(id); need[u.t] = (need[u.t] || 0) + 1; }
+    const types = Rules.UNIT_ORDER.filter((t) => need[t]);
+    const cost = (t) => g.def(t).transportCost || 3;
+    const trs = lc.transports;
+    const alloc = {};
+    const reset = () => { for (const t of trs) { alloc[t.id] = {}; for (const ty of types) alloc[t.id][ty] = 0; } };
+    const used = (tid) => types.reduce((a, ty) => a + alloc[tid][ty] * cost(ty), 0);
+    const placed = (ty) => trs.reduce((a, t) => a + alloc[t.id][ty], 0);
+    const free = (t) => t.space - used(t.id);
+    const pack = () => {
+      reset();
+      const plan = g.checkMove(from, ids, to).plan || [];
+      for (const st of plan) alloc[st.tr][g.unit(st.uid).t]++;
+    };
+    // one unit per transport as far as they go: the biggest units first, each to the emptiest transport
+    const spread = () => {
+      reset();
+      const order = types.slice().sort((a, b) => cost(b) - cost(a));
+      for (const ty of order) {
+        for (let k = 0; k < need[ty]; k++) {
+          const t = trs.filter((x) => free(x) >= cost(ty))
+            .sort((a, b) => (b.o === g.current()) - (a.o === g.current()) || free(b) - free(a) || a.cargo.length - b.cargo.length)[0];
+          if (t) alloc[t.id][ty]++;
+        }
+      }
+    };
+    pack();
+    return choose((done) => {
+      const draw = (focus) => {
+        const rows = trs.map((t, i) => {
+          const f = free(t);
+          const fits = types.filter((ty) => cost(ty) <= f);
+          const status = `${t.cargo.length ? 'Aboard: ' + typesText(t.cargo) : 'Empty'} · ${f <= 0 || !fits.length ? 'full' : 'room for ' + fits.map((ty) => uname(ty).toLowerCase()).join(' or ')}`;
+          const steps = types.map((ty) => `<span class="stepper" title="${esc(uname(ty))}">
+              <button data-ld="${t.id}" data-ty="${ty}" data-d="-1" aria-label="One fewer ${esc(uname(ty))} on ${trName(t.o, i)}" ${alloc[t.id][ty] ? '' : 'disabled'}>−</button>
+              ${icon(ty, g.current())}<output>${alloc[t.id][ty]}</output>
+              <button data-ld="${t.id}" data-ty="${ty}" data-d="1" aria-label="One more ${esc(uname(ty))} on ${trName(t.o, i)}" ${placed(ty) < need[ty] && cost(ty) <= f ? '' : 'disabled'}>+</button></span>`).join('');
+          return `<div class="urow trow">${icon('transport', t.o)}<span class="nm">${trName(t.o, i)}<small>${status}${t.ml !== undefined && t.o === g.current() ? ` · ${t.ml} move${t.ml === 1 ? '' : 's'} left` : ''}</small></span><span class="steps">${steps}</span></div>`;
+        }).join('');
+        const leftTypes = [];
+        for (const ty of types) for (let k = placed(ty); k < need[ty]; k++) leftTypes.push(ty);
+        const n = types.reduce((a, ty) => a + placed(ty), 0);
+        $('choice').innerHTML = `<h2>Load onto which transports?</h2>
+          <p class="hint">${typesText(ids.map((id) => g.unit(id).t))} from ${esc(S.mv.T[from].name)} into ${esc(S.mv.T[to].name)}. Use − and + to choose what boards each transport.</p>
+          <div class="list">${rows}</div>
+          <p class="hint">${leftTypes.length ? `Staying in ${esc(S.mv.T[from].name)}: ${typesText(leftTypes)}.` : 'Every unit has a place.'}</p>
+          <div class="actions"><button id="ldPack">Pack</button><button id="ldSpread">Spread</button><button id="ldNo">Cancel</button><button class="primary" id="ldYes" ${n ? '' : 'disabled'}>Load ${n}</button></div>`;
+        $('choice').querySelectorAll('[data-ld]').forEach((b) => b.onclick = () => {
+          alloc[+b.dataset.ld][b.dataset.ty] += +b.dataset.d;
+          draw(`[data-ld="${b.dataset.ld}"][data-ty="${b.dataset.ty}"][data-d="${b.dataset.d}"]`);
+        });
+        $('ldPack').onclick = () => { pack(); draw('#ldPack'); };
+        $('ldSpread').onclick = () => { spread(); draw('#ldSpread'); };
+        $('ldNo').onclick = () => done(null);
+        $('ldYes').onclick = () => {
+          const byType = {};
+          for (const id of ids) (byType[g.unit(id).t] = byType[g.unit(id).t] || []).push(id);
+          const assign = {};
+          for (const t of trs) for (const ty of types) for (let k = 0; k < alloc[t.id][ty]; k++) assign[byType[ty].shift()] = t.id;
+          const chosen = ids.filter((id) => assign[id]);
+          done({ ids: chosen, assign, left: ids.filter((id) => !assign[id]) });
+        };
+        const f = focus && $('choice').querySelector(focus);
+        (f && !f.disabled ? f : $('ldYes').disabled ? $('ldNo') : $('ldYes')).focus();
+      };
+      draw();
+    });
+  }
+  /**
+   * Moving some of the transports in a place whose cargo differs: which ones go. Resolves the unit ids to move
+   * (the other units picked, plus the transports ticked), or null.
+   */
+  function chooseTransports(from, ids, to) {
+    const g = G();
+    const isTr = (id) => g.def(g.unit(id)).transport;
+    const picked = ids.filter(isTr);
+    if (!picked.length) return Promise.resolve(ids);
+    const others = ids.filter((id) => !isTr(id));
+    const all = g.units(from).filter((u) => g.def(u).transport);
+    const cands = g.movable(from).filter((u) => g.def(u).transport && g.checkMove(from, others.concat([u.id]), to).ok);
+    if (cands.length <= picked.length) return Promise.resolve(ids);
+    const sig = (u) => g.cargo(u, from).map((c) => c.o + '|' + c.t).sort().join();
+    if (new Set(cands.map(sig)).size <= 1) return Promise.resolve(ids);
+    return choose((done) => {
+      const on = new Set(picked);
+      const draw = () => {
+        const rows = cands.map((u) => {
+          const i = all.indexOf(u);
+          const cargo = g.cargo(u, from);
+          const mine = cargo.filter((c) => c.o === u.o).map((c) => c.t);
+          const theirs = cargo.filter((c) => c.o !== u.o);
+          const what = typesText(mine) + (theirs.length ? `; ${typesText(theirs.map((c) => c.t))} of ${esc(theirs[0].o)}` : '');
+          return `<label class="urow"><input type="checkbox" data-trm="${u.id}" ${on.has(u.id) ? 'checked' : ''}>${icon('transport', u.o)}<span class="nm">${trName(u.o, i)}<small>${mine.length || theirs.length ? 'Aboard: ' + what : 'Empty'} · ${u.ml} move${u.ml === 1 ? '' : 's'} left</small></span></label>`;
+        }).join('');
+        const n = on.size + others.length;
+        $('choice').innerHTML = `<h2>Which transports go?</h2>
+          <p class="hint">To ${esc(S.mv.T[to].name)}${others.length ? `, with ${unitsText(others)}` : ''}. Cargo goes with its transport.</p>
+          <div class="list">${rows}</div>
+          <div class="actions"><button id="trNo">Cancel</button><button class="primary" id="trYes" ${n ? '' : 'disabled'}>Move ${on.size} transport${on.size === 1 ? '' : 's'}${others.length ? ' and ' + unitsText(others) : ''}</button></div>`;
+        $('choice').querySelectorAll('[data-trm]').forEach((c) => c.onchange = () => { if (c.checked) on.add(+c.dataset.trm); else on.delete(+c.dataset.trm); draw(); $('choice').querySelector(`[data-trm="${c.dataset.trm}"]`).focus(); });
+        $('trNo').onclick = () => done(null);
+        $('trYes').onclick = () => done(others.concat([...on]));
+      };
+      draw();
+      $('trYes').disabled ? $('trNo').focus() : $('trYes').focus();
+    });
+  }
+  /** Which battleships and cruisers bombard this assault, when another landing could use them. Resolves ship ids or null. */
+  function chooseBombard(id, o) {
+    const g = G();
+    const byType = {};
+    for (const sid of o.ships) { const t = g.unit(sid).t; (byType[t] = byType[t] || []).push(sid); }
+    const types = Object.keys(byType).sort((a, b) => g.def(b).bombard - g.def(a).bombard);
+    const n = {};
+    for (const t of types) n[t] = o.ships.slice(0, o.max).filter((sid) => g.unit(sid).t === t).length;
+    const total = () => types.reduce((a, t) => a + n[t], 0);
+    return choose((done) => {
+      const draw = (focus) => {
+        const rows = types.map((t) => `<div class="urow">${icon(t, g.current())}<span class="nm">${esc(uname(t))}<small>hits on ${g.def(t).bombard} or less · ${byType[t].length} can bombard</small></span>
+          <span class="stepper"><button data-bb="${t}" data-d="-1" aria-label="One fewer ${esc(uname(t))}" ${n[t] ? '' : 'disabled'}>−</button><output>${n[t]}</output><button data-bb="${t}" data-d="1" aria-label="One more ${esc(uname(t))}" ${n[t] < byType[t].length && total() < o.max ? '' : 'disabled'}>+</button></span></div>`).join('');
+        $('choice').innerHTML = `<h2>Shore bombardment of ${esc(S.mv.T[id].name)}</h2>
+          <p class="hint">Up to ${o.max} ship${o.max === 1 ? '' : 's'} may bombard here (one per unit landing from the sea). Each ship bombards only one territory a turn: the ones you keep back can support the landing in ${o.others.map((x) => esc(S.mv.T[x].name)).join(' or ')}.</p>
+          <div class="list">${rows}</div>
+          <div class="actions"><button id="bbNo">Cancel</button><button class="primary" id="bbYes">Fight${total() ? ` with ${total()} bombarding` : ' without bombardment'}</button></div>`;
+        $('choice').querySelectorAll('[data-bb]').forEach((b) => b.onclick = () => { n[b.dataset.bb] += +b.dataset.d; draw(`[data-bb="${b.dataset.bb}"][data-d="${b.dataset.d}"]`); });
+        $('bbNo').onclick = () => done(null);
+        $('bbYes').onclick = () => done(types.flatMap((t) => byType[t].slice(0, n[t])));
+        const f = focus && $('choice').querySelector(focus);
+        (f && !f.disabled ? f : $('bbYes')).focus();
+      };
+      draw();
+    });
+  }
+  function ignoreBattle(id) {
+    const g = G();
+    const r = g.ignoreBattle(id);
+    if (!r.ok) { toast(r.error); return; }
+    save();
+    render();
+    continueFlow();
+  }
+
   async function nextPhase() {
     const g = G();
     if (g.phase === 'purchase') g.commitPurchase();
     if (g.phase === 'combatMove') {
+      const problems = g.combatMoveProblems();
+      if (problems.length) {
+        await ask('Moves to finish', `<ul class="blines">${problems.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>`, 'Back to moves', null);
+        return;
+      }
       const battles = g.findBattles();
+      // sea zones holding only enemy submarines or transports: the attacker may leave them alone (decided in battle)
+      const optional = (id) => S.mv.T[id].type === 'sea' && !g.enemies(id, g.current()).some((e) => { const d = g.def(e); return !d.sub && !d.transport && !d.infrastructure; });
       const body = battles.length
-        ? `<p>You will fight ${battles.length === 1 ? 'this battle' : `these ${battles.length} battles`}:</p><ul class="blines">${battles.map((id) => `<li>⚔️ ${esc(S.mv.T[id].name)}</li>`).join('')}</ul><p class="hint">Moves can't be changed once the dice roll.</p>`
+        ? `<p>You will fight ${battles.length === 1 ? 'this battle' : `these ${battles.length} battles`}:</p><ul class="blines">${battles.map((id) => `<li>⚔️ ${esc(S.mv.T[id].name)}${optional(id) ? ' <span class="hint">(only submarines or transports: you may choose to leave them alone)</span>' : ''}</li>`).join('')}</ul><p class="hint">Moves can't be changed once the dice roll.</p>`
         : '<p class="hint">No attacks are planned this turn.</p>';
       if (!await ask(battles.length ? 'Ready for battle?' : 'End combat moves?', body, battles.length ? 'Fight ⚔️' : 'End Combat Moves', 'Back to moves')) return;
     }
@@ -731,8 +946,8 @@
         g.nextPhase(); S.undo = []; save(); render();
         return;
       }
-      if (g.phase === 'combat' && !g.s.battle && g.s.battles.length === 1 && (g.s.battleCount || 1) === 1) fight(g.s.battles[0]);
-      else if (g.phase === 'combat' && !g.s.battle && g.s.battles.length) toast('Pick your next battle');
+      if (g.phase === 'combat' && !g.s.battle && g.s.battles.length === 1 && (g.s.battleCount || 1) === 1 && !g.canIgnore(g.s.battles[0])) fight(g.s.battles[0]);
+      else if (g.phase === 'combat' && !g.s.battle && g.s.battles.length) toast(g.s.battles.some((id) => g.canIgnore(id)) ? 'Fight or leave alone each battle' : 'Pick your next battle');
       return;
     }
     runAI();
@@ -794,10 +1009,17 @@
   //   presses the attack (casualties removed, next round rolled), retreats (on the map), or ends the battle.
   // The person rolls their own dice; the computer's steps run by themselves with short pauses (driveBattle).
   const PAUSE = { roll: 700, defend: 950, decide: 1300 };
-  function fight(id) {
+  async function fight(id) {
     const g = G();
     if (g.s.battle) { openBattle(); return; }
-    const r = g.startBattle(id);
+    let opts;
+    const o = g.readyBattles().includes(id) ? g.bombardOptions(id) : null;
+    if (o && o.max && o.others.length) {
+      const ships = await chooseBombard(id, o);
+      if (!ships) return;
+      opts = { bombard: ships };
+    }
+    const r = g.startBattle(id, opts);
     if (!r.ok) { toast(r.error); return; }
     S.undo = [];
     save();
@@ -1345,7 +1567,7 @@
         <li><b>Unit Placement</b>: place the units you bought. Ending it ends your turn, and you collect income.</li>
       </ol>
       <h3>Controls</h3>
-      <p class="hint">Tap a unit icon to select those units; tap it again to drop one; tap another icon to add that type too. Tap the territory itself to select everything (again to clear). −/+ in the panel fine-tune counts. Tap a highlighted territory to move there. Load infantry or tanks by moving them into a sea zone with your transport. Units aboard show as dashed icons next to their transport: tap them (or the transport) and then a coast to unload. Drag to pan, pinch or scroll to zoom. <kbd>Esc</kbd> cancels, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes a move.</p>
+      <p class="hint">Tap a unit icon to select those units; tap it again to drop one; tap another icon to add that type too. Tap the territory itself to select everything (again to clear). −/+ in the panel fine-tune counts. Tap a highlighted territory to move there. Load infantry or tanks by moving them into a sea zone with your transport; when they could board your transports in more than one way, you choose which transport each one boards. Units aboard show as dashed icons next to their transport: tap them (or the transport) and then a coast to unload, and they come off as few transports as possible. Units loaded for an attack must land in that combat move. A sea zone holding only enemy submarines or transports can be left alone instead of fought, so warships there can still bombard a landing. Drag to pan, pinch or scroll to zoom. <kbd>Esc</kbd> cancels, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes a move.</p>
       <h3>Units (${esc(R.name)})</h3>
       <table class="hint" style="width:100%;border-collapse:collapse"><tr><th></th><th align="left">Unit</th><th>Cost</th><th>Att</th><th>Def</th><th>Move</th></tr>${rows}</table>
       <p class="hint">${esc(R.summary)}</p>

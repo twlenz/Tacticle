@@ -133,6 +133,12 @@ button.small { padding: 3px 8px; font-size: 13px; }
 .urow .ic { width: 28px; height: 28px; border-radius: 7px; display: grid; place-items: center; flex: none; }
 .urow .nm { flex: 1; font-size: 14px; }
 .urow .nm small { color: var(--muted); display: block; font-size: 12px; }
+/* transport choices: a row per transport; its steppers wrap under the name on narrow screens */
+.urow.trow { flex-wrap: wrap; }
+.urow.trow .nm { min-width: 150px; }
+.urow.trow .steps { display: flex; flex-wrap: wrap; gap: 10px; margin-left: auto; }
+label.urow { cursor: pointer; }
+.urow input[type=checkbox] { width: 18px; height: 18px; flex: none; margin: 0; accent-color: var(--accent); }
 .stepper { display: flex; align-items: center; gap: 4px; }
 .stepper button { width: 30px; height: 30px; padding: 0; border-radius: 8px; font-weight: 700; }
 /* fingers need bigger targets than a mouse pointer */

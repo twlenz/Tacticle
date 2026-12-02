@@ -1060,3 +1060,249 @@ test('objectives on a sea zone: hold means keeping a unit there, capture means h
   c.s.terr.S2.u.push({ id: 998, t: 'destroyer', o: 'United Kingdom', ml: 2, h: 0 });
   assert.equal(c.objectiveStatus()[0].met, false, 'contested');
 });
+
+// ---- shore bombardment (rulebook: amphibious assaults, step 2)
+// Two German transports in S2 each carry a tank (setup cargo), with a battleship and a cruiser; S2 touches B2 and I.
+function bombardGame(s2Extra, seed) {
+  const g = newGame({ setup: Object.assign(scenario().setup, {
+    S2: { units: Object.assign({ Germany: { transport: 2, tank: 2, battleship: 1, cruiser: 1 } }, s2Extra || {}) },
+  }) }, seed == null ? 5 : seed);
+  g.s.autoCasualties = true;
+  toPhase(g, 'combatMove');
+  return g;
+}
+const tanksAboard = (g) => g.units('S2').filter((u) => u.tr && u.t === 'tank').map((u) => u.id);
+
+test('bombardment: each ship supports one assault, at most one per seaborne unit, battleships first', () => {
+  const g = bombardGame();
+  const [t1, t2] = tanksAboard(g);
+  assert.ok(g.move('S2', [t1], 'B2').ok);
+  assert.ok(g.move('S2', [t2], 'I').ok);
+  g.nextPhase();
+  const o = g.bombardOptions('B2');
+  const bb = ids(g, 'S2', 'battleship')[0], ca = ids(g, 'S2', 'cruiser')[0];
+  assert.deepEqual(o.ships, [bb, ca], 'battleship listed first');
+  assert.equal(o.max, 1, 'one seaborne tank: one ship');
+  assert.deepEqual(o.others, ['I'], 'the landing on I could use the same ships');
+  assert.ok(g.startBattle('B2').ok);
+  assert.deepEqual(g.s.battle.bombard, [bb]);
+  g.autoResolve(); g.closeBattle();
+  assert.ok(g.unit(bb).f, 'a ship that bombarded took part in combat');
+  assert.deepEqual(g.bombardOptions('I').ships, [ca], 'the battleship cannot bombard a second territory');
+  assert.ok(g.startBattle('I').ok);
+  assert.deepEqual(g.s.battle.bombard, [ca]);
+  g.autoResolve(); g.closeBattle();
+  toPhase(g, 'noncombatMove');
+  assert.ok(!g.canUnitMove(g.unit(bb), 'S2'), 'no noncombat move after bombarding');
+});
+
+test('bombardment: the attacker may pick which ships support an assault', () => {
+  const g = bombardGame();
+  const [t1, t2] = tanksAboard(g);
+  g.move('S2', [t1], 'B2'); g.move('S2', [t2], 'I');
+  g.nextPhase();
+  const ca = ids(g, 'S2', 'cruiser')[0], bb = ids(g, 'S2', 'battleship')[0];
+  assert.ok(g.startBattle('B2', { bombard: [ca] }).ok);
+  assert.deepEqual(g.s.battle.bombard, [ca]);
+  g.autoResolve(); g.closeBattle();
+  assert.deepEqual(g.bombardOptions('I').ships, [bb], 'the battleship is kept for the other landing');
+});
+
+test('bombardment: no ships fire after a sea combat in the zone; ignoring lone submarines keeps it', () => {
+  const sub = { 'Soviet Union': { submarine: 1 } };
+  for (const ignore of [false, true]) {
+    const g = bombardGame(sub, 9);
+    // a destroyer sails in from S1, so a sea battle with the submarine is declared
+    assert.ok(g.move('S1', ids(g, 'S1', 'destroyer'), 'S2').ok);
+    g.move('S2', [tanksAboard(g)[0]], 'B2');
+    g.nextPhase();
+    assert.ok(g.s.battles.includes('S2'));
+    assert.ok(g.canIgnore('S2'), 'only a submarine: the attacker may leave it alone');
+    assert.ok(!g.readyBattles().includes('B2'), 'the landing waits for the decision');
+    if (ignore) assert.ok(g.ignoreBattle('S2').ok);
+    else { assert.ok(g.startBattle('S2').ok); g.autoResolve(); g.closeBattle(); }
+    assert.ok(g.readyBattles().includes('B2'));
+    const o = g.bombardOptions('B2');
+    assert.equal(o.ships.length, ignore ? 2 : 0, ignore ? 'no combat there: bombardment' : 'combat there: no bombardment');
+  }
+});
+
+test('enemy transports alone are sunk unless ignored to support a landing from that zone', () => {
+  const g = bombardGame({ 'Soviet Union': { transport: 1 } });
+  g.move('S1', ids(g, 'S1', 'destroyer'), 'S2');
+  g.nextPhase();
+  assert.ok(g.s.battles.includes('S2'));
+  assert.ok(!g.canIgnore('S2'), 'no landing from S2: the transport is attacked');
+  const g2 = bombardGame({ 'Soviet Union': { transport: 1 } });
+  g2.move('S1', ids(g2, 'S1', 'destroyer'), 'S2');
+  g2.move('S2', [tanksAboard(g2)[0]], 'B2');
+  g2.nextPhase();
+  assert.ok(g2.canIgnore('S2'), 'supporting an amphibious assault: may be ignored');
+});
+
+test('no sea battle where neither side can hit the other (transports against transports)', () => {
+  const g = seaGame({ S2: { units: { 'Soviet Union': { transport: 1 } } }, I: { owner: 'United Kingdom', units: {} } });
+  toPhase(g, 'combatMove');
+  assert.ok(g.move('A1', ids(g, 'A1', 'infantry'), 'S1').ok);
+  const r = g.move('S1', ids(g, 'S1', 'transport'), 'S2');
+  assert.ok(r.ok, r.error);
+  assert.ok(g.move('S2', g.units('S2').filter((u) => u.tr).map((u) => u.id), 'I').ok);
+  g.nextPhase();
+  assert.ok(!g.s.battles.includes('S2'));
+  assert.equal(g.s.terr.I.o, 'Germany', 'the empty island is taken');
+});
+
+// ---- transports
+test('transports cannot attack without a unit that has an attack value', () => {
+  const g = seaGame({ S2: { units: { 'Soviet Union': { destroyer: 1 } } } });
+  toPhase(g, 'combatMove');
+  const tr = ids(g, 'S1', 'transport');
+  assert.match(g.checkMove('S1', tr, 'S2').error, /on their own/);
+  assert.ok(g.checkMove('S1', tr.concat(ids(g, 'S1', 'destroyer')), 'S2').ok, 'with a destroyer alongside');
+  // a transport left there without an escort is caught when combat movement ends
+  g.s.terr.S2.u.push(Object.assign(g._mkUnit(g.s.nextId++, 'transport', 'Germany'), { cm: true }));
+  assert.ok(g.combatMoveProblems().some((m) => /without a warship/.test(m)));
+  assert.equal(g.nextPhase().ok, false);
+  assert.ok(g.nextPhase({ force: true }).ok, 'the computer can still go on');
+});
+
+test('units loaded during combat moves must land in them', () => {
+  const g = seaGame({});
+  toPhase(g, 'combatMove');
+  assert.ok(g.move('A1', ids(g, 'A1', 'infantry'), 'S1').ok);
+  const r = g.nextPhase();
+  assert.equal(r.ok, false);
+  assert.match(r.error, /must land/);
+  assert.ok(g.move('S1', g.units('S1').filter((u) => u.tr).map((u) => u.id), 'B1').ok);
+  assert.ok(g.nextPhase().ok);
+});
+
+test('a land unit that moved this turn cannot load; loading ends its move', () => {
+  const g = seaGame({});
+  toPhase(g, 'noncombatMove');
+  const tank = ids(g, 'A2', 'tank');
+  assert.ok(g.move('A2', tank, 'A1').ok);
+  assert.match(g.checkMove('A1', tank, 'S1').error, /already moved/);
+  assert.ok(g.checkMove('A1', ids(g, 'A1', 'infantry'), 'S1').ok);
+});
+
+test('a transport offloads in one territory a turn, but may add units to it', () => {
+  const g = seaGame({ S1: { units: { Germany: { transport: 1, infantry: 2 } } }, B1: { owner: 'Germany', units: {} } });
+  toPhase(g, 'noncombatMove');
+  const cargo = g.units('S1').filter((u) => u.tr).map((u) => u.id);
+  assert.ok(g.move('S1', [cargo[0]], 'A1').ok);
+  assert.match(g.checkMove('S1', [cargo[1]], 'B1').error || '', /already unloaded into A1/);
+  assert.ok(g.move('S1', [cargo[1]], 'A1').ok, 'the same territory again is fine');
+  assert.ok(!g.canUnitMove(g.unit(ids(g, 'S1', 'transport')[0]), 'S1'), 'it cannot move after offloading');
+});
+
+test('a retreating transport keeps the units that were waiting to land', () => {
+  const { g, cargo } = landingGame({ destroyer: 2 }, 'United Kingdom', { battleship: 1 });
+  let retreated = false;
+  fightTo(g, 'S2', (gg) => { retreated = true; return { retreat: gg.retreatOptions()[0] }; });
+  assert.ok(retreated);
+  const tr = g.units('S1').find((u) => u.t === 'transport');
+  assert.ok(tr, 'the transport retreated to S1');
+  for (const id of cargo) { assert.equal(g.whereIs(id), 'S1'); assert.equal(g.unit(id).tr, tr.id); }
+  assert.ok(!g.s.battles.includes('I'), 'the landing is called off');
+  assert.equal(g.s.terr.I.o, 'United Kingdom');
+});
+
+test('land units may ride a friendly power\'s transport: loaded in noncombat, ashore on a later turn of their own', () => {
+  const g = newGame({
+    powers: {
+      Germany: { team: 'Axis', controller: 'ai', money: 0 },
+      'Soviet Union': { team: 'Allies', controller: 'human', money: 0 },
+      'United Kingdom': { team: 'Allies', controller: 'human', money: 0 },
+    },
+    setup: Object.assign(scenario().setup, { S2: { units: { 'United Kingdom': { transport: 1 } } } }),
+  });
+  const soviet = () => { g.s.turn = 1; g._startTurn(); };
+  soviet();
+  toPhase(g, 'combatMove');
+  const inf = ids(g, 'B2', 'infantry');
+  assert.match(g.checkMove('B2', inf, 'S2').error, /No transport/, 'not for an attack');
+  toPhase(g, 'noncombatMove');
+  assert.ok(g.move('B2', inf, 'S2').ok);
+  assert.ok(inf.every((id) => g.unit(id).tr), 'aboard the British transport');
+  assert.ok(!g.canUnitMove(g.unit(inf[0]), 'S2'), 'not ashore again this turn');
+  g.s.turn = 2; g._startTurn(); toPhase(g, 'noncombatMove');
+  assert.ok(g.move('S2', ids(g, 'S2', 'transport'), 'S3').ok, 'the British carry them');
+  assert.ok(inf.every((id) => g.whereIs(id) === 'S3'));
+  assert.ok(g.move('S3', ids(g, 'S3', 'transport'), 'S2').ok, 'and bring them back');
+  soviet();
+  toPhase(g, 'noncombatMove');
+  assert.ok(g.canUnitMove(g.unit(inf[0]), 'S2'));
+  assert.ok(g.move('S2', inf, 'B2').ok, 'the Soviets land them on their next turn');
+});
+
+test('unloading picks as few transports as possible, leaving the cheapest units aboard', () => {
+  const g = newGame();
+  toPhase(g, 'combatMove');
+  const put = (t, tr, extra) => { const u = Object.assign(g._mkUnit(g.s.nextId++, t, 'Germany'), tr ? { tr } : {}, extra || {}); g.s.terr.S2.u.push(u); return u; };
+  const A = put('transport'), B = put('transport'), C = put('transport');
+  const a = [put('infantry', A.id), put('tank', A.id)];
+  const b = [put('infantry', B.id), put('infantry', B.id)];
+  const c = [put('infantry', C.id), put('artillery', C.id)];
+  const got = g.pickUnload('S2', { infantry: 3 }, 'B2').sort();
+  assert.deepEqual(got, [b[0].id, b[1].id, c[0].id].sort());
+  assert.deepEqual(g.pickUnload('S2', { infantry: 1 }, 'B2'), [b[0].id], 'one transport, the cheaper unit left aboard');
+  // units loaded this combat move must all land together
+  for (const u of a) { u.loaded = true; u.cm = true; }
+  assert.deepEqual(g.pickUnload('S2', { tank: 1 }, 'B2').sort(), a.map((u) => u.id).sort());
+  assert.equal(g.pickUnload('S2', { tank: 2 }, 'B2'), null);
+});
+
+test('loading: a choice of transports only when the units could be spread more than one way', () => {
+  const g = seaGame({ S1: { units: { Germany: { transport: 1 } } } });
+  toPhase(g, 'combatMove');
+  const inf = ids(g, 'A1', 'infantry');
+  assert.equal(g.loadChoice('A1', inf, 'S1').choice, false, 'one transport');
+  g.s.terr.S1.u.push(g._mkUnit(g.s.nextId++, 'transport', 'Germany'));
+  assert.equal(g.loadChoice('A1', inf, 'S1').choice, true, 'both on one, or one each');
+  assert.equal(g.loadChoice('A1', inf.slice(0, 1), 'S1').choice, false, 'two empty transports: the same either way');
+  // a chosen spread is honoured
+  const trs = ids(g, 'S1', 'transport');
+  const r = g.move('A1', inf, 'S1', { assign: { [inf[0]]: trs[0], [inf[1]]: trs[1] } });
+  assert.ok(r.ok, r.error);
+  assert.equal(g.unit(inf[0]).tr, trs[0]);
+  assert.equal(g.unit(inf[1]).tr, trs[1]);
+});
+
+// ---- moving into enemy units ends a move (rulebook: tanks, blitz)
+test('a tank that attacks an occupied territory stops there; one that takes an empty territory may go on', () => {
+  const g = newGame({ setup: Object.assign(scenario().setup, { B1: { owner: 'Soviet Union', units: { 'Soviet Union': { infantry: 1 } } } }) });
+  toPhase(g, 'combatMove');
+  const t = ids(g, 'A2', 'tank')[0];
+  assert.ok(g.move('A2', [t], 'B1').ok);
+  assert.equal(g.unit(t).ml, 0);
+  assert.ok(!g.canUnitMove(g.unit(t), 'B1'));
+  const g2 = newGame();
+  toPhase(g2, 'combatMove');
+  const t2 = ids(g2, 'A1', 'tank')[0];
+  assert.ok(g2.move('A1', [t2], 'B1').ok);
+  assert.equal(g2.unit(t2).ml, 1);
+  assert.ok(g2.checkMove('B1', [t2], 'B2').ok, 'the second half of a blitz');
+});
+
+test('tanks cannot blitz through a territory holding only an enemy factory', () => {
+  const g = newGame({ setup: Object.assign(scenario().setup, { B1: { owner: 'Soviet Union', units: { 'Soviet Union': { factory: 1 } } } }) });
+  toPhase(g, 'combatMove');
+  assert.equal(g.checkMove('A1', ids(g, 'A1', 'tank'), 'B2').ok, false);
+  const t = ids(g, 'A1', 'tank')[0];
+  assert.ok(g.move('A1', [t], 'B1').ok, 'it can take the factory\'s territory');
+  assert.equal(g.unit(t).ml, 0, 'and stops there');
+});
+
+test('ships stop when they enter enemy warships, not when they pass submarines', () => {
+  const g = seaGame({ S2: { units: { 'Soviet Union': { destroyer: 1 } } } });
+  toPhase(g, 'combatMove');
+  const d = ids(g, 'S1', 'destroyer')[0];
+  assert.ok(g.move('S1', [d], 'S2').ok);
+  assert.equal(g.unit(d).ml, 0);
+  const g2 = seaGame({ S2: { units: { 'Soviet Union': { submarine: 1 } } } });
+  toPhase(g2, 'combatMove');
+  const d2 = ids(g2, 'S1', 'destroyer')[0];
+  assert.ok(g2.move('S1', [d2], 'S2').ok);
+  assert.equal(g2.unit(d2).ml, 1, 'submarines do not stop ships');
+});

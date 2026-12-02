@@ -165,7 +165,12 @@
         }
       }
       const ph = g.phase;
-      const res = g.nextPhase();
+      let res = g.nextPhase();
+      if (!res.ok && ph === 'combatMove') {
+        // a plan that went wrong part way (a landing that could not be made, say) must not stall the turn
+        g.log(`${p}: ${res.error}`);
+        res = g.nextPhase({ force: true });
+      }
       return { type: 'phase', from: ph, to: g.phase, lost: res.lost };
     }
 
