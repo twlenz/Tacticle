@@ -3,31 +3,32 @@
   "version": 1,
   "id": "ponape-landing",
   "title": "Ponape Landing",
-  "description": "As Japan (Yamamoto), take Ponape from Dutch within 3 turns.",
-  "author": "Tacticle",
+  "description": "As Japan (Yamamoto), take every territory from Dutch within 3 turns.",
+  "author": "Tacticle + Tommy",
   "map": "world_at_war",
   "ruleset": "1942",
+  "difficulty": "medium",
   "playable": [
-    "peleliu",
-    "hollandia",
-    "yap",
-    "woleai",
-    "nauru",
-    "ponape",
-    "tarawa",
-    "panay",
-    "samar",
-    "108_sea_zone",
     "101_sea_zone",
-    "107_sea_zone",
-    "93_sea_zone",
-    "112_sea_zone",
     "102_sea_zone",
-    "109_sea_zone",
     "103_sea_zone",
     "104_sea_zone",
+    "107_sea_zone",
+    "108_sea_zone",
+    "109_sea_zone",
+    "111_sea_zone",
+    "112_sea_zone",
     "116_sea_zone",
-    "111_sea_zone"
+    "93_sea_zone",
+    "hollandia",
+    "nauru",
+    "panay",
+    "peleliu",
+    "ponape",
+    "samar",
+    "tarawa",
+    "woleai",
+    "yap"
   ],
   "maxTurns": 3,
   "winCheck": "turnEnd",
@@ -130,25 +131,19 @@
         }
       }
     },
-    "108_sea_zone": {
-      "units": {}
-    },
     "101_sea_zone": {
       "units": {
         "Yamamoto": {
           "transport": 4,
           "infantry": 5,
           "tank": 3,
-          "destroyer": 4,
+          "destroyer": 3,
           "cruiser": 2,
           "carrier": 1,
           "fighter": 1,
           "battleship": 2
         }
       }
-    },
-    "107_sea_zone": {
-      "units": {}
     },
     "93_sea_zone": {
       "units": {
@@ -157,34 +152,19 @@
           "submarine": 1
         }
       }
-    },
-    "112_sea_zone": {
-      "units": {}
-    },
-    "102_sea_zone": {
-      "units": {}
-    },
-    "109_sea_zone": {
-      "units": {}
-    },
-    "103_sea_zone": {
-      "units": {}
-    },
-    "104_sea_zone": {
-      "units": {}
-    },
-    "116_sea_zone": {
-      "units": {}
-    },
-    "111_sea_zone": {
-      "units": {}
     }
   },
   "objectives": [
     {
       "type": "capture",
       "territories": [
-        "ponape"
+        "ponape",
+        "nauru",
+        "tarawa",
+        "woleai",
+        "hollandia",
+        "panay",
+        "samar"
       ]
     }
   ],
@@ -196,6 +176,10 @@
     "naval": true,
     "winRate": 0.4375
   },
-  "difficulty": "medium",
-  "edited": "2026-11-18T06:30:59.000Z"
+  "edited": "2026-12-02T19:21:08.042Z",
+  "balance": {
+    "winRate": 0,
+    "games": 30,
+    "ai": 2
+  }
 }
