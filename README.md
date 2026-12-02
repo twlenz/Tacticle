@@ -73,10 +73,13 @@ can tell when an update has reached your browser. Bump it with each change that 
   - Tapping another icon adds all of that type too.
   - Tap the **territory** itself (outside the icons) to pick everything; tap again to
     clear.
-  - The −/+ steppers in the panel fine-tune counts.
+  - The −/+ steppers in the panel fine-tune counts. They wrap around: + with every unit of that
+    type picked goes back to 1 (nothing changes if there is only one), and − at 0 picks them all.
 - Moving: highlighted territories are legal destinations (red outline = attack). A dashed
   outline means only some of the selected units can go there (tanks two spaces away with
-  infantry selected too, say): tapping it moves those, and the rest stay where they are.
+  infantry selected too, say): tapping it moves those, and the rest stay where they are. The same
+  goes for loading more units than the transports there can take: as many as fit board, the bigger
+  units first (tanks fill as many transports as they can, infantry the room left).
   Moving land units into a sea zone loads them onto your transport. When they could board the
   transports there in more than one way (five infantry and five empty transports, say), a popup
   has a row per transport with −/+ for each unit type, plus **Pack** (fill as few transports as

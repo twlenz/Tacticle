@@ -287,7 +287,9 @@
     const g = G();
     const from = S.sel.from;
     const groups = groupsAt(from).filter((gr) => (S.sel.n[gr.key] || 0) > 0);
-    if (groups.length < 2) return {};
+    // units of one kind can all go wherever one can, except onto transports with room for only some of them
+    const loading = groups.length === 1 && g.def(groups[0].t).domain === 'land' && !groups[0].cargo;
+    if (groups.length < 2 && !loading) return {};
     // units in a group are alike, so one of each shows where the group can go
     const reach = {};
     for (const gr of groups) {
@@ -301,7 +303,10 @@
       for (const gr of reach[to]) take.push(...gr.ids.slice(0, S.sel.n[gr.key]));
       let chk = g.checkMove(from, take, to);
       if (!chk.ok) {
-        // together they may not all fit (a transport's room, say): keep each one that still does
+        // together they may not all fit (a transport's room, say): keep each one that still does, the bigger
+        // units first (tanks fill as many transports as they can, infantry the room left)
+        const size = (id) => { const d = g.def(g.unit(id)); return (d.transportCost || 0) * 100 + (d.cost || 0); };
+        take = take.slice().sort((a, b) => size(b) - size(a));
         const fit = [];
         for (const id of take) if (g.checkMove(from, fit.concat([id]), to).ok) fit.push(id);
         take = fit;
@@ -678,7 +683,16 @@
     });
     q('[data-sel]').forEach((b) => b.onclick = () => {
       const gr = groupsAt(S.sel.from).find((x) => x.key === b.dataset.sel);
-      S.sel.n[gr.key] = Math.max(0, Math.min(gr.ids.length, (S.sel.n[gr.key] || 0) + +b.dataset.d));
+      if (!gr) return;
+      const max = gr.ids.length;
+      const cur = Math.max(0, Math.min(max, S.sel.n[gr.key] || 0));
+      const d = +b.dataset.d;
+      // wrap around: + with all picked goes back to one (unless there is only one), − with none picks them all;
+      // the count only ever picks among the units there (selIds slices the group's ids), so none are created
+      let next = cur + d;
+      if (d > 0 && cur >= max) next = max > 1 ? 1 : cur;
+      else if (d < 0 && cur <= 0) next = max;
+      S.sel.n[gr.key] = Math.max(0, Math.min(max, next));
       computeDest(); render();
     });
     q('[data-fight]').forEach((b) => b.onclick = () => fight(b.dataset.fight));
