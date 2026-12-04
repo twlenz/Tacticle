@@ -1,0 +1,128 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "operation-husky",
+  "title": "Operation Husky",
+  "description": "July 1943. From North Africa, the Allies cross the Mediterranean. Take Italy and Southern Europe. The Italian factory keeps building, so do not wait.",
+  "author": "Tacticle",
+  "map": "world_war_ii_v5_1942_second_edition",
+  "ruleset": "1942",
+  "difficulty": "hard",
+  "maxTurns": 3,
+  "winCheck": "turnEnd",
+  "income": true,
+  "purchase": true,
+  "powers": {
+    "United Kingdom": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 0
+    },
+    "Germany": {
+      "team": "Axis",
+      "controller": "ai",
+      "money": 6
+    }
+  },
+  "turnOrder": [
+    "United Kingdom",
+    "Germany"
+  ],
+  "setup": {
+    "libya": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "infantry": 2,
+          "artillery": 1,
+          "fighter": 1
+        }
+      }
+    },
+    "algeria": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "infantry": 1,
+          "bomber": 1
+        }
+      }
+    },
+    "15_sea_zone": {
+      "units": {
+        "United Kingdom": {
+          "transport": 3,
+          "infantry": 3,
+          "artillery": 1,
+          "tank": 2,
+          "battleship": 1,
+          "cruiser": 1,
+          "destroyer": 1
+        }
+      }
+    },
+    "14_sea_zone": {
+      "units": {
+        "United Kingdom": {
+          "transport": 1,
+          "infantry": 1,
+          "tank": 1,
+          "carrier": 1,
+          "fighter": 2
+        }
+      }
+    },
+    "italy": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "factory": 1,
+          "aaa": 1,
+          "infantry": 4,
+          "artillery": 1,
+          "fighter": 1
+        }
+      }
+    },
+    "southern_europe": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "artillery": 1
+        }
+      }
+    },
+    "16_sea_zone": {
+      "units": {
+        "Germany": {
+          "submarine": 1
+        }
+      }
+    }
+  },
+  "objectives": [
+    {
+      "type": "capture",
+      "territories": [
+        "italy",
+        "southern_europe"
+      ]
+    }
+  ],
+  "playable": [
+    "14_sea_zone",
+    "15_sea_zone",
+    "16_sea_zone",
+    "algeria",
+    "italy",
+    "libya",
+    "southern_europe"
+  ],
+  "edited": "2026-12-04T17:08:51.075Z",
+  "balance": {
+    "winRate": 0.1,
+    "games": 30,
+    "ai": 2
+  }
+}

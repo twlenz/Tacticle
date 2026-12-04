@@ -1306,3 +1306,15 @@ test('ships stop when they enter enemy warships, not when they pass submarines',
   assert.ok(g2.move('S1', [d2], 'S2').ok);
   assert.equal(g2.unit(d2).ml, 1, 'submarines do not stop ships');
 });
+
+test('setup cargo fills transports biggest units first, whatever order it is listed in', () => {
+  const units = { 'Germany': { transport: 3, infantry: 3, artillery: 1, tank: 2 } };
+  const g = seaGame({ S1: { units } });
+  const land = g.units('S1').filter((u) => g.def(u).domain === 'land');
+  assert.equal(land.length, 6, 'nothing is left out');
+  assert.ok(land.every((u) => u.tr));
+  const sc = scenario({ setup: Object.assign(scenario().setup, { S1: { units } }) });
+  assert.ok(!E.Game.validate(map, sc).some((i) => /do(es)? not fit/.test(i.msg)));
+  sc.setup.S1.units.Germany.infantry = 4;
+  assert.ok(E.Game.validate(map, sc).some((i) => i.level === 'warn' && /1 Germany land unit does not fit/.test(i.msg)));
+});

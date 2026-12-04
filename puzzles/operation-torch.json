@@ -1,0 +1,104 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "operation-torch",
+  "title": "Operation Torch",
+  "description": "November 1942. An American task force arrives off the coast of North Africa. Take Morocco and Algeria before the Afrika Korps can react.",
+  "author": "Tacticle",
+  "map": "world_war_ii_v5_1942_second_edition",
+  "ruleset": "1942",
+  "difficulty": "medium",
+  "maxTurns": 2,
+  "winCheck": "turnEnd",
+  "income": true,
+  "purchase": false,
+  "powers": {
+    "United States": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 0
+    },
+    "Germany": {
+      "team": "Axis",
+      "controller": "ai",
+      "money": 0
+    }
+  },
+  "turnOrder": [
+    "United States",
+    "Germany"
+  ],
+  "setup": {
+    "13_sea_zone": {
+      "units": {
+        "United States": {
+          "transport": 3,
+          "tank": 2,
+          "artillery": 1,
+          "infantry": 3,
+          "battleship": 1,
+          "destroyer": 1,
+          "carrier": 1,
+          "fighter": 2
+        }
+      }
+    },
+    "14_sea_zone": {
+      "units": {
+        "Germany": {
+          "submarine": 1
+        }
+      }
+    },
+    "morocco": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2
+        }
+      }
+    },
+    "algeria": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1,
+          "artillery": 1
+        }
+      }
+    },
+    "libya": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "tank": 2,
+          "fighter": 1
+        }
+      }
+    }
+  },
+  "objectives": [
+    {
+      "type": "capture",
+      "territories": [
+        "morocco",
+        "algeria"
+      ]
+    }
+  ],
+  "playable": [
+    "13_sea_zone",
+    "14_sea_zone",
+    "15_sea_zone",
+    "algeria",
+    "libya",
+    "morocco"
+  ],
+  "edited": "2026-12-04T17:07:46.091Z",
+  "balance": {
+    "winRate": 0.367,
+    "games": 30,
+    "ai": 2
+  }
+}

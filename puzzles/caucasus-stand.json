@@ -1,0 +1,126 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "caucasus-stand",
+  "title": "Caucasus Stand",
+  "description": "Summer 1942. German armour drives for the oil fields. Hold the Caucasus and Russia through two German offensives.",
+  "author": "Tacticle",
+  "map": "world_war_ii_v5_1942_second_edition",
+  "ruleset": "1942",
+  "difficulty": "medium",
+  "maxTurns": 2,
+  "winCheck": "roundEnd",
+  "income": true,
+  "purchase": true,
+  "powers": {
+    "Soviet Union": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 12
+    },
+    "Germany": {
+      "team": "Axis",
+      "controller": "ai",
+      "money": 0
+    }
+  },
+  "turnOrder": [
+    "Soviet Union",
+    "Germany"
+  ],
+  "setup": {
+    "caucasus": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "factory": 1,
+          "aaa": 1,
+          "infantry": 4,
+          "artillery": 1,
+          "tank": 1
+        }
+      }
+    },
+    "russia": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "factory": 1,
+          "aaa": 1,
+          "infantry": 4,
+          "artillery": 1,
+          "tank": 1,
+          "fighter": 1
+        }
+      }
+    },
+    "kazakh_s_s_r": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 1
+        }
+      }
+    },
+    "archangel": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 1
+        }
+      }
+    },
+    "ukraine_s_s_r": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 3,
+          "artillery": 1,
+          "tank": 2,
+          "fighter": 1
+        }
+      }
+    },
+    "west_russia": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "artillery": 1,
+          "tank": 1,
+          "bomber": 1
+        }
+      }
+    }
+  },
+  "objectives": [
+    {
+      "type": "hold",
+      "territories": [
+        "caucasus",
+        "russia"
+      ]
+    },
+    {
+      "type": "capture",
+      "side": "opponent",
+      "territories": [
+        "caucasus"
+      ]
+    }
+  ],
+  "playable": [
+    "archangel",
+    "caucasus",
+    "kazakh_s_s_r",
+    "russia",
+    "ukraine_s_s_r",
+    "west_russia"
+  ],
+  "edited": "2026-12-04T17:05:34.973Z",
+  "balance": {
+    "winRate": 0.3,
+    "games": 30,
+    "ai": 2
+  }
+}

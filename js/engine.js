@@ -333,7 +333,9 @@
       // load setup cargo onto transports
       for (const id of Object.keys(terr)) {
         if (!g.B.isSea(id)) continue;
-        const land = terr[id].u.filter((u) => R.units[u.t].domain === 'land');
+        // bigger units first, so infantry fills the space they leave (the order the setup lists them in does not matter)
+        const land = terr[id].u.filter((u) => R.units[u.t].domain === 'land')
+          .sort((a, b) => (R.units[b.t].transportCost || 3) - (R.units[a.t].transportCost || 3));
         for (const u of land) {
           const tr = terr[id].u.find((x) => x.o === u.o && R.units[x.t].transport && g._space(x, id) >= R.units[u.t].transportCost);
           if (tr) u.tr = tr.id;
@@ -398,12 +400,33 @@
             const d = R.units[type];
             if (!d) { warn(`${T[id].name}: ${type} does not exist in ${R.name} rules`); continue; }
             if (T[id].type === 'sea' && d.domain === 'land') {
-              // must fit on transports
+              // checked below: must fit on that power's transports
             } else if (T[id].type !== 'sea' && d.domain === 'sea') err(`${T[id].name}: ships on land`);
+          }
+          if (T[id].type === 'sea') {
+            const n = Game._setupCargoLeft(R, us[p]);
+            if (n) warn(`${T[id].name}: ${n} ${p} land unit${n === 1 ? ' does' : 's do'} not fit on the transports there and will be left out`);
           }
         }
       }
       return out;
+    }
+    /** How many of a sea zone's setup land units find no room aboard (filled the way create() fills them). */
+    static _setupCargoLeft(R, units) {
+      const tr = Object.keys(units).filter((t) => R.units[t] && R.units[t].transport);
+      const space = [];
+      for (const t of tr) for (let k = 0; k < (units[t] | 0); k++) space.push(R.units[t].capacity);
+      const land = [];
+      for (const t of Object.keys(units)) {
+        if (R.units[t] && R.units[t].domain === 'land') for (let k = 0; k < (units[t] | 0); k++) land.push(R.units[t].transportCost || 3);
+      }
+      land.sort((a, b) => b - a);
+      let left = 0;
+      for (const c of land) {
+        const i = space.findIndex((x) => x >= c);
+        if (i < 0) left++; else space[i] -= c;
+      }
+      return left;
     }
 
     // ---------------- basics ----------------

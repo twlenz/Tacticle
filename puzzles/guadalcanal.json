@@ -1,0 +1,113 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "guadalcanal",
+  "title": "Guadalcanal",
+  "description": "August 1942. The Marines head for the Solomons while a Japanese submarine waits offshore and a bomber waits in the Caroline Islands. Take the Solomon Islands and New Guinea.",
+  "author": "Tacticle",
+  "map": "world_war_ii_v5_1942_second_edition",
+  "ruleset": "1942",
+  "difficulty": "medium",
+  "maxTurns": 2,
+  "winCheck": "turnEnd",
+  "income": true,
+  "purchase": false,
+  "powers": {
+    "United States": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 0
+    },
+    "Japan": {
+      "team": "Axis",
+      "controller": "ai",
+      "money": 0
+    }
+  },
+  "turnOrder": [
+    "United States",
+    "Japan"
+  ],
+  "setup": {
+    "45_sea_zone": {
+      "units": {
+        "United States": {
+          "transport": 3,
+          "tank": 1,
+          "artillery": 1,
+          "infantry": 4,
+          "battleship": 1,
+          "destroyer": 1,
+          "carrier": 1,
+          "fighter": 2
+        }
+      }
+    },
+    "eastern_australia": {
+      "owner": "United States",
+      "units": {
+        "United States": {
+          "infantry": 2
+        }
+      }
+    },
+    "44_sea_zone": {
+      "units": {
+        "Japan": {
+          "submarine": 1
+        }
+      }
+    },
+    "solomon_islands": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 2
+        }
+      }
+    },
+    "new_guinea": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 2,
+          "fighter": 1
+        }
+      }
+    },
+    "caroline_islands": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 1,
+          "bomber": 1
+        }
+      }
+    }
+  },
+  "objectives": [
+    {
+      "type": "capture",
+      "territories": [
+        "solomon_islands",
+        "new_guinea"
+      ]
+    }
+  ],
+  "playable": [
+    "44_sea_zone",
+    "45_sea_zone",
+    "49_sea_zone",
+    "50_sea_zone",
+    "caroline_islands",
+    "eastern_australia",
+    "new_guinea",
+    "solomon_islands"
+  ],
+  "edited": "2026-12-04T17:08:20.599Z",
+  "balance": {
+    "winRate": 0.267,
+    "games": 30,
+    "ai": 2
+  }
+}

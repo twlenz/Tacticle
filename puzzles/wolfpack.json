@@ -1,0 +1,110 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "wolfpack",
+  "title": "Wolfpack",
+  "description": "U-boats are gathering on the convoy routes around Britain. Clear them from three sea zones. Aircraft cannot find a submarine unless a destroyer is there too.",
+  "author": "Tacticle",
+  "map": "world_war_ii_v5_1942_second_edition",
+  "ruleset": "1942",
+  "difficulty": "easy",
+  "maxTurns": 2,
+  "winCheck": "turnEnd",
+  "income": true,
+  "purchase": true,
+  "powers": {
+    "United Kingdom": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 8
+    },
+    "Germany": {
+      "team": "Axis",
+      "controller": "ai",
+      "money": 0
+    }
+  },
+  "turnOrder": [
+    "United Kingdom",
+    "Germany"
+  ],
+  "setup": {
+    "united_kingdom": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "factory": 1,
+          "aaa": 1,
+          "infantry": 2,
+          "fighter": 2,
+          "bomber": 1
+        }
+      }
+    },
+    "8_sea_zone": {
+      "units": {
+        "United Kingdom": {
+          "destroyer": 2,
+          "cruiser": 1
+        }
+      }
+    },
+    "7_sea_zone": {
+      "units": {
+        "Germany": {
+          "submarine": 2
+        }
+      }
+    },
+    "9_sea_zone": {
+      "units": {
+        "Germany": {
+          "submarine": 1
+        }
+      }
+    },
+    "6_sea_zone": {
+      "units": {
+        "Germany": {
+          "submarine": 1
+        }
+      }
+    },
+    "northwestern_europe": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "fighter": 1
+        }
+      }
+    }
+  },
+  "objectives": [
+    {
+      "type": "destroy",
+      "territories": [
+        "6_sea_zone",
+        "7_sea_zone",
+        "9_sea_zone"
+      ]
+    }
+  ],
+  "playable": [
+    "3_sea_zone",
+    "6_sea_zone",
+    "7_sea_zone",
+    "8_sea_zone",
+    "9_sea_zone",
+    "12_sea_zone",
+    "13_sea_zone",
+    "northwestern_europe",
+    "united_kingdom"
+  ],
+  "edited": "2026-12-04T17:02:25.721Z",
+  "balance": {
+    "winRate": 0.6,
+    "games": 30,
+    "ai": 2
+  }
+}

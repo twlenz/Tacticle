@@ -352,7 +352,9 @@ starts a new puzzle and keeps the draft; **Files** offers to open it once the ma
 }
 ```
 
-Land units listed in a sea zone start aboard that power's transports. A power may also
+Land units listed in a sea zone start aboard that power's transports, larger units first so
+infantry fills the space left (a transport holds one infantry plus one other unit, or two
+infantry). Units that don't fit are left out, and the checks warn about them. A power may also
 set `"capital": "<territory id>"` (or `null` for none), and `"income": N` to collect N IPCs a
 turn instead of its territories' value. Captures and losses still change that by the
 territories' values, unless `"incomeFixed": true`.

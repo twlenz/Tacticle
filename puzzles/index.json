@@ -1,6 +1,16 @@
 {
   "puzzles": [
     {
+      "id": "caucasus-stand",
+      "file": "puzzles/caucasus-stand.json",
+      "title": "Caucasus Stand",
+      "map": "world_war_ii_v5_1942_second_edition",
+      "ruleset": "1942",
+      "maxTurns": 2,
+      "difficulty": "medium",
+      "edited": "2026-12-04T17:05:34.973Z"
+    },
+    {
       "id": "clear-the-seas",
       "file": "puzzles/clear-the-seas.json",
       "title": "Clear the Seas",
@@ -29,6 +39,16 @@
       "maxTurns": 3,
       "difficulty": "easy",
       "edited": "2026-11-18T06:30:59.000Z"
+    },
+    {
+      "id": "guadalcanal",
+      "file": "puzzles/guadalcanal.json",
+      "title": "Guadalcanal",
+      "map": "world_war_ii_v5_1942_second_edition",
+      "ruleset": "1942",
+      "maxTurns": 2,
+      "difficulty": "medium",
+      "edited": "2026-12-04T17:08:20.599Z"
     },
     {
       "id": "hawaiian-defense",
@@ -89,6 +109,36 @@
       "maxTurns": 3,
       "difficulty": "medium",
       "edited": "2026-11-18T06:15:08.000Z"
+    },
+    {
+      "id": "norwegian-campaign",
+      "file": "puzzles/norwegian-campaign.json",
+      "title": "Norwegian Campaign",
+      "map": "world_war_ii_v5_1942_second_edition",
+      "ruleset": "1942",
+      "maxTurns": 2,
+      "difficulty": "easy",
+      "edited": "2026-12-04T17:06:36.709Z"
+    },
+    {
+      "id": "operation-husky",
+      "file": "puzzles/operation-husky.json",
+      "title": "Operation Husky",
+      "map": "world_war_ii_v5_1942_second_edition",
+      "ruleset": "1942",
+      "maxTurns": 3,
+      "difficulty": "hard",
+      "edited": "2026-12-04T17:08:51.075Z"
+    },
+    {
+      "id": "operation-torch",
+      "file": "puzzles/operation-torch.json",
+      "title": "Operation Torch",
+      "map": "world_war_ii_v5_1942_second_edition",
+      "ruleset": "1942",
+      "maxTurns": 2,
+      "difficulty": "medium",
+      "edited": "2026-12-04T17:07:46.091Z"
     },
     {
       "id": "over-the-salween",
@@ -189,6 +239,16 @@
       "maxTurns": 4,
       "difficulty": "hard",
       "edited": "2026-11-30T17:48:54.683Z"
+    },
+    {
+      "id": "wolfpack",
+      "file": "puzzles/wolfpack.json",
+      "title": "Wolfpack",
+      "map": "world_war_ii_v5_1942_second_edition",
+      "ruleset": "1942",
+      "maxTurns": 2,
+      "difficulty": "easy",
+      "edited": "2026-12-04T17:02:25.721Z"
     }
   ]
 }
