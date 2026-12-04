@@ -8,6 +8,16 @@
   "map": "world_war_ii_v5_1942_second_edition",
   "ruleset": "1942",
   "difficulty": "easy",
+  "playable": [
+    "3_sea_zone",
+    "5_sea_zone",
+    "6_sea_zone",
+    "7_sea_zone",
+    "finland",
+    "northwestern_europe",
+    "norway",
+    "united_kingdom"
+  ],
   "maxTurns": 2,
   "winCheck": "turnEnd",
   "income": true,
@@ -35,9 +45,9 @@
         "United Kingdom": {
           "factory": 1,
           "aaa": 1,
-          "infantry": 2,
           "fighter": 2,
-          "bomber": 1
+          "bomber": 1,
+          "tank": 2
         }
       }
     },
@@ -46,8 +56,7 @@
         "United Kingdom": {
           "transport": 2,
           "infantry": 2,
-          "artillery": 1,
-          "tank": 1,
+          "artillery": 2,
           "battleship": 1,
           "destroyer": 1
         }
@@ -82,8 +91,8 @@
       "owner": "Germany",
       "units": {
         "Germany": {
-          "infantry": 2,
-          "fighter": 1
+          "infantry": 3,
+          "fighter": 7
         }
       }
     }
@@ -97,17 +106,7 @@
       ]
     }
   ],
-  "playable": [
-    "3_sea_zone",
-    "5_sea_zone",
-    "6_sea_zone",
-    "7_sea_zone",
-    "finland",
-    "northwestern_europe",
-    "norway",
-    "united_kingdom"
-  ],
-  "edited": "2026-12-04T17:06:36.709Z",
+  "edited": "2026-12-04T19:45:26.274Z",
   "balance": {
     "winRate": 0.633,
     "games": 30,

@@ -8,6 +8,14 @@
   "map": "world_war_ii_v5_1942_second_edition",
   "ruleset": "1942",
   "difficulty": "medium",
+  "playable": [
+    "archangel",
+    "caucasus",
+    "kazakh_s_s_r",
+    "russia",
+    "ukraine_s_s_r",
+    "west_russia"
+  ],
   "maxTurns": 2,
   "winCheck": "roundEnd",
   "income": true,
@@ -100,24 +108,9 @@
         "caucasus",
         "russia"
       ]
-    },
-    {
-      "type": "capture",
-      "side": "opponent",
-      "territories": [
-        "caucasus"
-      ]
     }
   ],
-  "playable": [
-    "archangel",
-    "caucasus",
-    "kazakh_s_s_r",
-    "russia",
-    "ukraine_s_s_r",
-    "west_russia"
-  ],
-  "edited": "2026-12-04T17:05:34.973Z",
+  "edited": "2026-12-04T19:54:46.839Z",
   "balance": {
     "winRate": 0.3,
     "games": 30,

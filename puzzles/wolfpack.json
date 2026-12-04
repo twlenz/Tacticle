@@ -8,6 +8,18 @@
   "map": "world_war_ii_v5_1942_second_edition",
   "ruleset": "1942",
   "difficulty": "easy",
+  "playable": [
+    "12_sea_zone",
+    "13_sea_zone",
+    "3_sea_zone",
+    "5_sea_zone",
+    "6_sea_zone",
+    "7_sea_zone",
+    "8_sea_zone",
+    "9_sea_zone",
+    "northwestern_europe",
+    "united_kingdom"
+  ],
   "maxTurns": 2,
   "winCheck": "turnEnd",
   "income": true,
@@ -36,7 +48,7 @@
           "factory": 1,
           "aaa": 1,
           "infantry": 2,
-          "fighter": 2,
+          "fighter": 1,
           "bomber": 1
         }
       }
@@ -44,7 +56,7 @@
     "8_sea_zone": {
       "units": {
         "United Kingdom": {
-          "destroyer": 2,
+          "destroyer": 1,
           "cruiser": 1
         }
       }
@@ -78,6 +90,13 @@
           "fighter": 1
         }
       }
+    },
+    "13_sea_zone": {
+      "units": {
+        "Germany": {
+          "submarine": 1
+        }
+      }
     }
   },
   "objectives": [
@@ -86,22 +105,12 @@
       "territories": [
         "6_sea_zone",
         "7_sea_zone",
-        "9_sea_zone"
+        "9_sea_zone",
+        "8_sea_zone"
       ]
     }
   ],
-  "playable": [
-    "3_sea_zone",
-    "6_sea_zone",
-    "7_sea_zone",
-    "8_sea_zone",
-    "9_sea_zone",
-    "12_sea_zone",
-    "13_sea_zone",
-    "northwestern_europe",
-    "united_kingdom"
-  ],
-  "edited": "2026-12-04T17:02:25.721Z",
+  "edited": "2026-12-04T20:01:39.914Z",
   "balance": {
     "winRate": 0.6,
     "games": 30,
