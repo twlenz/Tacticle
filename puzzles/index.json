@@ -1,6 +1,16 @@
 {
   "puzzles": [
     {
+      "id": "arctic-convoy",
+      "file": "puzzles/arctic-convoy.json",
+      "title": "Arctic Convoy",
+      "map": "world_war_ii_v5_1942_second_edition",
+      "ruleset": "1942",
+      "maxTurns": 2,
+      "difficulty": "hard",
+      "edited": "2026-12-09T19:59:31.668Z"
+    },
+    {
       "id": "caucasus-stand",
       "file": "puzzles/caucasus-stand.json",
       "title": "Caucasus Stand",
@@ -19,6 +29,16 @@
       "maxTurns": 2,
       "difficulty": "medium",
       "edited": "2026-11-26T04:42:12.000Z"
+    },
+    {
+      "id": "coral-sea",
+      "file": "puzzles/coral-sea.json",
+      "title": "Coral Sea",
+      "map": "world_war_ii_v5_1942_second_edition",
+      "ruleset": "1942",
+      "maxTurns": 2,
+      "difficulty": "medium",
+      "edited": "2026-12-09T19:59:30.668Z"
     },
     {
       "id": "desert-sweep",
@@ -61,6 +81,16 @@
       "edited": "2026-12-02T05:03:39.791Z"
     },
     {
+      "id": "hold-the-raj",
+      "file": "puzzles/hold-the-raj.json",
+      "title": "Hold the Raj",
+      "map": "world_war_ii_v5_1942_second_edition",
+      "ruleset": "1942",
+      "maxTurns": 1,
+      "difficulty": "medium",
+      "edited": "2026-12-09T19:59:27.668Z"
+    },
+    {
       "id": "hong-kong",
       "file": "puzzles/hong-kong.json",
       "title": "Hong Kong",
@@ -91,6 +121,16 @@
       "edited": "2026-11-18T06:30:59.000Z"
     },
     {
+      "id": "kharkov-pincer",
+      "file": "puzzles/kharkov-pincer.json",
+      "title": "Kharkov Pincer",
+      "map": "world_war_ii_v5_1942_second_edition",
+      "ruleset": "1942",
+      "maxTurns": 1,
+      "difficulty": "hard",
+      "edited": "2026-12-09T19:59:28.668Z"
+    },
+    {
       "id": "malayan-gambit",
       "file": "puzzles/malayan-gambit.json",
       "title": "Malayan Gambit",
@@ -109,6 +149,16 @@
       "maxTurns": 3,
       "difficulty": "medium",
       "edited": "2026-11-18T06:15:08.000Z"
+    },
+    {
+      "id": "northern-approach",
+      "file": "puzzles/northern-approach.json",
+      "title": "Northern Approach",
+      "map": "world_war_ii_classic",
+      "ruleset": "1942",
+      "maxTurns": 3,
+      "difficulty": "medium",
+      "edited": "2026-12-09T19:59:29.668Z"
     },
     {
       "id": "norwegian-campaign",
@@ -189,6 +239,16 @@
       "maxTurns": 4,
       "difficulty": "medium",
       "edited": "2026-11-18T06:30:59.000Z"
+    },
+    {
+      "id": "second-front",
+      "file": "puzzles/second-front.json",
+      "title": "Second Front",
+      "map": "world_war_ii_v5_1942_second_edition",
+      "ruleset": "1942",
+      "maxTurns": 3,
+      "difficulty": "medium",
+      "edited": "2026-12-09T19:59:32.668Z"
     },
     {
       "id": "smolensk-counteroffensive",

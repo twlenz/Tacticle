@@ -1,0 +1,134 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "kharkov-pincer",
+  "title": "Kharkov Pincer",
+  "description": "As Soviet Union, take Ukraine and Belorussia from Germany within 1 turn, and withstand the counterattack.",
+  "author": "Tacticle",
+  "map": "world_war_ii_v5_1942_second_edition",
+  "ruleset": "1942",
+  "difficulty": "hard",
+  "playable": [
+    "baltic_states",
+    "belorussia",
+    "bulgaria_romania",
+    "caucasus",
+    "karelia_s_s_r",
+    "poland",
+    "ukraine_s_s_r",
+    "west_russia"
+  ],
+  "maxTurns": 1,
+  "winCheck": "roundEnd",
+  "income": false,
+  "purchase": false,
+  "powers": {
+    "Soviet Union": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 0
+    },
+    "Germany": {
+      "team": "Axis",
+      "controller": "ai",
+      "money": 0
+    }
+  },
+  "turnOrder": [
+    "Soviet Union",
+    "Germany"
+  ],
+  "setup": {
+    "west_russia": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 3,
+          "artillery": 1,
+          "tank": 2,
+          "fighter": 1
+        }
+      }
+    },
+    "caucasus": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 2,
+          "artillery": 1,
+          "tank": 1
+        }
+      }
+    },
+    "karelia_s_s_r": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 2,
+          "artillery": 1
+        }
+      }
+    },
+    "ukraine_s_s_r": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "artillery": 1
+        }
+      }
+    },
+    "belorussia": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "tank": 1
+        }
+      }
+    },
+    "poland": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1,
+          "tank": 1,
+          "fighter": 1
+        }
+      }
+    },
+    "baltic_states": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1,
+          "artillery": 1
+        }
+      }
+    },
+    "bulgaria_romania": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1,
+          "bomber": 1
+        }
+      }
+    }
+  },
+  "objectives": [
+    {
+      "type": "capture",
+      "territories": [
+        "ukraine_s_s_r",
+        "belorussia"
+      ]
+    }
+  ],
+  "edited": "2026-12-09T19:59:28.668Z",
+  "balance": {
+    "winRate": 0.133,
+    "games": 30,
+    "ai": 2
+  }
+}

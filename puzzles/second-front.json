@@ -1,0 +1,156 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "second-front",
+  "title": "Second Front",
+  "description": "As United Kingdom and United States, facing Germany, capture France within 3 turns. The American convoy is still two turns out.",
+  "author": "Tacticle",
+  "map": "world_war_ii_v5_1942_second_edition",
+  "ruleset": "1942",
+  "difficulty": "medium",
+  "playable": [
+    "11_sea_zone",
+    "12_sea_zone",
+    "13_sea_zone",
+    "6_sea_zone",
+    "7_sea_zone",
+    "8_sea_zone",
+    "9_sea_zone",
+    "eastern_united_states",
+    "france",
+    "germany",
+    "northwestern_europe",
+    "united_kingdom"
+  ],
+  "maxTurns": 3,
+  "winCheck": "turnEnd",
+  "income": true,
+  "purchase": true,
+  "powers": {
+    "United Kingdom": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 20
+    },
+    "United States": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 15
+    },
+    "Germany": {
+      "team": "Axis",
+      "controller": "ai",
+      "money": 6,
+      "income": 6,
+      "incomeFixed": true
+    }
+  },
+  "turnOrder": [
+    "United Kingdom",
+    "United States",
+    "Germany"
+  ],
+  "setup": {
+    "united_kingdom": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "factory": 1,
+          "aaa": 1,
+          "infantry": 3,
+          "artillery": 1,
+          "tank": 1,
+          "fighter": 2,
+          "bomber": 1
+        },
+        "United States": {
+          "bomber": 1
+        }
+      }
+    },
+    "7_sea_zone": {
+      "units": {
+        "United Kingdom": {
+          "transport": 1,
+          "destroyer": 1,
+          "cruiser": 1
+        }
+      }
+    },
+    "eastern_united_states": {
+      "owner": "United States",
+      "units": {
+        "United States": {
+          "factory": 1,
+          "infantry": 2,
+          "tank": 1
+        }
+      }
+    },
+    "11_sea_zone": {
+      "units": {
+        "United States": {
+          "transport": 2,
+          "infantry": 2,
+          "artillery": 1,
+          "tank": 1,
+          "destroyer": 1,
+          "battleship": 1
+        }
+      }
+    },
+    "france": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "aaa": 1,
+          "infantry": 4,
+          "artillery": 2,
+          "tank": 1
+        }
+      }
+    },
+    "northwestern_europe": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "tank": 1,
+          "fighter": 1
+        }
+      }
+    },
+    "germany": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "factory": 1,
+          "infantry": 2,
+          "tank": 1,
+          "fighter": 1
+        }
+      }
+    },
+    "8_sea_zone": {
+      "units": {
+        "Germany": {
+          "submarine": 1
+        }
+      }
+    }
+  },
+  "objectives": [
+    {
+      "type": "capture",
+      "territories": [
+        "france"
+      ]
+    }
+  ],
+  "edited": "2026-12-09T19:59:32.668Z",
+  "balance": {
+    "winRate": 0,
+    "games": 30,
+    "ai": 2
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "northern-approach",
+  "title": "Northern Approach",
+  "description": "As United Kingdom with 14 IPCs and an income of 8 IPCs, take Finland Norway within 3 turns. A U-boat waits in the North Sea.",
+  "author": "Tacticle",
+  "map": "world_war_ii_classic",
+  "ruleset": "1942",
+  "difficulty": "medium",
+  "playable": [
+    "baltic_sea_zone",
+    "finland_norway",
+    "karelia_sea_zone",
+    "north_sea_zone",
+    "united_kingdom"
+  ],
+  "maxTurns": 3,
+  "winCheck": "turnEnd",
+  "income": true,
+  "purchase": true,
+  "powers": {
+    "United Kingdom": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 14,
+      "income": 8,
+      "incomeFixed": true
+    },
+    "Germany": {
+      "team": "Axis",
+      "controller": "ai",
+      "money": 0,
+      "income": 0,
+      "incomeFixed": true
+    }
+  },
+  "turnOrder": [
+    "United Kingdom",
+    "Germany"
+  ],
+  "setup": {
+    "united_kingdom": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "factory": 1,
+          "aaa": 1,
+          "infantry": 2,
+          "fighter": 1,
+          "bomber": 1
+        }
+      }
+    },
+    "north_sea_zone": {
+      "units": {
+        "Germany": {
+          "submarine": 1
+        }
+      }
+    },
+    "finland_norway": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 4,
+          "artillery": 1
+        }
+      }
+    }
+  },
+  "objectives": [
+    {
+      "type": "capture",
+      "territories": [
+        "finland_norway"
+      ]
+    }
+  ],
+  "edited": "2026-12-09T19:59:29.668Z",
+  "balance": {
+    "winRate": 0,
+    "games": 30,
+    "ai": 2
+  }
+}

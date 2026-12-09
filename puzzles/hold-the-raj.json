@@ -1,0 +1,134 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "hold-the-raj",
+  "title": "Hold the Raj",
+  "description": "Japan is massing on the Burma border. Hold India. You get one turn.",
+  "author": "Tacticle",
+  "map": "world_war_ii_v5_1942_second_edition",
+  "ruleset": "1942",
+  "difficulty": "medium",
+  "playable": [
+    "35_sea_zone",
+    "36_sea_zone",
+    "37_sea_zone",
+    "burma",
+    "french_indo_china_thailand",
+    "india",
+    "malaya",
+    "persia"
+  ],
+  "maxTurns": 1,
+  "winCheck": "turnEnd",
+  "income": true,
+  "purchase": true,
+  "powers": {
+    "United Kingdom": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 15,
+      "income": 0,
+      "incomeFixed": true
+    },
+    "Japan": {
+      "team": "Axis",
+      "controller": "ai",
+      "money": 0,
+      "income": 0
+    }
+  },
+  "turnOrder": [
+    "United Kingdom",
+    "Japan"
+  ],
+  "setup": {
+    "india": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "factory": 1,
+          "aaa": 1,
+          "infantry": 3,
+          "artillery": 1,
+          "fighter": 1
+        }
+      }
+    },
+    "persia": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "infantry": 1,
+          "tank": 1
+        }
+      }
+    },
+    "35_sea_zone": {
+      "units": {
+        "United Kingdom": {
+          "destroyer": 1
+        }
+      }
+    },
+    "burma": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 4,
+          "artillery": 1,
+          "tank": 2
+        }
+      }
+    },
+    "french_indo_china_thailand": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 1,
+          "fighter": 2
+        }
+      }
+    },
+    "malaya": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 1,
+          "bomber": 2
+        }
+      }
+    },
+    "36_sea_zone": {
+      "units": {
+        "Japan": {
+          "cruiser": 1,
+          "transport": 2,
+          "infantry": 2,
+          "tank": 1,
+          "artillery": 1
+        }
+      }
+    }
+  },
+  "objectives": [
+    {
+      "type": "hold",
+      "territories": [
+        "india"
+      ]
+    },
+    {
+      "type": "capture",
+      "side": "opponent",
+      "territories": [
+        "india"
+      ]
+    }
+  ],
+  "edited": "2026-12-09T19:59:27.668Z",
+  "balance": {
+    "winRate": 0.567,
+    "games": 30,
+    "ai": 2
+  }
+}
