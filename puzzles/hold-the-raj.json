@@ -104,8 +104,7 @@
           "cruiser": 1,
           "transport": 2,
           "infantry": 2,
-          "tank": 1,
-          "artillery": 1
+          "tank": 2
         }
       }
     }
@@ -125,7 +124,7 @@
       ]
     }
   ],
-  "edited": "2026-12-09T19:59:27.668Z",
+  "edited": "2026-12-10T05:23:05.429Z",
   "balance": {
     "winRate": 0.567,
     "games": 30,

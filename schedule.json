@@ -21,6 +21,10 @@
     "2026-12-06": "puzzles/norwegian-campaign.json",
     "2026-12-07": "puzzles/operation-torch.json",
     "2026-12-08": "puzzles/caucasus-stand.json",
-    "2026-12-09": "puzzles/wolfpack.json"
+    "2026-12-09": "puzzles/wolfpack.json",
+    "2026-12-10": "puzzles/second-front.json",
+    "2026-12-11": "puzzles/coral-sea.json",
+    "2026-12-12": "puzzles/arctic-convoy.json",
+    "2026-12-13": "puzzles/hold-the-raj.json"
   }
 }
