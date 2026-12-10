@@ -442,6 +442,27 @@ test('AI: before the player\'s last turn, defenders go where they best stop the 
   assert.equal(g.units('B1').filter((u) => u.o === 'Soviet Union').length, 0);
 });
 
+test('AI last chance: its attack on the objective keeps a land unit to take it (keepLand)', () => {
+  const { map, scenario } = require('./fixture.js');
+  const sc = scenario({
+    maxTurns: 1, winCheck: 'roundEnd', turnOrder: ['Germany', 'Soviet Union'],
+    objectives: [{ type: 'capture', territories: ['N'] }, { type: 'capture', side: 'opponent', territories: ['A1'] }],
+    setup: Object.assign(scenario().setup, {
+      A1: { owner: 'Germany', units: { Germany: { infantry: 3 } } }, A2: { owner: 'Germany', units: {} }, S1: { units: {} },
+      B1: { owner: 'Soviet Union', units: { 'Soviet Union': { infantry: 1, tank: 1, fighter: 3 } } },
+    }),
+  });
+  const g = E.Game.create(map, sc, { seed: 5 });
+  g.s.powers['Soviet Union'].money = 0;
+  while (g.current() === 'Germany') g.nextPhase();
+  const ai = new AI(g);
+  let n = 0;
+  while (!(g.s.battle && g.s.battle.id === 'A1') && g.current() === 'Soviet Union' && ai.step() && n++ < 200);
+  assert.ok(g.s.battle && g.s.battle.id === 'A1', 'the computer attacks its objective');
+  assert.equal(g.s.battle.keepLand, true);
+  assert.equal(g._defenselessOpt().keepLand, true);
+});
+
 // ---- the last chance at an objective: amphibious through a contested sea zone, aircraft split, futile tries
 function lastChance(s1, a1, b1) {
   const { map, scenario } = require('./fixture.js');

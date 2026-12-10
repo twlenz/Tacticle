@@ -1326,6 +1326,7 @@
       gr.ids.push(u.id);
       gr.minus += minus;
       if (dies) gr.lost++;
+      // hits a multi-hit unit (a battleship) survives are shown apart from units lost
       if (editing && cand.has(u.id) && !b.doomed.includes(u.id)) gr.pickable = true;
     };
     for (const u of g._side(side)) {
@@ -1344,14 +1345,15 @@
     for (const gr of Object.values(groups).sort((x, y) => order.indexOf(x.t) - order.indexOf(y.t) || (x.leaving ? 1 : 0) - (y.leaving ? 1 : 0))) {
       const d = g.def(gr.t);
       const shake = anim.shake && gr.ids.some((id) => anim.shake.has(id));
-      const hit = gr.minus > 0 || gr.leaving;
-      const cls = ['bunit', hit ? 'hit' : '', gr.pickable ? 'pick' : '', shake ? 'shake' : '', gr.leaving ? 'leaving' : ''].join(' ');
+      const dmgHits = gr.minus - gr.lost; // hits taken without being destroyed
+      const hit = gr.lost > 0 || gr.leaving;
+      const cls = ['bunit', hit ? 'hit' : '', !hit && dmgHits ? 'dmghit' : '', gr.pickable ? 'pick' : '', shake ? 'shake' : '', gr.leaving ? 'leaving' : ''].join(' ');
       const pk = `${side}|${gr.key}`;
       if (gr.pickable) S.pickGroups[pk] = gr.ids;
       const supported = side === 'A' && d.supportable && gr.v > d.att;
-      const title = `${d.name}${supported ? ' (supported by artillery)' : ''}${gr.damaged ? ' (damaged)' : ''}${gr.v > 0 ? `: hits on ${gr.v} or less` : ': cannot fire'}${gr.lost ? ` · ${gr.lost} lost` : ''}${gr.minus > gr.lost ? ` · ${gr.minus - gr.lost} take${gr.minus - gr.lost === 1 ? 's' : ''} a hit` : ''}`;
+      const title = `${d.name}${supported ? ' (supported by artillery)' : ''}${gr.damaged ? ' (damaged)' : ''}${gr.v > 0 ? `: hits on ${gr.v} or less` : ': cannot fire'}${gr.lost ? ` · ${gr.lost} lost` : ''}${dmgHits ? ` · ${dmgHits} take${dmgHits === 1 ? 's' : ''} a hit and stay${dmgHits === 1 ? 's' : ''} in the fight` : ''}`;
       (rows[gr.v] = rows[gr.v] || []).push(`<div class="${cls}" style="background:${color(gr.o)}" title="${esc(title)}" ${gr.pickable ? `data-pick="${esc(pk)}" role="button" tabindex="0"` : ''}>
-        ${I.svg(gr.t, 28, '#fff')}<span class="n">${gr.ids.length}</span>${gr.minus && !gr.leaving ? `<span class="x">−${gr.minus}</span>` : ''}${gr.damaged ? '<span class="x" style="left:auto;right:-5px;top:-5px;background:#ff8800">dmg</span>' : ''}</div>`);
+        ${I.svg(gr.t, 28, '#fff')}<span class="n">${gr.ids.length}</span>${gr.lost && !gr.leaving ? `<span class="x">−${gr.lost}</span>` : ''}${dmgHits && !gr.leaving ? `<span class="x hitx">${dmgHits > 1 ? dmgHits + ' hits' : 'hit'}</span>` : ''}${gr.damaged ? '<span class="x" style="left:auto;right:-5px;top:-5px;background:#ff8800">dmg</span>' : ''}</div>`);
     }
     return rows;
   }
@@ -1417,7 +1419,8 @@
       const left = ch.need - S.edit.picks.length;
       const kind = ch.kind === 'aa' ? ' AA fire only hits aircraft.' : ch.kind === 'subs' ? ' Submarine hits cannot hit aircraft.' : '';
       const fireBack = S.edit.side === 'D' && ch.kind !== 'aa' && ch.kind !== 'subs' ? ' They still fire back this round.' : '';
-      note = `<p class="picknote">Your casualties are outlined in red.${fireBack} Tap a unit to lose one of those instead.${kind}${left > 0 ? ` <b>Mark ${left} more.</b>` : ''}</p>`;
+      const twoHit = ch.units.some((u) => (g.def(u).hp || 1) - (u.h || 0) > 1) ? ' An orange “hit” only damages a battleship.' : '';
+      note = `<p class="picknote">Your casualties are outlined in red.${fireBack} Tap a unit to lose one of those instead.${twoHit}${kind}${left > 0 ? ` <b>Mark ${left} more.</b>` : ''}</p>`;
     }
     const ready = !S.edit || g.casualtyChoice(S.edit.side).need === S.edit.picks.length;
     const dis = ready ? '' : 'disabled';
@@ -1481,7 +1484,8 @@
   }
   /**
    * Tap a unit type: lose one more of it, instead of the most recent other pick when all hits are used.
-   * Tapping a type whose units are all marked unmarks one (then tap the type to lose instead).
+   * Tapping a type whose units are all marked unmarks one (then tap the type to lose instead), as does tapping
+   * a type that already holds every hit (a battleship's free hit), so another unit can take it.
    */
   function togglePick(key) {
     if (!S.edit || S.animating) return;
@@ -1501,13 +1505,15 @@
     if (!next) {
       for (let i = picks.length - 1; i >= 0; i--) if (group.has(picks[i])) { picks.splice(i, 1); break; }
     } else {
-      if (picks.length >= ch.need) {
-        let i = picks.length - 1;
-        while (i >= 0 && group.has(picks[i])) i--;
-        if (i < 0) return;
-        picks.splice(i, 1);
+      let i = picks.length - 1;
+      if (picks.length >= ch.need) while (i >= 0 && group.has(picks[i])) i--;
+      if (picks.length >= ch.need && i < 0) {
+        // every hit is already on this type (a battleship taking its one free hit): take one off it
+        for (let j = picks.length - 1; j >= 0; j--) if (group.has(picks[j])) { picks.splice(j, 1); break; }
+      } else {
+        if (picks.length >= ch.need) picks.splice(i, 1);
+        picks.push(next.id);
       }
-      picks.push(next.id);
     }
     if (picks.length === ch.need) {
       const r = g.battleAssign(side, picks);

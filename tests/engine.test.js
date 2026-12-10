@@ -157,6 +157,31 @@ test('battleship takes two hits; first hit is free by default', () => {
   assert.equal(E.maxAssignable(R, u, { any: 5, notAir: 0, notSub: 0 }), 3);
 });
 
+test('a battleship\'s second hit sinks it, so it costs the battleship and cheaper units go first', () => {
+  const R = require('../js/rulesets.js').get('1942');
+  const u = [{ id: 1, t: 'battleship', h: 0 }, { id: 2, t: 'destroyer', h: 0 }, { id: 3, t: 'cruiser', h: 0 }];
+  assert.deepEqual(E.autoPicks(R, u, { any: 2, notAir: 0, notSub: 0 }, 'A'), [1, 2]);
+  assert.deepEqual(E.autoPicks(R, u, { any: 3, notAir: 0, notSub: 0 }, 'A'), [1, 2, 3]);
+  // already damaged: no free hit left
+  const d = [{ id: 1, t: 'battleship', h: 1 }, { id: 2, t: 'destroyer', h: 0 }];
+  assert.deepEqual(E.autoPicks(R, d, { any: 1, notAir: 0, notSub: 0 }, 'A'), [2]);
+});
+
+test('keepLand: an attacker pressing on keeps its strongest land unit while aircraft can take the hits', () => {
+  const R = require('../js/rulesets.js').get('1942');
+  const u = [{ id: 1, t: 'infantry' }, { id: 2, t: 'tank' }, { id: 3, t: 'fighter' }, { id: 4, t: 'fighter' }, { id: 5, t: 'fighter' }];
+  const hits = { any: 4, notAir: 0, notSub: 0 };
+  assert.deepEqual(E.autoPicks(R, u, hits, 'A', {}).sort(), [1, 2, 3, 4], 'cheapest first without it');
+  assert.deepEqual(E.autoPicks(R, u, hits, 'A', { keepLand: true }).sort(), [1, 3, 4, 5], 'the tank stays');
+  // a land unit survives anyway, or every unit is lost: nothing changes
+  assert.deepEqual(E.autoPicks(R, u, { any: 1, notAir: 0, notSub: 0 }, 'A', { keepLand: true }), [1]);
+  assert.deepEqual(E.autoPicks(R, u, { any: 5, notAir: 0, notSub: 0 }, 'A', { keepLand: true }).sort(), [1, 2, 3, 4, 5]);
+  // hits aircraft cannot take still fall on land units
+  assert.deepEqual(E.autoPicks(R, u, { any: 0, notAir: 2, notSub: 0 }, 'A', { keepLand: true }).sort(), [1, 2]);
+  // defenders are not affected
+  assert.deepEqual(E.autoPicks(R, u, hits, 'D', { keepLand: true }).sort(), [1, 2, 3, 4]);
+});
+
 test('transports are defenceless and taken last (1942)', () => {
   const R = require('../js/rulesets.js').get('1942');
   const u = [{ id: 1, t: 'transport', h: 0 }, { id: 2, t: 'destroyer', h: 0 }];

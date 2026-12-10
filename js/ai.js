@@ -151,7 +151,7 @@
       // phase done
       if (g.phase === 'combat' && g.s.battles.length) {
         const ready = g.readyBattles();
-        if (ready.length) { g.startBattle(ready[0]); return { type: 'battleStart', id: ready[0] }; }
+        if (ready.length) { g.startBattle(ready[0]); this._markPress(); return { type: 'battleStart', id: ready[0] }; }
         g.log(`Battles that could not be fought were skipped: ${g.s.battles.join(', ')}`);
         g.s.battles = [];
       }
@@ -206,6 +206,7 @@
       if (a.type === 'battle') {
         if (!g.s.battles.includes(a.id) || !g.readyBattles().includes(a.id)) return null;
         g.startBattle(a.id);
+        this._markPress();
         return { type: 'battleStart', id: a.id };
       }
       return null;
@@ -269,6 +270,27 @@
       const opts = g.retreatOptions();
       if (!opts.length || !this._shouldRetreat()) return null;
       return opts.includes(b.id) ? b.id : opts[0];
+    }
+
+    /**
+     * A land attack the computer will not give up: its last chance at an objective, one the game turns on
+     * (it only breaks off below 3 % odds then), or a landing whose troops cannot retreat. Its casualties
+     * then keep a land unit, the strongest, to take the territory while aircraft or ships can take the
+     * hits instead (the engine's keepLand option).
+     */
+    _markPress() {
+      const g = this.g;
+      const b = g.s.battle;
+      if (!b || b.over || b.sea || !g.s.powers[b.att] || !g.s.powers[b.att].ai) return;
+      const A = g._side('A');
+      const land = A.filter((u) => g.def(u).domain === 'land');
+      if (!land.length || land.length === A.length) return; // no aircraft or ships to lose instead
+      let press = land.every((u) => u.amph);
+      if (!press) {
+        const sit = this._situation();
+        press = (this._lastChance() && this._objectiveFocus(sit) && this._attackTargets(sit).includes(b.id)) || this._objBonus(b.id, sit) >= 60;
+      }
+      if (press) b.keepLand = true;
     }
 
     _shouldRetreat() {

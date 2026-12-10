@@ -151,10 +151,13 @@
     return { inf, art };
   }
 
-  /** Value used to pick cheap casualties first: low = lose first. */
-  function keepScore(R, u, role, round) {
+  /**
+   * Value used to pick cheap casualties first: low = lose first. `free`: a hit the unit survives (a
+   * battleship's first); the hit that destroys it costs the unit's full value.
+   */
+  function keepScore(R, u, role, round, free) {
     const d = R.units[u.t];
-    if (hp(d) > 1 && (u.h || 0) < hp(d) - 1) return -100; // free hit on a battleship
+    if (free) return -100;
     let v = role === 'A' ? d.att : d.def;
     if (d.aa && round > 1) v = 0;
     return v * 3 + d.cost / 2 + (d.transport ? 1000 : 0);
@@ -176,7 +179,8 @@
       let art = supportCount(R, units, role).art;
       for (const u of units.slice().sort((x, y) => x.id - y.id)) if (art > 0 && R.units[u.t].supportable && R.units[u.t].att > 0) { paired.add(u.id); art--; }
     }
-    const score = (p) => keepScore(R, p.u, role, round) + (paired.has(p.u.id) ? 0.005 : 0) + (p.k === 0 ? 0 : 0.01 + (hp(R.units[p.u.t]) > 1 ? 30 : 0));
+    const left = (u) => hp(R.units[u.t]) - (u.h || 0);
+    const score = (p) => keepScore(R, p.u, role, round, p.k < left(p.u) - 1) + (paired.has(p.u.id) ? 0.005 : 0) + (p.k === 0 ? 0 : 0.01);
     pool.sort((a, b) => {
       const sa = score(a);
       const sb = score(b);
@@ -189,6 +193,31 @@
       // feasible if remaining need can still be met
       const err = validatePartial(R, units, hits, trial, opts);
       if (!err) picks.push(p.u.id);
+    }
+    if (role === 'A' && opts && opts.keepLand) return keepLandUnit(R, units, hits, picks, score, opts);
+    return picks;
+  }
+
+  /**
+   * An attacker that presses on to take a land territory needs a land unit left to take it: when the picks
+   * would destroy every attacking land unit while aircraft or ships live on, the strongest of those land
+   * units is kept and the cheapest other unit that can take that hit is lost instead.
+   */
+  function keepLandUnit(R, units, hits, picks, score, opts) {
+    const cnt = {};
+    for (const id of picks) cnt[id] = (cnt[id] || 0) + 1;
+    const left = (u) => hp(R.units[u.t]) - (u.h || 0) - (cnt[u.id] || 0);
+    const isLand = (u) => R.units[u.t].domain === 'land' && !R.units[u.t].infrastructure;
+    const land = units.filter(isLand);
+    if (!land.length || land.some((u) => left(u) > 0)) return picks;
+    const keep = land.slice().sort((a, b) => R.units[b.t].att - R.units[a.t].att || R.units[b.t].cost - R.units[a.t].cost || a.id - b.id)[0];
+    const others = units.filter((u) => !isLand(u) && !R.units[u.t].infrastructure && left(u) > 0)
+      .sort((a, b) => score({ u: a, k: cnt[a.id] || 0 }) - score({ u: b, k: cnt[b.id] || 0 }) || a.id - b.id);
+    const i = picks.lastIndexOf(keep.id);
+    for (const o of others) {
+      const trial = picks.slice();
+      trial.splice(i, 1, o.id);
+      if (!validatePicks(R, units, hits, trial, opts)) return trial;
     }
     return picks;
   }
@@ -1872,7 +1901,11 @@
       if (n) b.pend[side === 'A' ? 'D' : 'A'] = shot.hits;
       return true;
     }
-    _defenselessOpt() { return { defenseless: this.R.transportsDefenseless, round: this.s.battle.round }; }
+    _defenselessOpt() {
+      const b = this.s.battle;
+      // keepLand: the computer presses this land attack to the end (set by js/ai.js), see keepLandUnit
+      return { defenseless: this.R.transportsDefenseless, round: b.round, keepLand: !!(b.keepLand && !b.sea) };
+    }
     _candidates(side) {
       const b = this.s.battle;
       return this._hittable(side).filter((u) => !b.doomed.includes(u.id) || this.def(u).hp > 1);

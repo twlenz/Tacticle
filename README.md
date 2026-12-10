@@ -118,6 +118,11 @@ can tell when an update has reached your browser. Bump it with each change that 
     After a short pause the defender rolls, and your casualties are marked the same way.
   - Both sides' dice and every casualty of the round stay on show. Tap one of your unit
     types to lose one of those instead of another (tapping a fully marked type unmarks one).
+    A battleship's first hit only damages it: it shows an orange "hit" badge and outline instead
+    of the red "−n" of units lost. Tapping a battleship that already has a hit puts the second,
+    sinking hit on it (red "−1"); tapping it when it holds every hit there is takes that hit off.
+    By default a battleship takes its free first hit, but the hit that would sink it goes to
+    cheaper units first.
   - Units that cannot fight back at all (transports, AA guns) are destroyed outright once
     nothing else is left on their side and the enemy can hit them, instead of being rolled
     at until a die hits. AA guns still get their shot at attacking aircraft first.
@@ -498,6 +503,11 @@ The objective race changes its priorities:
   computer still moves before they are checked. On its last chance it never retreats from
   those battles, or from a sea battle a landing waits on. While such a territory is still to
   take, its transports land nowhere else.
+- **Keeping a land unit to take the territory:** in a land attack it won't give up (its last
+  chance at an objective, one the game turns on, or a landing whose troops can't retreat), its
+  casualties leave its strongest land unit alive while aircraft can take the hits instead. With
+  an infantry, a tank and three fighters taking four hits, it loses the infantry and the three
+  fighters and keeps the tank.
 - **One turn before its last chance:** in noncombat, units two turns from those territories
   move to friendly territory from which they reach one next turn (by land, or from a coast
   where a transport waits); transports sail to sea zones from which a landing zone is in reach

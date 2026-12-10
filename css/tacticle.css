@@ -209,6 +209,8 @@ label.urow { cursor: pointer; }
 .bunit .x { position: absolute; left: -5px; top: -5px; background: #ff3b1f; color: #fff; border-radius: 99px; font-size: 11px; font-weight: 800; padding: 0 5px; }
 /* casualties: outlined with a "−n" count, on show (and still firing back) until the round is settled */
 .bunit.hit { border-color: #ff3b1f; filter: grayscale(.6); }
+.bunit.dmghit { border-color: #ff8800; }
+.bunit .x.hitx { top: auto; bottom: -5px; background: #ff8800; }
 .battle .bstate { min-height: 1.4em; margin: 10px 0 4px; }
 .dsep { align-self: center; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 0 2px 0 6px; }
 .dsep:first-child { margin-left: 0; }
