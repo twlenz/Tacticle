@@ -1,0 +1,145 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "building-blocks",
+  "title": "Building Blocks",
+  "description": "German armour in Karelia and infantry in West Russia are ready to strike. Hold Russia and Vologda.",
+  "author": "Tacticle",
+  "map": "world_war_ii_v5_1942_second_edition",
+  "ruleset": "1942",
+  "difficulty": "medium",
+  "playable": [
+    "archangel",
+    "baltic_states",
+    "belorussia",
+    "caucasus",
+    "evenki_national_okrug",
+    "karelia_s_s_r",
+    "kazakh_s_s_r",
+    "novosibirsk",
+    "russia",
+    "vologda",
+    "west_russia"
+  ],
+  "maxTurns": 1,
+  "winCheck": "turnEnd",
+  "income": true,
+  "purchase": false,
+  "powers": {
+    "Soviet Union": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 0,
+      "income": 0,
+      "incomeFixed": true
+    },
+    "Germany": {
+      "team": "Axis",
+      "controller": "ai",
+      "money": 0,
+      "income": 0,
+      "incomeFixed": true
+    }
+  },
+  "turnOrder": [
+    "Soviet Union",
+    "Germany"
+  ],
+  "setup": {
+    "archangel": {
+      "owner": "Soviet Union"
+    },
+    "belorussia": {
+      "owner": "Germany"
+    },
+    "karelia_s_s_r": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "tank": 4,
+          "fighter": 2
+        }
+      }
+    },
+    "russia": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 13,
+          "artillery": 4,
+          "fighter": 1,
+          "tank": 2
+        }
+      }
+    },
+    "vologda": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 1
+        }
+      }
+    },
+    "west_russia": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "artillery": 1,
+          "tank": 1
+        }
+      }
+    },
+    "kazakh_s_s_r": {
+      "units": {
+        "Germany": {
+          "infantry": 1,
+          "tank": 2,
+          "bomber": 1
+        }
+      },
+      "owner": "Germany"
+    },
+    "caucasus": {
+      "units": {
+        "Germany": {
+          "infantry": 1
+        }
+      },
+      "owner": "Germany"
+    },
+    "baltic_states": {
+      "owner": "Germany"
+    },
+    "evenki_national_okrug": {
+      "owner": "Soviet Union"
+    },
+    "novosibirsk": {
+      "owner": "Soviet Union"
+    }
+  },
+  "objectives": [
+    {
+      "type": "hold",
+      "territories": [
+        "russia",
+        "vologda"
+      ]
+    },
+    {
+      "type": "capture",
+      "side": "opponent",
+      "territories": [
+        "russia",
+        "vologda"
+      ]
+    }
+  ],
+  "edited": "2026-12-10T22:32:59.319Z",
+  "balance": {
+    "winRate": 0,
+    "games": 30,
+    "ai": 2
+  }
+}

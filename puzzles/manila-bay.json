@@ -45,7 +45,7 @@
     "48_sea_zone": {
       "units": {
         "United States": {
-          "submarine": 1
+          "submarine": 3
         }
       }
     },
@@ -53,11 +53,11 @@
       "units": {
         "Japan": {
           "battleship": 1,
-          "cruiser": 1,
+          "cruiser": 2,
           "transport": 2,
           "infantry": 2,
-          "artillery": 1,
-          "tank": 1
+          "artillery": 2,
+          "destroyer": 1
         }
       }
     },
@@ -77,6 +77,9 @@
           "artillery": 1
         }
       }
+    },
+    "japan": {
+      "owner": "Japan"
     }
   },
   "objectives": [
@@ -87,7 +90,7 @@
       ]
     }
   ],
-  "edited": "2026-12-10T17:46:43.912Z",
+  "edited": "2026-12-10T22:50:44.485Z",
   "balance": {
     "winRate": 0,
     "games": 30,

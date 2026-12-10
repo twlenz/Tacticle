@@ -1,0 +1,124 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "panzers",
+  "title": "Panzers",
+  "description": "The Red Army has pulled back from the White Sea coast. Take Karelia and Vologda this turn.",
+  "author": "Tacticle",
+  "map": "world_war_ii_v5_1942_second_edition",
+  "ruleset": "1942",
+  "difficulty": "medium",
+  "playable": [
+    "archangel",
+    "baltic_states",
+    "belorussia",
+    "evenki_national_okrug",
+    "karelia_s_s_r",
+    "novosibirsk",
+    "russia",
+    "vologda",
+    "west_russia"
+  ],
+  "maxTurns": 1,
+  "winCheck": "turnEnd",
+  "income": true,
+  "purchase": false,
+  "powers": {
+    "Germany": {
+      "team": "Axis",
+      "controller": "human",
+      "money": 0,
+      "income": 0,
+      "incomeFixed": true
+    },
+    "Soviet Union": {
+      "team": "Allies",
+      "controller": "ai",
+      "money": 0,
+      "income": 0,
+      "incomeFixed": true
+    }
+  },
+  "turnOrder": [
+    "Germany",
+    "Soviet Union"
+  ],
+  "setup": {
+    "archangel": {
+      "owner": "Soviet Union"
+    },
+    "baltic_states": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "fighter": 1
+        }
+      }
+    },
+    "belorussia": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "artillery": 1
+        }
+      }
+    },
+    "karelia_s_s_r": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 6
+        }
+      }
+    },
+    "russia": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 4,
+          "factory": 1
+        }
+      }
+    },
+    "vologda": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 1
+        }
+      }
+    },
+    "west_russia": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "artillery": 1,
+          "tank": 3
+        }
+      }
+    },
+    "evenki_national_okrug": {
+      "owner": "Soviet Union"
+    },
+    "novosibirsk": {
+      "owner": "Soviet Union"
+    }
+  },
+  "objectives": [
+    {
+      "type": "capture",
+      "territories": [
+        "karelia_s_s_r",
+        "vologda"
+      ]
+    }
+  ],
+  "edited": "2026-12-10T22:37:59.030Z",
+  "balance": {
+    "winRate": 0.033,
+    "games": 30,
+    "ai": 2
+  }
+}

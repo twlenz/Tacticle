@@ -1,0 +1,117 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "north-africa-dash",
+  "title": "North Africa Dash",
+  "description": "The Afrika Korps stands on the Egyptian border, more panzers are coming up from Morocco, and British reinforcements are on the way. Take Egypt within 2 turns.",
+  "author": "Tacticle",
+  "map": "world_war_ii_v5_1942_second_edition",
+  "ruleset": "1942",
+  "difficulty": "medium",
+  "playable": [
+    "algeria",
+    "anglo_egyptian_sudan",
+    "egypt",
+    "libya",
+    "morocco",
+    "persia",
+    "trans_jordan"
+  ],
+  "maxTurns": 2,
+  "winCheck": "turnEnd",
+  "income": true,
+  "purchase": false,
+  "powers": {
+    "Germany": {
+      "team": "Axis",
+      "controller": "human",
+      "money": 0,
+      "income": 0,
+      "incomeFixed": true
+    },
+    "United Kingdom": {
+      "team": "Allies",
+      "controller": "ai",
+      "money": 0,
+      "income": 0,
+      "incomeFixed": true
+    }
+  },
+  "turnOrder": [
+    "Germany",
+    "United Kingdom"
+  ],
+  "setup": {
+    "algeria": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1
+        }
+      }
+    },
+    "anglo_egyptian_sudan": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "infantry": 2
+        }
+      }
+    },
+    "egypt": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "infantry": 2,
+          "artillery": 1,
+          "tank": 1
+        }
+      }
+    },
+    "libya": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "artillery": 1,
+          "tank": 2
+        }
+      }
+    },
+    "morocco": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "tank": 3
+        }
+      }
+    },
+    "trans_jordan": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "infantry": 3,
+          "artillery": 1,
+          "tank": 2
+        }
+      }
+    },
+    "persia": {
+      "owner": "United Kingdom"
+    }
+  },
+  "objectives": [
+    {
+      "type": "capture",
+      "territories": [
+        "egypt"
+      ]
+    }
+  ],
+  "edited": "2026-12-10T22:33:58.390Z",
+  "balance": {
+    "winRate": 0.6,
+    "games": 30,
+    "ai": 2
+  }
+}

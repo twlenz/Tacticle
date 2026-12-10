@@ -48,8 +48,7 @@
   ],
   "setup": {
     "archangel": {
-      "owner": "Soviet Union",
-      "units": {}
+      "owner": "Soviet Union"
     },
     "belorussia": {
       "owner": "Germany",
@@ -57,7 +56,8 @@
         "Germany": {
           "infantry": 2,
           "fighter": 3,
-          "bomber": 2
+          "bomber": 2,
+          "tank": 2
         }
       }
     },
@@ -70,10 +70,12 @@
       }
     },
     "karelia_s_s_r": {
-      "owner": "Soviet Union",
+      "owner": "Germany",
       "units": {
-        "Soviet Union": {
-          "infantry": 1
+        "Germany": {
+          "infantry": 1,
+          "tank": 6,
+          "fighter": 1
         }
       }
     },
@@ -95,7 +97,8 @@
         "Germany": {
           "infantry": 2,
           "artillery": 1,
-          "tank": 6
+          "tank": 7,
+          "fighter": 2
         }
       }
     },
@@ -108,6 +111,21 @@
           "tank": 1
         }
       }
+    },
+    "baltic_states": {
+      "owner": "Germany"
+    },
+    "kazakh_s_s_r": {
+      "owner": "Soviet Union"
+    },
+    "novosibirsk": {
+      "owner": "Soviet Union"
+    },
+    "poland": {
+      "owner": "Germany"
+    },
+    "vologda": {
+      "owner": "Soviet Union"
     }
   },
   "objectives": [
@@ -125,7 +143,7 @@
       ]
     }
   ],
-  "edited": "2026-12-10T17:46:43.984Z",
+  "edited": "2026-12-10T19:54:51.187Z",
   "balance": {
     "winRate": 0.133,
     "games": 30,

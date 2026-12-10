@@ -21,14 +21,14 @@
       "edited": "2026-12-10T17:46:43.953Z"
     },
     {
-      "id": "brisbane-line",
-      "file": "puzzles/brisbane-line.json",
-      "title": "Brisbane Line",
+      "id": "building-blocks",
+      "file": "puzzles/building-blocks.json",
+      "title": "Building Blocks",
       "map": "world_war_ii_v5_1942_second_edition",
       "ruleset": "1942",
       "maxTurns": 1,
-      "difficulty": "easy",
-      "edited": "2026-12-10T17:46:43.953Z"
+      "difficulty": "medium",
+      "edited": "2026-12-10T22:32:59.319Z"
     },
     {
       "id": "caucasus-stand",
@@ -98,7 +98,7 @@
       "ruleset": "1942",
       "maxTurns": 1,
       "difficulty": "medium",
-      "edited": "2026-12-10T17:46:43.955Z"
+      "edited": "2026-12-10T22:14:12.067Z"
     },
     {
       "id": "guadalcanal",
@@ -198,7 +198,7 @@
       "ruleset": "1942",
       "maxTurns": 1,
       "difficulty": "medium",
-      "edited": "2026-12-10T17:46:43.912Z"
+      "edited": "2026-12-10T22:50:44.485Z"
     },
     {
       "id": "moscow-gambit",
@@ -209,6 +209,16 @@
       "maxTurns": 3,
       "difficulty": "medium",
       "edited": "2026-11-18T06:15:08.000Z"
+    },
+    {
+      "id": "north-africa-dash",
+      "file": "puzzles/north-africa-dash.json",
+      "title": "North Africa Dash",
+      "map": "world_war_ii_v5_1942_second_edition",
+      "ruleset": "1942",
+      "maxTurns": 2,
+      "difficulty": "medium",
+      "edited": "2026-12-10T22:33:58.390Z"
     },
     {
       "id": "northern-approach",
@@ -271,6 +281,16 @@
       "edited": "2026-11-22T02:23:54.000Z"
     },
     {
+      "id": "panzers",
+      "file": "puzzles/panzers.json",
+      "title": "Panzers",
+      "map": "world_war_ii_v5_1942_second_edition",
+      "ruleset": "1942",
+      "maxTurns": 1,
+      "difficulty": "medium",
+      "edited": "2026-12-10T22:37:59.030Z"
+    },
+    {
       "id": "panzers-north",
       "file": "puzzles/panzers-north.json",
       "title": "Panzers North",
@@ -328,7 +348,7 @@
       "ruleset": "1942",
       "maxTurns": 1,
       "difficulty": "medium",
-      "edited": "2026-12-10T17:46:43.920Z"
+      "edited": "2026-12-10T22:46:42.508Z"
     },
     {
       "id": "second-front",
@@ -358,7 +378,7 @@
       "ruleset": "1942",
       "maxTurns": 1,
       "difficulty": "hard",
-      "edited": "2026-12-10T17:46:43.984Z"
+      "edited": "2026-12-10T19:54:51.187Z"
     },
     {
       "id": "tobruk",

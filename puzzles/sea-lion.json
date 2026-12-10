@@ -24,7 +24,7 @@
     "United Kingdom": {
       "team": "Allies",
       "controller": "human",
-      "money": 18,
+      "money": 17,
       "income": 0,
       "incomeFixed": true
     },
@@ -90,6 +90,9 @@
           "fighter": 2
         }
       }
+    },
+    "eire": {
+      "owner": null
     }
   },
   "objectives": [
@@ -107,7 +110,7 @@
       ]
     }
   ],
-  "edited": "2026-12-10T17:46:43.920Z",
+  "edited": "2026-12-10T22:46:42.508Z",
   "balance": {
     "winRate": 0.6,
     "games": 30,
