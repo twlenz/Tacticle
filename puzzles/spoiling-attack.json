@@ -1,0 +1,134 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "spoiling-attack",
+  "title": "Spoiling Attack",
+  "description": "Panzers are gathering in Ukraine and the Luftwaffe in Belorussia for the drive on Moscow. Hold Russia.",
+  "author": "Tacticle",
+  "map": "world_war_ii_v5_1942_second_edition",
+  "ruleset": "1942",
+  "difficulty": "hard",
+  "playable": [
+    "archangel",
+    "baltic_states",
+    "belorussia",
+    "caucasus",
+    "karelia_s_s_r",
+    "kazakh_s_s_r",
+    "novosibirsk",
+    "poland",
+    "russia",
+    "ukraine_s_s_r",
+    "vologda",
+    "west_russia"
+  ],
+  "maxTurns": 1,
+  "winCheck": "turnEnd",
+  "income": true,
+  "purchase": true,
+  "powers": {
+    "Soviet Union": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 18,
+      "income": 0,
+      "incomeFixed": true
+    },
+    "Germany": {
+      "team": "Axis",
+      "controller": "ai",
+      "money": 0,
+      "income": 0,
+      "incomeFixed": true
+    }
+  },
+  "turnOrder": [
+    "Soviet Union",
+    "Germany"
+  ],
+  "setup": {
+    "archangel": {
+      "owner": "Soviet Union",
+      "units": {}
+    },
+    "belorussia": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "fighter": 3,
+          "bomber": 2
+        }
+      }
+    },
+    "caucasus": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 2
+        }
+      }
+    },
+    "karelia_s_s_r": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 1
+        }
+      }
+    },
+    "russia": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "factory": 1,
+          "infantry": 5,
+          "artillery": 2,
+          "tank": 2,
+          "fighter": 1
+        }
+      }
+    },
+    "ukraine_s_s_r": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "artillery": 1,
+          "tank": 6
+        }
+      }
+    },
+    "west_russia": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 5,
+          "artillery": 2,
+          "tank": 1
+        }
+      }
+    }
+  },
+  "objectives": [
+    {
+      "type": "hold",
+      "territories": [
+        "russia"
+      ]
+    },
+    {
+      "type": "capture",
+      "side": "opponent",
+      "territories": [
+        "russia"
+      ]
+    }
+  ],
+  "edited": "2026-12-10T17:46:43.984Z",
+  "balance": {
+    "winRate": 0.133,
+    "games": 30,
+    "ai": 2
+  }
+}

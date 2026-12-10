@@ -1,0 +1,88 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "desert-airfields",
+  "title": "Desert Airfields",
+  "description": "The Axis has crowded aircraft onto the Libyan airfields and massed armour in Trans-Jordan. Destroy at least 28 IPCs of enemy units this turn while losing no more than 12.",
+  "author": "Tacticle",
+  "map": "world_war_ii_v5_1942_second_edition",
+  "ruleset": "1942",
+  "difficulty": "medium",
+  "playable": [
+    "anglo_egyptian_sudan",
+    "egypt",
+    "libya",
+    "persia",
+    "trans_jordan"
+  ],
+  "maxTurns": 1,
+  "winCheck": "turnEnd",
+  "income": true,
+  "purchase": false,
+  "powers": {
+    "United Kingdom": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 0,
+      "income": 0,
+      "incomeFixed": true
+    },
+    "Germany": {
+      "team": "Axis",
+      "controller": "ai",
+      "money": 0,
+      "income": 0,
+      "incomeFixed": true
+    }
+  },
+  "turnOrder": [
+    "United Kingdom",
+    "Germany"
+  ],
+  "setup": {
+    "egypt": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "infantry": 3,
+          "artillery": 1,
+          "tank": 2,
+          "fighter": 2
+        }
+      }
+    },
+    "libya": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1,
+          "artillery": 1,
+          "bomber": 2,
+          "aaa": 1
+        }
+      }
+    },
+    "trans_jordan": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 3,
+          "tank": 4
+        }
+      }
+    }
+  },
+  "objectives": [
+    {
+      "type": "damage",
+      "inflict": 28,
+      "maxLoss": 12
+    }
+  ],
+  "edited": "2026-12-10T17:46:43.905Z",
+  "balance": {
+    "winRate": 0.8,
+    "games": 30,
+    "ai": 2
+  }
+}

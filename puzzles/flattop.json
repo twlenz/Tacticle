@@ -1,0 +1,109 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "flattop",
+  "title": "Flattop",
+  "description": "An American task force is raiding the waters off Japan. Clear it from the sea zone in one turn. Your fighters on Wake Island and the Carolines are a long way from home.",
+  "author": "Tacticle",
+  "map": "world_war_ii_v5_1942_second_edition",
+  "ruleset": "1942",
+  "difficulty": "medium",
+  "playable": [
+    "50_sea_zone",
+    "51_sea_zone",
+    "52_sea_zone",
+    "59_sea_zone",
+    "60_sea_zone",
+    "61_sea_zone",
+    "62_sea_zone",
+    "63_sea_zone",
+    "caroline_islands",
+    "japan",
+    "wake_island"
+  ],
+  "maxTurns": 1,
+  "winCheck": "turnEnd",
+  "income": true,
+  "purchase": true,
+  "powers": {
+    "Japan": {
+      "team": "Axis",
+      "controller": "human",
+      "money": 16,
+      "income": 0,
+      "incomeFixed": true
+    },
+    "United States": {
+      "team": "Allies",
+      "controller": "ai",
+      "money": 0,
+      "income": 0,
+      "incomeFixed": true
+    }
+  },
+  "turnOrder": [
+    "Japan",
+    "United States"
+  ],
+  "setup": {
+    "60_sea_zone": {
+      "units": {
+        "Japan": {
+          "cruiser": 1,
+          "destroyer": 1
+        }
+      }
+    },
+    "62_sea_zone": {
+      "units": {
+        "United States": {
+          "battleship": 1,
+          "carrier": 1,
+          "fighter": 2,
+          "destroyer": 1
+        }
+      }
+    },
+    "caroline_islands": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "fighter": 1
+        }
+      }
+    },
+    "japan": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "factory": 1,
+          "infantry": 2,
+          "fighter": 1,
+          "bomber": 1
+        }
+      }
+    },
+    "wake_island": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "fighter": 2
+        }
+      }
+    }
+  },
+  "objectives": [
+    {
+      "type": "destroy",
+      "territories": [
+        "62_sea_zone"
+      ]
+    }
+  ],
+  "edited": "2026-12-10T17:46:43.955Z",
+  "balance": {
+    "winRate": 0,
+    "games": 30,
+    "ai": 2
+  }
+}

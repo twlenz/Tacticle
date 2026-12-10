@@ -1,0 +1,123 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "block-the-blitz",
+  "title": "Block the Blitz",
+  "description": "German armour in Karelia and infantry in West Russia are ready to strike. Hold Russia and Vologda.",
+  "author": "Tacticle",
+  "map": "world_war_ii_v5_1942_second_edition",
+  "ruleset": "1942",
+  "difficulty": "medium",
+  "playable": [
+    "archangel",
+    "baltic_states",
+    "belorussia",
+    "caucasus",
+    "evenki_national_okrug",
+    "karelia_s_s_r",
+    "kazakh_s_s_r",
+    "novosibirsk",
+    "russia",
+    "vologda",
+    "west_russia"
+  ],
+  "maxTurns": 1,
+  "winCheck": "turnEnd",
+  "income": true,
+  "purchase": false,
+  "powers": {
+    "Soviet Union": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 0,
+      "income": 0,
+      "incomeFixed": true
+    },
+    "Germany": {
+      "team": "Axis",
+      "controller": "ai",
+      "money": 0,
+      "income": 0,
+      "incomeFixed": true
+    }
+  },
+  "turnOrder": [
+    "Soviet Union",
+    "Germany"
+  ],
+  "setup": {
+    "archangel": {
+      "owner": "Soviet Union",
+      "units": {}
+    },
+    "belorussia": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "fighter": 2,
+          "bomber": 1
+        }
+      }
+    },
+    "karelia_s_s_r": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "tank": 4
+        }
+      }
+    },
+    "russia": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 13,
+          "artillery": 1,
+          "fighter": 1
+        }
+      }
+    },
+    "vologda": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 1
+        }
+      }
+    },
+    "west_russia": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "artillery": 1,
+          "tank": 1
+        }
+      }
+    }
+  },
+  "objectives": [
+    {
+      "type": "hold",
+      "territories": [
+        "russia",
+        "vologda"
+      ]
+    },
+    {
+      "type": "capture",
+      "side": "opponent",
+      "territories": [
+        "russia",
+        "vologda"
+      ]
+    }
+  ],
+  "edited": "2026-12-10T17:46:43.953Z",
+  "balance": {
+    "winRate": 0,
+    "games": 30,
+    "ai": 2
+  }
+}

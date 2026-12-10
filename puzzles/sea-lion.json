@@ -1,0 +1,116 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "sea-lion",
+  "title": "Sea Lion",
+  "description": "The invasion barges are loaded in the Channel, escorted by the Kriegsmarine, and the Luftwaffe is ready. Hold the United Kingdom.",
+  "author": "Tacticle",
+  "map": "world_war_ii_v5_1942_second_edition",
+  "ruleset": "1942",
+  "difficulty": "medium",
+  "playable": [
+    "7_sea_zone",
+    "8_sea_zone",
+    "eire",
+    "france",
+    "northwestern_europe",
+    "united_kingdom"
+  ],
+  "maxTurns": 1,
+  "winCheck": "turnEnd",
+  "income": true,
+  "purchase": true,
+  "powers": {
+    "United Kingdom": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 18,
+      "income": 0,
+      "incomeFixed": true
+    },
+    "Germany": {
+      "team": "Axis",
+      "controller": "ai",
+      "money": 0,
+      "income": 0,
+      "incomeFixed": true
+    }
+  },
+  "turnOrder": [
+    "United Kingdom",
+    "Germany"
+  ],
+  "setup": {
+    "7_sea_zone": {
+      "units": {
+        "United Kingdom": {
+          "cruiser": 1
+        }
+      }
+    },
+    "8_sea_zone": {
+      "units": {
+        "Germany": {
+          "battleship": 1,
+          "destroyer": 2,
+          "transport": 3,
+          "infantry": 3,
+          "artillery": 1,
+          "tank": 2
+        }
+      }
+    },
+    "france": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "fighter": 2,
+          "bomber": 2
+        }
+      }
+    },
+    "northwestern_europe": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1,
+          "fighter": 1
+        }
+      }
+    },
+    "united_kingdom": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "factory": 1,
+          "aaa": 1,
+          "infantry": 3,
+          "artillery": 1,
+          "fighter": 2
+        }
+      }
+    }
+  },
+  "objectives": [
+    {
+      "type": "hold",
+      "territories": [
+        "united_kingdom"
+      ]
+    },
+    {
+      "type": "capture",
+      "side": "opponent",
+      "territories": [
+        "united_kingdom"
+      ]
+    }
+  ],
+  "edited": "2026-12-10T17:46:43.920Z",
+  "balance": {
+    "winRate": 0.6,
+    "games": 30,
+    "ai": 2
+  }
+}

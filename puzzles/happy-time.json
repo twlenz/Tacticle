@@ -1,0 +1,102 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "happy-time",
+  "title": "Happy Time",
+  "description": "A British convoy and a battle group are both within reach of your U-boats and the Luftwaffe. Sink at least 28 IPCs of British units this turn while losing no more than 8.",
+  "author": "Tacticle",
+  "map": "world_war_ii_v5_1942_second_edition",
+  "ruleset": "1942",
+  "difficulty": "medium",
+  "playable": [
+    "13_sea_zone",
+    "6_sea_zone",
+    "7_sea_zone",
+    "8_sea_zone",
+    "9_sea_zone",
+    "france",
+    "northwestern_europe",
+    "united_kingdom"
+  ],
+  "maxTurns": 1,
+  "winCheck": "turnEnd",
+  "income": true,
+  "purchase": false,
+  "powers": {
+    "Germany": {
+      "team": "Axis",
+      "controller": "human",
+      "money": 0,
+      "income": 0,
+      "incomeFixed": true
+    },
+    "United Kingdom": {
+      "team": "Allies",
+      "controller": "ai",
+      "money": 0,
+      "income": 0,
+      "incomeFixed": true
+    }
+  },
+  "turnOrder": [
+    "Germany",
+    "United Kingdom"
+  ],
+  "setup": {
+    "7_sea_zone": {
+      "units": {
+        "United Kingdom": {
+          "battleship": 1,
+          "cruiser": 1,
+          "destroyer": 2
+        }
+      }
+    },
+    "8_sea_zone": {
+      "units": {
+        "Germany": {
+          "submarine": 2
+        }
+      }
+    },
+    "9_sea_zone": {
+      "units": {
+        "United Kingdom": {
+          "destroyer": 2,
+          "transport": 2
+        }
+      }
+    },
+    "france": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "fighter": 2,
+          "bomber": 1
+        }
+      }
+    },
+    "united_kingdom": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "infantry": 2
+        }
+      }
+    }
+  },
+  "objectives": [
+    {
+      "type": "damage",
+      "inflict": 28,
+      "maxLoss": 8
+    }
+  ],
+  "edited": "2026-12-10T17:46:44.003Z",
+  "balance": {
+    "winRate": 0.9,
+    "games": 30,
+    "ai": 2
+  }
+}
