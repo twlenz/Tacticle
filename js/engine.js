@@ -540,7 +540,7 @@
           if (u.unl) { delete u.unl; delete u.unlTo; }
           if (u.o !== p) continue;
           u.ml = this.def(u).move;
-          delete u.cm; delete u.f; delete u.mv; delete u.prev; delete u.amph; delete u.seaWait; delete u.unl; delete u.trWas; delete u.loaded; delete u.sub;
+          delete u.cm; delete u.inPlace; delete u.f; delete u.mv; delete u.prev; delete u.amph; delete u.seaWait; delete u.unl; delete u.trWas; delete u.loaded; delete u.sub;
         }
       }
       this.log(`${p}: turn ${this.s.round} begins`);
@@ -1103,21 +1103,21 @@
       return false;
     }
     /**
-     * Noncombat move only: sea zones where a carrier bought this turn could be placed, so fighters may
-     * end their move there to land on it (rulebook: even a hostile sea zone, if placing among enemy
-     * warships is allowed). The zone must be next to an industrial complex the power can place from and
-     * have had no combat this turn. Fighters there that have no carrier once placement ends are lost.
+     * Sea zones where a carrier bought this turn could be placed, so fighters may end their move there to
+     * land on it: in noncombat, and in combat moves as the landing spot an attacking fighter plans on
+     * (rulebook pp. 21, 26: even a hostile sea zone, or one fought over this turn). The zone must be next to
+     * an industrial complex the power can place from. Fighters there that have no carrier once placement
+     * ends are lost.
      */
     newCarrierZones() {
       const out = new Set();
-      if (this.s.phase !== 'noncombatMove') return out;
+      if (!['combatMove', 'combat', 'noncombatMove'].includes(this.s.phase)) return out;
       const buy = this.s.buy || {};
       if (!Object.keys(buy).some((k) => buy[k] > 0 && this.R.units[k] && this.R.units[k].carrierCapacity)) return out;
       const p = this.current();
       const fac = this.factories();
-      const fought = this.s.fought || [];
       for (const id of this.B.playable) {
-        if (!this.B.isSea(id) || fought.includes(id)) continue;
+        if (!this.B.isSea(id)) continue;
         if (this.hostileSurface(id, p) && !this.R.placeInHostileSea) continue;
         if (this.B.adj[id].some((x) => fac[x] > 0)) out.add(id);
       }
@@ -1567,12 +1567,57 @@
         const moved = here.some((u) => u.o === p && u.cm && !u.tr);
         const landing = Object.keys(this.s.terr).some((id) => this.units(id).some((u) => u.o === p && u.amph === z));
         if (!moved && !landing) continue;
-        if (!this._seaFoes(z, p).some((e) => !this.def(e).transport)) continue;
+        const foes = this._seaFoes(z, p);
+        // landing past enemy submarines needs one of the attacker's warships in the zone; aircraft don't count
+        // (rulebook p. 13; submarines are warships, transports are not)
+        if (landing && foes.some((e) => this.def(e).sub) &&
+          !here.some((u) => u.o === p && !u.tr && this.def(u).domain === 'sea' && !this.def(u).transport)) {
+          out.push(`Troops cannot land from ${this.B.name(z)} past an enemy submarine without one of your warships there.`);
+          continue;
+        }
+        // transports cannot attack without a unit with an attack value alongside (p. 31); aircraft count here
+        if (!foes.some((e) => !this.def(e).transport)) continue;
         if (!here.some((u) => u.o === p && !u.tr && this.def(u).att > 0)) {
           out.push(`Transports in ${this.B.name(z)} cannot attack or land troops there without a warship or aircraft alongside.`);
         }
       }
       return out;
+    }
+    /**
+     * Own warships that may attack the enemy submarines and/or transports sharing their sea zone without
+     * moving (rulebook p. 11: subs and transports do not block, but the moving player may attack them; a
+     * warship that does must end its movement there). Empty when that zone already has a battle declared by
+     * units moving in, or holds enemy surface warships (then the ships fight or leave anyway).
+     */
+    inPlaceAttackers(id) {
+      const p = this.current();
+      if (this.s.phase !== 'combatMove' || !this.B.isSea(id) || this.hostileSurface(id, p) || !this._seaFoes(id, p).length) return [];
+      const here = this.units(id).filter((u) => u.o === p && !u.tr);
+      if (here.some((u) => u.cm && u.inPlace == null)) return [];
+      return here.filter((u) => this.def(u).domain === 'sea' && this.def(u).att > 0 && (!u.mv || u.inPlace != null));
+    }
+    /** Sea zones where inPlaceAttackers has ships, with whether an attack there is declared. */
+    inPlaceZones() {
+      const out = [];
+      for (const id of this.B.playable) {
+        const us = this.inPlaceAttackers(id);
+        if (us.length) out.push({ id, on: us.some((u) => u.inPlace != null), units: us.map((u) => u.id) });
+      }
+      return out;
+    }
+    /** Declare (on) or call off an attack by the ships in `id` on the enemy subs/transports there. */
+    attackInPlace(id, on) {
+      const us = this.inPlaceAttackers(id);
+      if (!us.length) return { ok: false, error: 'No ships of yours can attack there without moving' };
+      const p = this.current();
+      if (on !== false) {
+        for (const u of us) if (u.inPlace == null) { u.inPlace = u.ml; u.ml = 0; u.cm = true; u.mv = true; }
+        this.log(`${p} attacks the enemy ${this._seaFoes(id, p).some((e) => this.def(e).sub) ? 'submarines' : 'transports'} in ${this.B.name(id)} without moving`);
+      } else {
+        for (const u of us) if (u.inPlace != null) { u.ml = u.inPlace; delete u.inPlace; delete u.cm; delete u.mv; }
+        this.log(`${p} calls off the attack in ${this.B.name(id)}`);
+      }
+      return { ok: true };
     }
     /**
      * Whether the attacker may leave a sea battle unfought: only enemy submarines and/or transports are there

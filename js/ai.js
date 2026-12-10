@@ -725,6 +725,17 @@
         }
       }
       this._planAmphibious(used, committed);
+      // ships left sharing a zone with enemy transports sink them without moving (rulebook p. 11); enemy
+      // submarines there are attacked when the trade is good
+      for (const z of g.inPlaceZones()) {
+        const foes = g._seaFoes(z.id, p);
+        if (foes.some((e) => g.def(e).sub)) {
+          const mine = g.units(z.id).filter((u) => u.o === p && !u.tr && g.def(u).domain !== 'land');
+          const o = E.simulate(count(mine), count(foes), { sea: true, ruleset: g.R.id, trials: 60, seed: hash('inplace' + z.id) ^ g.s.round });
+          if (o.win < 0.6 || o.defLoss < o.attLoss) continue;
+        }
+        g.attackInPlace(z.id);
+      }
       // moves were executed directly while planning; replay them as display actions
       const done = this._lastMoves || [];
       this._lastMoves = [];
@@ -833,7 +844,8 @@
       const extra = this._attackersFor(to, taken);
       for (const c of extra) taken.add(c.u.id);
       const landZones = g.B.adj[to].filter((z) => g.B.isSea(z) && g.B.playable.has(z));
-      const clear = (z) => !g.hostileSurface(z, p);
+      // enemy submarines count as contested too: troops land past them only with a warship there (rulebook p. 13)
+      const clear = (z) => !g.hostileSurface(z, p) && !g.enemies(z, p).some((e) => g.def(e).sub);
       const strength = (u) => g.def(u).att * 10 - (g.def(u).transportCost || 3);
       const fill = (cands, space) => {
         const out = [];
@@ -1094,7 +1106,9 @@
             for (const to of g.B.playable) {
               if (!g.B.isLand(to) || committed.has(to) || g.friendlyOwner(to, p) || !g.s.terr[to].o) continue;
               if (focus && !this._objBonus(to, this._situation())) continue;
-              const zones = g.B.adj[to].filter((z) => g.B.isSea(z) && !g.hostileSurface(z, p));
+              // past enemy submarines only with one of its warships already there (rulebook p. 13)
+              const zones = g.B.adj[to].filter((z) => g.B.isSea(z) && !g.hostileSurface(z, p) &&
+                (!g.enemies(z, p).some((e) => g.def(e).sub) || g.units(z).some((u) => u.o === p && g.def(u).domain === 'sea' && !g.def(u).transport)));
               let z1 = null;
               for (const z of zones) {
                 if (z === z0) { z1 = z; break; }

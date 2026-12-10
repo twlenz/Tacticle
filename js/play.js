@@ -634,6 +634,14 @@
         // ships sharing a sea zone with enemy warships fight there unless they leave (rulebook p. 9)
         const shared = Object.keys(g.s.terr).filter((id) => S.mv.T[id] && S.mv.T[id].type === 'sea' && g.hostileSurface(id, g.current()) && g.units(id).some((u) => u.o === g.current() && !u.tr && g.def(u).domain === 'sea'));
         if (shared.length) h.push(`<p class="picknote">Your ships in ${shared.map((id) => esc(S.mv.T[id].name)).join(', ')} share the sea with enemy warships. They fight there unless you move them away.</p>`);
+        // enemy subs/transports in a zone with your ships don't block them, but those ships may attack without moving (rulebook p. 11)
+        const inPlace = g.inPlaceZones();
+        if (inPlace.length && !S.sel) {
+          h.push('<div class="list">' + inPlace.map((z) => {
+            const what = g.enemies(z.id, p).some((e) => g.def(e).sub) ? 'submarines' : 'transports';
+            return `<div class="urow"><span class="nm">${z.on ? '⚔️ ' : ''}${esc(S.mv.T[z.id].name)}<small>${z.on ? `Your ships there attack the enemy ${what} and stay` : `Enemy ${what} share the sea with your ships`}</small></span><button class="small ${z.on ? '' : 'primary'}" data-inplace="${z.id}" data-on="${z.on ? 0 : 1}">${z.on ? 'Call off' : 'Attack here'}</button></div>`;
+          }).join('') + '</div>');
+        }
       }
       if (S.sel) h.push(selPanel());
       h.push(`<div class="actions phasebar">${undoBtn}<button class="primary" id="pNext">${combat ? 'End Combat Moves' : 'End Noncombat Moves'}</button></div>`);
@@ -697,6 +705,12 @@
     });
     q('[data-fight]').forEach((b) => b.onclick = () => fight(b.dataset.fight));
     q('[data-ignore]').forEach((b) => b.onclick = () => ignoreBattle(b.dataset.ignore));
+    q('[data-inplace]').forEach((b) => b.onclick = () => {
+      pushUndo();
+      const r = g.attackInPlace(b.dataset.inplace, b.dataset.on === '1');
+      if (!r.ok) { S.undo.pop(); toast(r.error); return; }
+      save(); render();
+    });
     const rb = $('pRetBack'); if (rb) rb.onclick = cancelRetreat;
     q('[data-ptype]').forEach((b) => b.onclick = () => { S.placeType = b.dataset.ptype; render(); });
     const on = (id, fn) => { const e = $(id); if (e) e.onclick = fn; };
@@ -907,8 +921,14 @@
         return;
       }
       const battles = g.findBattles();
-      // sea zones holding only enemy submarines or transports: the attacker may leave them alone (decided in battle)
-      const optional = (id) => S.mv.T[id].type === 'sea' && !g.enemies(id, g.current()).some((e) => { const d = g.def(e); return !d.sub && !d.transport && !d.infrastructure; });
+      // sea zones holding only enemy submarines, or transports a landing from there passes: the attacker may
+      // leave them alone (decided in battle; mirrors Game.canIgnore)
+      const optional = (id) => {
+        if (S.mv.T[id].type !== 'sea') return false;
+        const foes = g.enemies(id, g.current()).filter((e) => !g.def(e).infrastructure);
+        if (foes.some((e) => !g.def(e).sub && !g.def(e).transport)) return false;
+        return !foes.some((e) => g.def(e).transport) || g._landingFrom(id);
+      };
       const body = battles.length
         ? `<p>You will fight ${battles.length === 1 ? 'this battle' : `these ${battles.length} battles`}:</p><ul class="blines">${battles.map((id) => `<li>⚔️ ${esc(S.mv.T[id].name)}${optional(id) ? ' <span class="hint">(only submarines or transports: you may choose to leave them alone)</span>' : ''}</li>`).join('')}</ul><p class="hint">Moves can't be changed once the dice roll.</p>`
         : '<p class="hint">No attacks are planned this turn.</p>';
@@ -1587,7 +1607,7 @@
         <li><b>Unit Placement</b>: place the units you bought. Ending it ends your turn, and you collect income.</li>
       </ol>
       <h3>Controls</h3>
-      <p class="hint">Tap a unit icon to select those units; tap it again to drop one; tap another icon to add that type too. Tap the territory itself to select everything (again to clear). −/+ in the panel fine-tune counts. Tap a highlighted territory to move there. Load infantry or tanks by moving them into a sea zone with your transport; when they could board your transports in more than one way, you choose which transport each one boards. Units aboard show as dashed icons next to their transport: tap them (or the transport) and then a coast to unload, and they come off as few transports as possible. Units loaded for an attack must land in that combat move. A sea zone holding only enemy submarines or transports can be left alone instead of fought, so warships there can still bombard a landing. Drag to pan, pinch or scroll to zoom. <kbd>Esc</kbd> cancels, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes a move.</p>
+      <p class="hint">Tap a unit icon to select those units; tap it again to drop one; tap another icon to add that type too. Tap the territory itself to select everything (again to clear). −/+ in the panel fine-tune counts. Tap a highlighted territory to move there. Load infantry or tanks by moving them into a sea zone with your transport; when they could board your transports in more than one way, you choose which transport each one boards. Units aboard show as dashed icons next to their transport: tap them (or the transport) and then a coast to unload, and they come off as few transports as possible. Units loaded for an attack must land in that combat move. A sea zone holding only enemy submarines or transports can be left alone instead of fought, so warships there can still bombard a landing. Your ships sharing a sea zone with enemy submarines or transports can attack them without moving: press <b>Attack here</b> in the combat-move panel. A fighter may end its move in a sea zone next to your factory to land on a carrier you bought this turn, even after fighting there. Drag to pan, pinch or scroll to zoom. <kbd>Esc</kbd> cancels, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes a move.</p>
       <h3>Units (${esc(R.name)})</h3>
       <table class="hint" style="width:100%;border-collapse:collapse"><tr><th></th><th align="left">Unit</th><th>Cost</th><th>Att</th><th>Def</th><th>Move</th></tr>${rows}</table>
       <p class="hint">${esc(R.summary)}</p>

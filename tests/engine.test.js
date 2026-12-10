@@ -990,20 +990,50 @@ test('a fighter waiting for a new carrier that is not placed there is lost when 
   assert.equal(r.lost.length, 1);
   assert.equal(g.unit(f[0]), null);
 });
-test('no new carrier, no factory next to the zone, or combat there this turn: the fighter cannot end there', () => {
+test('no new carrier or no factory next to the zone: the fighter cannot end there', () => {
   let g = newCarrierGame({}, false);
   assert.equal(g.checkMove('A1', ids(g, 'A1', 'fighter'), 'S1').ok, false, 'no carrier bought');
   g = newCarrierGame({ S2: { units: { 'United Kingdom': { destroyer: 1 } } } });
   assert.equal(g.checkMove('A1', ids(g, 'A1', 'fighter'), 'S2').ok, false, 'S2 is not next to a German factory');
-  // combat in S1 this turn
-  g = seaGame({ S1: { units: { 'United Kingdom': { battleship: 3 } } }, S2: { units: { Germany: { destroyer: 1 } } } });
+});
+
+test('combat in the zone this turn does not stop a fighter waiting there for a new carrier (rules pp. 21, 26)', () => {
+  const g = seaGame({ S1: { units: { 'United Kingdom': { battleship: 3 } } }, S2: { units: { Germany: { destroyer: 1 } } } });
   g.buy('carrier', 1);
   toPhase(g, 'combatMove');
   assert.ok(g.move('S2', ids(g, 'S2', 'destroyer', 'Germany'), 'S1').ok);
   g.nextPhase();
   assert.ok(g.startBattle('S1').ok); g.autoResolve(); g.closeBattle();
   toPhase(g, 'noncombatMove');
-  assert.equal(g.checkMove('A1', ids(g, 'A1', 'fighter'), 'S1').ok, false, 'combat happened there');
+  assert.equal(g.checkMove('A1', ids(g, 'A1', 'fighter'), 'S1').ok, true, 'combat happened there, but a carrier can still be placed');
+});
+
+test('combat move: a fighter with no moves left after a sea attack can count on a carrier bought this turn (rulebook p. 26)', () => {
+  const setup = {
+    A1: { owner: 'Germany', units: { Germany: { infantry: 2, factory: 1 } } },
+    A3: { owner: 'Germany', units: { Germany: { fighter: 1 } } },
+    S1: { units: { 'United Kingdom': { destroyer: 1 } } },
+    S2: { units: { Germany: { battleship: 1 } } },
+  };
+  const g = seaGame(setup, 2);
+  const f = ids(g, 'A3', 'fighter');
+  toPhase(g, 'combatMove');
+  assert.equal(g.canLandFrom(g.unit(f[0]), 'S1', 0), false, 'no carrier bought');
+  const g2 = seaGame(setup, 2);
+  assert.ok(g2.buy('carrier', 1).ok !== false);
+  toPhase(g2, 'combatMove');
+  assert.ok(g2.canLandFrom(g2.unit(f[0]), 'S1', 0), 'the new carrier can be placed in S1');
+  g2.s.autoCasualties = true;
+  const r = g2.move('A3', f, 'S1');
+  assert.ok(r.ok, r.error);
+  assert.ok(g2.move('S2', ids(g2, 'S2', 'battleship'), 'S1').ok);
+  g2.nextPhase();
+  assert.ok(g2.startBattle('S1').ok); g2.autoResolve(); g2.closeBattle();
+  assert.ok(g2.unit(f[0]), 'the battleship soaks the hit');
+  toPhase(g2, 'place');
+  assert.ok(g2.place('carrier', 'S1').ok);
+  assert.ok(g2.nextPhase().ok);
+  assert.equal(g2.whereIs(f[0]), 'S1', 'the fighter lands on the new carrier in the zone where it fought');
 });
 
 // ---- defending fighters on a carrier
@@ -1165,6 +1195,27 @@ test('enemy transports alone are sunk unless ignored to support a landing from t
   assert.ok(g2.canIgnore('S2'), 'supporting an amphibious assault: may be ignored');
 });
 
+test('landing past an enemy submarine needs a warship in the zone; aircraft alone are not enough (rulebook p. 13)', () => {
+  const mk = () => {
+    const g = newGame({ setup: Object.assign(scenario().setup, {
+      S2: { units: { Germany: { transport: 1, tank: 1 }, 'Soviet Union': { submarine: 1 } } },
+    }) }, 5);
+    toPhase(g, 'combatMove');
+    assert.ok(g.move('S2', tanksAboard(g), 'B2').ok);
+    return g;
+  };
+  let g = mk();
+  assert.ok(g.combatMoveProblems().some((m) => /past an enemy submarine/.test(m)), 'transport alone');
+  assert.equal(g.nextPhase().ok, false);
+  g = mk();
+  assert.ok(g.move('A1', ids(g, 'A1', 'fighter'), 'S2').ok);
+  assert.ok(g.combatMoveProblems().some((m) => /past an enemy submarine/.test(m)), 'a fighter is not a warship');
+  g = mk();
+  assert.ok(g.move('S1', ids(g, 'S1', 'destroyer'), 'S2').ok);
+  assert.deepEqual(g.combatMoveProblems(), [], 'a destroyer escorts the landing');
+  assert.ok(g.nextPhase().ok);
+});
+
 test('no sea battle where neither side can hit the other (transports against transports)', () => {
   const g = seaGame({ S2: { units: { 'Soviet Union': { transport: 1 } } }, I: { owner: 'United Kingdom', units: {} } });
   toPhase(g, 'combatMove');
@@ -1175,6 +1226,54 @@ test('no sea battle where neither side can hit the other (transports against tra
   g.nextPhase();
   assert.ok(!g.s.battles.includes('S2'));
   assert.equal(g.s.terr.I.o, 'Germany', 'the empty island is taken');
+});
+
+// ---- attacking enemy submarines and transports that share your sea zone (rulebook p. 11)
+test('ships may attack enemy transports sharing their zone without moving, and must then stay', () => {
+  const g = seaGame({ S1: { units: { Germany: { destroyer: 1 }, 'Soviet Union': { transport: 2 } } } });
+  toPhase(g, 'combatMove');
+  const dd = ids(g, 'S1', 'destroyer', 'Germany');
+  assert.deepEqual(g.inPlaceZones().map((z) => z.id), ['S1']);
+  assert.ok(g.attackInPlace('S1').ok);
+  assert.ok(!g.canUnitMove(g.unit(dd[0]), 'S1'), 'the destroyer ends its movement there');
+  assert.ok(g.attackInPlace('S1', false).ok, 'called off');
+  assert.ok(g.canUnitMove(g.unit(dd[0]), 'S1'), 'free to move again');
+  assert.ok(g.attackInPlace('S1').ok);
+  g.nextPhase();
+  assert.ok(g.s.battles.includes('S1'));
+  assert.ok(!g.canIgnore('S1'), 'no landing from S1: the transports are attacked');
+  assert.ok(g.startBattle('S1').ok);
+  assert.ok(g.s.battle.over, 'defenceless transports are destroyed outright');
+  g.closeBattle();
+  assert.equal(g.units('S1').filter((u) => u.t === 'transport').length, 0);
+  toPhase(g, 'noncombatMove');
+  assert.ok(!g.canUnitMove(g.unit(dd[0]), 'S1'), 'it fought: no noncombat move');
+});
+
+test('ships may attack an enemy submarine sharing their zone; without a declaration there is no battle', () => {
+  const g = seaGame({ S1: { units: { Germany: { destroyer: 1 }, 'Soviet Union': { submarine: 1 } } } });
+  toPhase(g, 'combatMove');
+  assert.ok(g.nextPhase().ok);
+  assert.ok(!g.s.battles.includes('S1'), 'subs do not force a battle');
+  const g2 = seaGame({ S1: { units: { Germany: { destroyer: 1 }, 'Soviet Union': { submarine: 1 } } } });
+  toPhase(g2, 'combatMove');
+  assert.ok(g2.attackInPlace('S1').ok);
+  g2.nextPhase();
+  assert.ok(g2.s.battles.includes('S1'));
+});
+
+test('no attack in place where enemy warships force a battle, where ships moved in, or for ships that already moved', () => {
+  let g = seaGame({ S1: { units: { Germany: { destroyer: 1 }, 'Soviet Union': { destroyer: 1 } } } });
+  toPhase(g, 'combatMove');
+  assert.equal(g.attackInPlace('S1').ok, false, 'the battle happens anyway');
+  g = seaGame({ S1: { units: { Germany: { destroyer: 1 }, 'Soviet Union': { transport: 1 } } }, S2: { units: { Germany: { cruiser: 1 } } } });
+  toPhase(g, 'combatMove');
+  assert.ok(g.move('S2', ids(g, 'S2', 'cruiser'), 'S1').ok);
+  assert.deepEqual(g.inPlaceZones(), [], 'a battle is already declared there');
+  g = seaGame({ S1: { units: { Germany: { cruiser: 1 } } }, S2: { units: { 'Soviet Union': { transport: 1 } } } });
+  toPhase(g, 'combatMove');
+  assert.ok(g.move('S1', ids(g, 'S1', 'cruiser'), 'S2').ok);
+  assert.ok(g.inPlaceZones().every((z) => z.id !== 'S1'));
 });
 
 // ---- transports

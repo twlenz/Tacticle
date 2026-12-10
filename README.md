@@ -99,7 +99,11 @@ can tell when an update has reached your browser. Bump it with each change that 
   <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes a move.
 - Ending combat movement asks for confirmation in an in-page popup that lists the battles
   about to be fought. Moves the rules don't allow are listed first instead (units loaded for an
-  attack still aboard, transports in a zone with enemy subs or warships and no escort).
+  attack still aboard, transports in a zone with enemy subs or warships and no escort, troops
+  landing past an enemy submarine with none of your warships in its zone).
+- When your ships share a sea zone with enemy submarines and/or transports at the start of your
+  turn, the combat-move panel lists that zone with an **Attack here** button (and **Call off**
+  once pressed). The ships there then attack without moving and end their movement in that zone.
 - A sea battle against only enemy submarines (or transports, when a landing goes from that zone)
   gets a **Leave alone** button next to **Fight**. Leaving it alone means no sea combat there, so
   battleships and cruisers in that zone can still bombard.
@@ -416,7 +420,9 @@ Checked against the 1942 Second Edition rulebook:
   move ends, and the combat-move panel warns about it.
 - **Fighters landing on a new carrier**: a fighter may end its noncombat move in a sea zone,
   hostile or not, where it will land on an aircraft carrier bought this turn. The zone must be
-  next to an industrial complex you can place from, and have had no combat this turn. If no
+  next to an industrial complex you can place from; combat there this turn doesn't matter (p. 21).
+  In combat moves such a zone also counts as a landing spot when checking a fighter's range, so a
+  fighter may attack a sea zone and stay there to land on the new carrier (p. 26). If no
   carrier is placed there, the fighter is lost when placement ends (the page warns first), and
   a new carrier must be placed where a fighter is waiting for it (p. 25).
 - **Placement** (p. 21): every bought unit that can be placed must be; placement can't end
@@ -444,8 +450,13 @@ Checked against the 1942 Second Edition rulebook:
   zone. A sea zone counts as cleared for a landing when only transports and submerged submarines
   are left. Sea zones where neither side can hit the other (transports against transports,
   aircraft against subs with no destroyer) have no battle.
+- **Ships sharing a zone with enemy subs or transports** (p. 11): those enemy units don't block
+  and don't force a battle, but the moving player may attack them without moving. Ships that
+  do end their movement there. Enemy transports alone are then destroyed without a roll.
 - **Transports**: they can't attack without a unit with an attack value alongside, except to
-  land troops from a zone free of enemy subs and warships. Units loaded during combat movement
+  land troops from a zone free of enemy subs and warships. Troops can't land from a zone where
+  enemy submarines are left alone unless one of your warships (submarines included, aircraft
+  not) is in that zone when combat movement ends (p. 13). Units loaded during combat movement
   must land in it (or stay aboard a transport that retreats). A land unit that moved can't load.
   A transport offloads into one territory a turn (more units may follow into the same one) and
   can't move or load afterwards. In noncombat, land units may board a friendly power's transport;
@@ -465,10 +476,10 @@ AA guns fire at every plane and are captured; transports defend at 1), and **Cla
 (no artillery, destroyers or cruisers; one-hit 24-IPC battleships; tanks 3/2).
 
 Simplifications compared with the board games: no strategic bombing raids (bombers
-fight as normal attackers); ships that start a turn alongside enemy submarines can't attack
-them without moving; and canals (Suez, Panama) open only when their territory is controlled by
+fight as normal attackers); and canals (Suez, Panama) open only when their territory is controlled by
 the mover's team. The computer opponent always fights optional sea battles and lets its
-bombardment go to the first landing fought.
+bombardment go to the first landing fought. Its ships attack enemy transports sharing their sea
+zone, and enemy submarines there when the odds are good.
 
 ### Computer opponent (`js/ai.js`)
 

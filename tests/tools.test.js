@@ -502,3 +502,25 @@ test('AI last chance: it attacks its objective even when the odds are hopeless',
   ai._planCombat();
   assert.ok(g.units('A1').some((u) => u.o === 'Soviet Union'), 'the lone infantry attacks');
 });
+
+test('AI: its ships sink enemy transports sharing their sea zone without moving (rulebook p. 11)', () => {
+  const { map, scenario } = require('./fixture.js');
+  const sc = scenario({
+    turnOrder: ['Germany', 'Soviet Union'],
+    setup: Object.assign(scenario().setup, {
+      S1: { units: { Germany: { transport: 2 } } },
+      S3: { units: {} },
+      S2: { units: { 'Soviet Union': { submarine: 1 } } },
+    }),
+  });
+  const g = E.Game.create(map, sc, { seed: 4 });
+  g.s.powers['Soviet Union'].money = 0;
+  // the player sails both transports into the submarine's zone and stops there
+  while (g.phase !== 'noncombatMove') g.nextPhase();
+  assert.ok(g.move('S1', g.units('S1').filter((u) => u.t === 'transport').map((u) => u.id), 'S2').ok);
+  while (g.current() === 'Germany') g.nextPhase();
+  const ai = new AI(g);
+  let n = 0;
+  while (g.current() === 'Soviet Union' && ai.step() && n++ < 200);
+  assert.equal(g.units('S2').filter((u) => u.t === 'transport').length, 0, 'the transports are gone');
+});
