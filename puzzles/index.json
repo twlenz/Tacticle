@@ -201,6 +201,16 @@
       "edited": "2026-12-10T22:50:44.485Z"
     },
     {
+      "id": "money-islands",
+      "file": "puzzles/money-islands.json",
+      "title": "Money Islands",
+      "map": "world_war_ii_v5_1942_second_edition",
+      "ruleset": "1942",
+      "maxTurns": 5,
+      "difficulty": "hard",
+      "edited": "2026-12-11T00:13:02.000Z"
+    },
+    {
       "id": "moscow-gambit",
       "file": "puzzles/moscow-gambit.json",
       "title": "Moscow Gambit",

@@ -1,0 +1,157 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "money-islands",
+  "title": "Money Islands",
+  "description": "Japan holds Burma and Indo-China, and India's purse is thin. Seize the lightly held islands of the East Indies, Borneo and the Philippines for their IPCs, then break Japan's line. You have 5 turns.",
+  "author": "abster",
+  "map": "world_war_ii_v5_1942_second_edition",
+  "ruleset": "1942",
+  "difficulty": "hard",
+  "playable": [
+    "35_sea_zone",
+    "36_sea_zone",
+    "37_sea_zone",
+    "47_sea_zone",
+    "48_sea_zone",
+    "india",
+    "persia",
+    "burma",
+    "french_indo_china_thailand",
+    "malaya",
+    "east_indies",
+    "borneo",
+    "philippine_islands"
+  ],
+  "maxTurns": 5,
+  "winCheck": "turnEnd",
+  "income": true,
+  "purchase": true,
+  "powers": {
+    "United Kingdom": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 0
+    },
+    "Japan": {
+      "team": "Axis",
+      "controller": "ai",
+      "money": 0,
+      "income": 0,
+      "incomeFixed": true
+    }
+  },
+  "turnOrder": [
+    "United Kingdom",
+    "Japan"
+  ],
+  "setup": {
+    "india": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "factory": 1,
+          "aaa": 1,
+          "infantry": 4,
+          "artillery": 1,
+          "tank": 1,
+          "fighter": 1
+        }
+      }
+    },
+    "persia": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "infantry": 1
+        }
+      }
+    },
+    "35_sea_zone": {
+      "units": {
+        "United Kingdom": {
+          "cruiser": 1,
+          "destroyer": 1,
+          "transport": 2,
+          "infantry": 3,
+          "artillery": 1
+        }
+      }
+    },
+    "burma": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 5,
+          "artillery": 1,
+          "tank": 1
+        }
+      }
+    },
+    "french_indo_china_thailand": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "aaa": 1,
+          "infantry": 4,
+          "tank": 1,
+          "fighter": 2
+        }
+      }
+    },
+    "malaya": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 1
+        }
+      }
+    },
+    "east_indies": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 1
+        }
+      }
+    },
+    "borneo": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 1
+        }
+      }
+    },
+    "philippine_islands": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 1
+        }
+      }
+    },
+    "48_sea_zone": {
+      "units": {
+        "Japan": {
+          "destroyer": 1
+        }
+      }
+    }
+  },
+  "objectives": [
+    {
+      "type": "capture",
+      "territories": [
+        "burma",
+        "french_indo_china_thailand"
+      ]
+    }
+  ],
+  "edited": "2026-12-11T00:13:02.000Z",
+  "balance": {
+    "winRate": 0.067,
+    "games": 60,
+    "ai": 2
+  }
+}
