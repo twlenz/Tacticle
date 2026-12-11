@@ -10,11 +10,24 @@
   "difficulty": "medium",
   "playable": [
     "36_sea_zone",
+    "47_sea_zone",
     "48_sea_zone",
+    "49_sea_zone",
+    "50_sea_zone",
+    "51_sea_zone",
+    "58_sea_zone",
+    "59_sea_zone",
     "60_sea_zone",
     "61_sea_zone",
+    "62_sea_zone",
+    "63_sea_zone",
+    "borneo",
+    "caroline_islands",
     "formosa",
+    "iwo_jima",
     "japan",
+    "new_guinea",
+    "okinawa",
     "philippine_islands"
   ],
   "maxTurns": 1,
@@ -55,8 +68,8 @@
           "battleship": 1,
           "cruiser": 2,
           "transport": 2,
-          "infantry": 2,
-          "artillery": 2,
+          "infantry": 3,
+          "artillery": 1,
           "destroyer": 1
         }
       }
@@ -78,6 +91,46 @@
         }
       }
     },
+    "okinawa": {
+      "units": {
+        "Japan": {
+          "infantry": 1
+        }
+      },
+      "owner": "Japan"
+    },
+    "iwo_jima": {
+      "units": {
+        "Japan": {
+          "infantry": 1
+        }
+      },
+      "owner": "Japan"
+    },
+    "caroline_islands": {
+      "units": {
+        "Japan": {
+          "infantry": 1
+        }
+      },
+      "owner": "Japan"
+    },
+    "borneo": {
+      "units": {
+        "Japan": {
+          "infantry": 1
+        }
+      },
+      "owner": "Japan"
+    },
+    "new_guinea": {
+      "units": {
+        "Japan": {
+          "infantry": 1
+        }
+      },
+      "owner": "Japan"
+    },
     "japan": {
       "owner": "Japan"
     }
@@ -90,7 +143,7 @@
       ]
     }
   ],
-  "edited": "2026-12-10T22:50:44.485Z",
+  "edited": "2026-12-11T00:48:25.843Z",
   "balance": {
     "winRate": 0,
     "games": 30,
