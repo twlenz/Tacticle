@@ -1,0 +1,184 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "defend-moscow",
+  "title": "Defend Moscow",
+  "description": "Autumn 1941. Army Group Centre is closing on the capital and Germany out-produces you two to one. Hold Moscow through five German offensives.",
+  "author": "Abie",
+  "map": "total_world_war",
+  "ruleset": "1942",
+  "difficulty": "hard",
+  "playable": [
+    "moscow",
+    "novgorod",
+    "smolensk",
+    "orel_kursk",
+    "voronezh",
+    "tula",
+    "vologda",
+    "volgarod",
+    "stalingrad",
+    "pskov",
+    "belorussia",
+    "pinsk_marshes",
+    "kharkov"
+  ],
+  "maxTurns": 5,
+  "winCheck": "roundEnd",
+  "income": true,
+  "purchase": true,
+  "powers": {
+    "Soviet Union": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 12,
+      "income": 12
+    },
+    "Germany": {
+      "team": "Axis",
+      "controller": "ai",
+      "money": 24,
+      "income": 24
+    }
+  },
+  "turnOrder": [
+    "Soviet Union",
+    "Germany"
+  ],
+  "setup": {
+    "moscow": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "factory": 1,
+          "infantry": 4,
+          "artillery": 2,
+          "tank": 1
+        }
+      }
+    },
+    "novgorod": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 2
+        }
+      }
+    },
+    "smolensk": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 2,
+          "artillery": 1
+        }
+      }
+    },
+    "orel_kursk": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 2
+        }
+      }
+    },
+    "voronezh": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 2,
+          "tank": 1
+        }
+      }
+    },
+    "tula": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 2
+        }
+      }
+    },
+    "vologda": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 1
+        }
+      }
+    },
+    "volgarod": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 1,
+          "fighter": 1
+        }
+      }
+    },
+    "stalingrad": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "factory": 1,
+          "infantry": 2
+        }
+      }
+    },
+    "pskov": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 3,
+          "artillery": 2,
+          "tank": 2
+        }
+      }
+    },
+    "belorussia": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "factory": 1,
+          "infantry": 4,
+          "artillery": 2,
+          "tank": 2,
+          "fighter": 1
+        }
+      }
+    },
+    "pinsk_marshes": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2
+        }
+      }
+    },
+    "kharkov": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "factory": 1,
+          "infantry": 3,
+          "artillery": 1,
+          "tank": 1
+        }
+      }
+    }
+  },
+  "objectives": [
+    {
+      "type": "hold",
+      "territories": [
+        "moscow"
+      ]
+    }
+  ],
+  "balance": {
+    "winRate": 0.18,
+    "games": 200,
+    "ai": 2
+  },
+  "edited": "2026-12-11T00:10:45.000Z"
+}

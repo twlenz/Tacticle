@@ -61,6 +61,16 @@
       "edited": "2026-12-09T19:59:30.668Z"
     },
     {
+      "id": "defend-moscow",
+      "file": "puzzles/defend-moscow.json",
+      "title": "Defend Moscow",
+      "map": "total_world_war",
+      "ruleset": "1942",
+      "maxTurns": 5,
+      "difficulty": "hard",
+      "edited": "2026-12-11T00:10:45.000Z"
+    },
+    {
       "id": "desert-airfields",
       "file": "puzzles/desert-airfields.json",
       "title": "Desert Airfields",
