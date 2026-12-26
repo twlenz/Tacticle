@@ -575,6 +575,7 @@
       const p = g.current();
       const out = [];
       const held = this._heldSeas();
+      const flying = {}; // fighters that would have to land on a carrier: only as many as there is room for
       for (const from of g.B.playable) {
         for (const u of g.units(from)) {
           if (u.o !== p || used.has(u.id) || !g.canUnitMove(u, from) || u.tr) continue;
@@ -590,6 +591,10 @@
             // the AI does not plan carrier moves, so it only counts landing spots that exist now
             const left = u.ml - (r.plan[0].path.length - 1);
             if (!g.canLandFrom(u, to, left, true)) continue;
+            if (!d.bomber && !g._canReachLand(p, to, left)) {
+              flying[u.id] = { at: to, left };
+              if (g._carrierSeats(flying).short > g._carrierSeats().short) { delete flying[u.id]; continue; }
+            }
           }
           out.push({ u, from });
         }

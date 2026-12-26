@@ -422,7 +422,11 @@ Checked against the 1942 Second Edition rulebook:
   hostile or not, where it will land on an aircraft carrier bought this turn. The zone must be
   next to an industrial complex you can place from; combat there this turn doesn't matter (p. 21).
   In combat moves such a zone also counts as a landing spot when checking a fighter's range, so a
-  fighter may attack a sea zone and stay there to land on the new carrier (p. 26). If no
+  fighter may attack a sea zone and stay there to land on the new carrier (p. 26).
+  Carrier space is counted: before the battles there must be a possible landing for every
+  attacking fighter at once, so no more of them can be sent than the carriers that are there,
+  can still sail there (into a zone under attack too, as if the battle were won) or were bought
+  can take in, two each. If no
   carrier is placed there, the fighter is lost when placement ends (the page warns first), and
   a new carrier must be placed where a fighter is waiting for it (p. 25).
 - **Placement** (p. 21): every bought unit that can be placed must be; placement can't end

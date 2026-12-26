@@ -1036,6 +1036,80 @@ test('combat move: a fighter with no moves left after a sea attack can count on 
   assert.equal(g2.whereIs(f[0]), 'S1', 'the fighter lands on the new carrier in the zone where it fought');
 });
 
+// ---- carrier space for every fighter that has to land at sea (rulebook p. 26)
+// A3 is three spaces from S1 by way of A1; with S1 four away from the start nothing but a carrier can take them,
+// so the tests set the movement left by hand
+function tired(g, at, left) { for (const u of g.units(at)) if (u.t === 'fighter') u.ml = left; }
+test('combat move: no more fighters may attack than the carriers bought could take in', () => {
+  const setup = {
+    A1: { owner: 'Germany', units: { Germany: { factory: 1, fighter: 3 } } },
+    S1: { units: { 'United Kingdom': { destroyer: 1 } } },
+  };
+  const g = seaGame(setup);
+  g.s.powers.Germany.money = 40;
+  g.buy('carrier', 1);
+  toPhase(g, 'combatMove');
+  tired(g, 'A1', 1); // enough to reach S1, not to fly back
+  const f = ids(g, 'A1', 'fighter');
+  assert.match(g.checkMove('A1', f, 'S1').error, /carrier space/);
+  assert.ok(g.move('A1', f.slice(0, 2), 'S1').ok, 'a new carrier holds two');
+  assert.equal(g.checkMove('A1', f.slice(2), 'S1').ok, false, 'the third has nowhere to land');
+  const g2 = seaGame(setup);
+  g2.s.powers.Germany.money = 40;
+  g2.buy('carrier', 2);
+  toPhase(g2, 'combatMove');
+  tired(g2, 'A1', 1);
+  assert.ok(g2.checkMove('A1', f, 'S1').ok, 'two carriers have room for all three');
+  g2.unit(f[0]).ml = 4;
+  g2.s.buy.carrier = 1;
+  assert.ok(g2.checkMove('A1', f, 'S1').ok, 'one that can fly home needs no space');
+});
+test('combat move: new carriers count only as far as the factory can build them', () => {
+  const g = seaGame({
+    A1: { owner: 'Germany', units: { Germany: { factory: 1, fighter: 4 } } },
+    S1: { units: { 'United Kingdom': { destroyer: 1 } } },
+  });
+  g.s.powers.Germany.money = 60;
+  g.buy('carrier', 2);
+  g.factories = () => ({ A1: 1 }); // room for one unit
+  toPhase(g, 'combatMove');
+  tired(g, 'A1', 1);
+  const f = ids(g, 'A1', 'fighter');
+  assert.equal(g.checkMove('A1', f, 'S1').ok, false);
+  assert.ok(g.checkMove('A1', f.slice(0, 2), 'S1').ok);
+});
+test('combat move: a carrier that could follow into the attacked zone counts, once, and must not sail off', () => {
+  const g = seaGame({
+    A1: { owner: 'Germany', units: { Germany: { fighter: 3 } } },
+    S1: { units: { 'United Kingdom': { destroyer: 1 } } },
+    S2: { units: { Germany: { carrier: 1, cruiser: 1 } } },
+  });
+  toPhase(g, 'combatMove');
+  tired(g, 'A1', 1);
+  const f = ids(g, 'A1', 'fighter');
+  assert.equal(g.checkMove('A1', f, 'S1').ok, false, 'one carrier, three fighters');
+  assert.ok(g.move('A1', f.slice(0, 2), 'S1').ok, 'the carrier in S2 can sail in once S1 is won');
+  assert.equal(g.checkMove('A1', f.slice(2), 'S1').ok, false, 'its spaces are taken');
+  assert.deepEqual(g.combatMoveProblems(), []);
+  assert.ok(g.move('S2', ids(g, 'S2', 'carrier'), 'S3').ok);
+  assert.ok(g.combatMoveProblems().some((m) => /could not land/.test(m)), 'the carrier left');
+});
+test('noncombat: a carrier takes two fighters, and only as many wait for a new one as it holds', () => {
+  const g = seaGame({
+    A1: { owner: 'Germany', units: { Germany: { factory: 1, fighter: 3 } } },
+    S1: { units: { Germany: { carrier: 1 } } },
+  });
+  toPhase(g, 'noncombatMove');
+  tired(g, 'A1', 1);
+  for (const u of g.units('S1')) u.ml = 0;
+  const f = ids(g, 'A1', 'fighter');
+  assert.ok(g.move('A1', f.slice(0, 2), 'S1').ok);
+  assert.equal(g.checkMove('A1', f.slice(2), 'S1').ok, false, 'full');
+  // three fighters left over a sea zone after a battle, one carrier bought: one is lost now, not after placement
+  const g2 = newCarrierGame({ A1: { owner: 'Germany', units: { Germany: { factory: 1 } } }, S1: { units: { Germany: { fighter: 3 } } } });
+  assert.equal(g2.strandedAir().length, 1);
+});
+
 // ---- defending fighters on a carrier
 function carrierSunk(over) {
   const g = seaGame(Object.assign({ S1: { units: { Germany: { battleship: 3 } } }, S2: { units: { 'United Kingdom': { carrier: 1, fighter: 2 } } } }, over), 5);

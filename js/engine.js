@@ -889,7 +889,7 @@
         } else if (!toSea && !this.friendlyOwner(to, p)) return { error: 'Must stay in friendly territory' };
         if (d.bomber && toSea && !hostile) return { error: 'Bombers cannot land at sea' };
         // aircraft may only go where they can still get back to a friendly landing spot
-        if (!this.canLandFrom(u, to, u.ml - dist[to])) return { error: 'Could not return to friendly territory from there' };
+        if (!this.canLandFrom(u, to, u.ml - dist[to], false, combat && toSea && hostile ? to : null)) return { error: 'Could not return to friendly territory from there' };
         return { path: this._pathFromDist(from, to, dist), cost: dist[to] };
       }
       if (d.domain === 'sea') {
@@ -1062,7 +1062,21 @@
       if (this.enemies(to, p).length && this.enemies(to, p).some((e) => !this.def(e).infrastructure)) kind = 'attack';
       else if (this.B.isLand(to) && !this.friendlyOwner(to, p)) kind = 'capture';
       if (plan.some((x) => x.blitz.length)) kind = kind === 'move' ? 'blitz' : kind;
-      // (aircraft that could not get back were already refused in route())
+      // (aircraft that could not get back were already refused in route(); here, whether the carriers that could
+      // be there have room for all of them)
+      const flying = {};
+      for (const x of plan) {
+        const u = us.find((v) => v.id === x.uid);
+        if (this.def(u).domain === 'air' && !this.def(u).bomber) flying[u.id] = { at: to, left: u.ml - (x.path.length - 1) };
+      }
+      const air = Object.values(flying);
+      if (air.length && air.some((f) => !this._canReachLand(p, f.at, f.left))) {
+        const extra = combat && kind === 'attack' && this.B.isSea(to) ? to : null;
+        const after = this._carrierSeats(flying, extra);
+        if (after.short > this._carrierSeats({}, extra).short) {
+          return { ok: false, error: `Not enough carrier space: ${after.need} fighters would have to land at sea, with room for ${after.need - after.short}` };
+        }
+      }
       return { ok: true, kind, plan, warn: null };
     }
     /** The current power attacks this sea zone with warships or aircraft (so a landing from it can be declared). */
@@ -1086,21 +1100,101 @@
      * Can aircraft `u`, once at `at` with `left` movement, still reach a landing spot this turn?
      * Landing spots: friendly land held since the start of the turn (not captured this turn, no
      * enemies), or for fighters a sea zone with a friendly carrier, including zones the
-     * current power's own carriers can still sail to this turn.
+     * current power's own carriers can still sail to this turn. `attacked`: a sea zone about to be attacked,
+     * which a carrier may follow into if the battle is won. Room on the carriers is _carrierSeats' business.
      */
-    canLandFrom(u, at, left, strict) {
+    canLandFrom(u, at, left, strict, attacked) {
       const p = u.o;
       const d = this.def(u);
       if (left < 0) return false;
-      const dist = this.airDist(at, Math.max(0, left));
-      const carriers = d.bomber ? null : this._carrierZones(p, strict);
-      if (carriers && p === this.current()) for (const z of this.newCarrierZones()) carriers.add(z);
-      for (const id of Object.keys(dist)) {
-        if (this.B.isLand(id)) {
-          if (this.friendlyOwner(id, p) && this.s.startOwned[id] && this.team(this.s.startOwned[id]) === this.team(p) && !this.enemies(id, p).length) return true;
-        } else if (carriers && carriers.has(id)) return true;
+      if (this._canReachLand(p, at, left)) return true;
+      if (d.bomber) return false;
+      const dist = this.airDist(at, left);
+      const carriers = this._carrierZones(p, strict, attacked);
+      if (p === this.current()) for (const z of this.newCarrierZones()) carriers.add(z);
+      return Object.keys(dist).some((id) => carriers.has(id));
+    }
+    /** Whether aircraft of `p` at `at` with `left` movement can reach friendly land held since the start of the turn. */
+    _canReachLand(p, at, left) {
+      if (left < 0) return false;
+      return Object.keys(this.airDist(at, left)).some((id) => this.B.isLand(id) && this.friendlyOwner(id, p) &&
+        this.s.startOwned[id] && this.team(this.s.startOwned[id]) === this.team(p) && !this.enemies(id, p).length);
+    }
+    /**
+     * How many of the current power's fighters could not land this turn whatever the dice do: those that can't
+     * reach friendly land each need a space on a carrier that is there, can still sail there, or was bought
+     * this turn and can be placed there (rulebook p. 26: a possible landing for all of them, however remote).
+     * `flying` = { uid: { at, left } } puts fighters somewhere else than they are now; `only` limits the count
+     * to some fighters. Returns { need, short }: fighters that need a carrier, and how many of them get none.
+     */
+    _carrierSeats(flying, attacked, only) {
+      const p = this.current();
+      const need = [];
+      for (const id of Object.keys(this.s.terr)) {
+        for (const u of this.s.terr[id].u) {
+          const d = this.def(u);
+          if (u.o !== p || d.domain !== 'air' || d.bomber || (only && !only(u))) continue;
+          const f = (flying && flying[u.id]) || { at: id, left: Math.max(0, u.ml) };
+          if (!this._canReachLand(p, f.at, f.left)) need.push(Object.keys(this.airDist(f.at, f.left)).filter((z) => this.B.isSea(z)));
+        }
       }
-      return false;
+      if (!need.length) return { need: 0, short: 0 };
+      // carriers that stay where they are are free spaces in a zone; the others may each go to one of several zones
+      const free = {};
+      const roam = [];
+      for (const c of this._carriers(p, false, attacked)) {
+        if (c.zones.size === 1) { const z = [...c.zones][0]; free[z] = (free[z] || 0) + c.cap; } else roam.push(c);
+      }
+      // a friend's fighters keep their places
+      for (const id of Object.keys(this.s.terr)) {
+        if (!this.B.isSea(id)) continue;
+        for (const u of this.s.terr[id].u) {
+          if (u.o === p || this.team(u.o) !== this.team(p) || this.def(u).domain !== 'air') continue;
+          if (free[id] > 0) free[id]--;
+          else { const c = roam.find((x) => x.at === id && x.cap > 0); if (c) c.cap--; }
+        }
+      }
+      const fac = this.factories();
+      const zones = this.newCarrierZones();
+      for (const t of Object.keys(this.s.buy || {})) {
+        const cap = this.R.units[t] && this.R.units[t].carrierCapacity;
+        if (cap) for (let i = 0; i < this.s.buy[t]; i++) roam.push({ zones, cap, built: true });
+      }
+      // hardest to seat first; each takes a free space, or sends a carrier to a zone it can reach
+      need.sort((a, b) => a.length - b.length);
+      let best = need.length;
+      let steps = 0;
+      const seat = (i, short) => {
+        if (short >= best) return;
+        if (i === need.length) { best = short; return; }
+        if (++steps > 20000) { best = 0; return; } // too many ways to go through: one of them may well work
+        for (const z of need[i]) {
+          if (!(free[z] > 0)) continue;
+          free[z]--; seat(i + 1, short); free[z]++;
+          if (best <= short) return;
+        }
+        const tried = new Set();
+        for (let k = 0; k < roam.length; k++) {
+          const c = roam[k];
+          if (c.used || c.cap <= 0) continue;
+          for (const z of need[i]) {
+            if (!c.zones.has(z)) continue;
+            const key = z + '|' + c.cap + '|' + (c.built ? 'new' : [...c.zones].sort().join());
+            if (tried.has(key)) continue;
+            tried.add(key);
+            const f = c.built ? this.B.adj[z].filter((x) => fac[x] > 0) : [null];
+            for (const at of f) {
+              c.used = true; if (at) fac[at]--; free[z] = (free[z] || 0) + c.cap - 1;
+              seat(i + 1, short);
+              c.used = false; if (at) fac[at]++; free[z] -= c.cap - 1;
+              if (best <= short) return;
+            }
+          }
+        }
+        seat(i + 1, short + 1);
+      };
+      seat(0, 0);
+      return { need: need.length, short: best };
     }
     /**
      * Sea zones where a carrier bought this turn could be placed, so fighters may end their move there to
@@ -1124,23 +1218,37 @@
       return out;
     }
     /** Sea zones where a friendly carrier is, or that one of the mover's carriers can still reach. */
-    _carrierZones(p, strict) {
+    _carrierZones(p, strict, attacked) {
       const out = new Set();
+      for (const c of this._carriers(p, strict, attacked)) for (const z of c.zones) out.add(z);
+      return out;
+    }
+    /**
+     * The carriers `p`'s fighters may use, each as { at, cap, zones }: the zones it can be in when the turn's
+     * moves are over. With `strict` it stays where it is. While combat moves are made, a zone the mover attacks
+     * (or `attacked`, one it is about to) counts as cleared, since every attack may succeed.
+     */
+    _carriers(p, strict, attacked) {
+      const out = [];
       const me = this.current();
+      const combat = this.s.phase === 'combatMove';
+      const cleared = (z) => combat && (z === attacked || this.units(z).some((u) => u.o === me && u.cm && !u.tr));
       for (const id of Object.keys(this.s.terr)) {
         if (!this.B.isSea(id)) continue;
         for (const c of this.s.terr[id].u) {
           if (this.team(c.o) !== this.team(p) || !this.def(c).carrierCapacity) continue;
-          out.add(id);
+          const zones = new Set([id]);
+          out.push({ at: id, cap: this.def(c).carrierCapacity, zones });
           // the moving power's own carriers that can still sail this turn
-          const canSail = !strict && c.o === me && c.ml > 0 && !c.f && (this.s.phase === 'combatMove' || !c.cm);
+          const canSail = !strict && c.o === me && c.ml > 0 && !c.f && (combat || !c.cm);
           if (!canSail) continue;
+          const blocked = (z) => !cleared(z) && this.enemies(z, c.o).some((e) => this.blocksShips(e, c));
           const dist = { [id]: 0 };
           const q = [id];
           while (q.length) {
             const x = q.shift();
             if (dist[x] >= c.ml) continue;
-            if (x !== id && this.enemies(x, c.o).some((e) => this.blocksShips(e, c))) continue;
+            if (x !== id && blocked(x)) continue;
             for (const y of this.B.adj[x]) {
               if (!this.B.isSea(y) || dist[y] !== undefined) continue;
               const canals = this.B.canalKey[x + '|' + y];
@@ -1149,7 +1257,7 @@
               q.push(y);
             }
           }
-          for (const z of Object.keys(dist)) if (!this.enemies(z, c.o).some((e) => this.blocksShips(e, c))) out.add(z);
+          for (const z of Object.keys(dist)) if (!blocked(z)) zones.add(z);
         }
       }
       return out;
@@ -1378,7 +1486,13 @@
       const lost = [];
       const T = this.s.terr;
       // at the end of noncombat, fighters waiting for a carrier still to be placed are checked after placement
+      // (only as many as those carriers can hold)
       const pending = this.newCarrierZones();
+      const coming = [];
+      for (const t of Object.keys(this.s.buy || {})) {
+        const cap = pending.size && this.R.units[t] && this.R.units[t].carrierCapacity;
+        if (cap) for (let i = 0; i < this.s.buy[t]; i++) coming.push(cap);
+      }
       for (const id of Object.keys(T)) {
         const air = T[id].u.filter((u) => u.o === p && this.def(u).domain === 'air');
         if (!air.length) continue;
@@ -1395,7 +1509,8 @@
           lost.push(...bombers.map((u) => ({ u, id })));
           need -= bombers.length;
           const fighters = air.filter((u) => !this.def(u).bomber);
-          let over = pending.has(id) ? 0 : need - cap;
+          let over = need - cap;
+          if (pending.has(id)) while (over > 0 && coming.length) over -= coming.shift();
           for (const f of fighters) { if (over <= 0) break; lost.push({ u: f, id }); over--; }
         }
       }
@@ -1557,6 +1672,12 @@
       const p = this.current();
       const out = [];
       if (this.s.phase !== 'combatMove') return out;
+      // a carrier may have sailed off after the fighters that counted on it: every attacking fighter still needs
+      // a possible landing (fighters that have not moved are the noncombat move's business)
+      const adrift = this._carrierSeats().short - this._carrierSeats(null, null, (u) => !u.cm).short;
+      if (adrift > 0) {
+        out.push(`${adrift} attacking fighter${adrift === 1 ? '' : 's'} could not land this turn: no friendly territory or carrier space in reach.`);
+      }
       for (const z of Object.keys(this.s.terr)) {
         if (!this.B.isSea(z)) continue;
         const here = this.units(z);

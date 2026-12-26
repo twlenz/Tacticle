@@ -287,9 +287,11 @@
     const g = G();
     const from = S.sel.from;
     const groups = groupsAt(from).filter((gr) => (S.sel.n[gr.key] || 0) > 0);
-    // units of one kind can all go wherever one can, except onto transports with room for only some of them
+    // units of one kind can all go wherever one can, except onto transports, or for fighters where they would
+    // have to land on a carrier, with room for only some of them
     const loading = groups.length === 1 && g.def(groups[0].t).domain === 'land' && !groups[0].cargo;
-    if (groups.length < 2 && !loading) return {};
+    const landing = groups.length === 1 && g.def(groups[0].t).domain === 'air' && !g.def(groups[0].t).bomber;
+    if (groups.length < 2 && !loading && !landing) return {};
     // units in a group are alike, so one of each shows where the group can go
     const reach = {};
     for (const gr of groups) {
@@ -1607,7 +1609,7 @@
         <li><b>Unit Placement</b>: place the units you bought. Ending it ends your turn, and you collect income.</li>
       </ol>
       <h3>Controls</h3>
-      <p class="hint">Tap a unit icon to select those units; tap it again to drop one; tap another icon to add that type too. Tap the territory itself to select everything (again to clear). −/+ in the panel fine-tune counts. Tap a highlighted territory to move there. Load infantry or tanks by moving them into a sea zone with your transport; when they could board your transports in more than one way, you choose which transport each one boards. Units aboard show as dashed icons next to their transport: tap them (or the transport) and then a coast to unload, and they come off as few transports as possible. Units loaded for an attack must land in that combat move. A sea zone holding only enemy submarines or transports can be left alone instead of fought, so warships there can still bombard a landing. Your ships sharing a sea zone with enemy submarines or transports can attack them without moving: press <b>Attack here</b> in the combat-move panel. A fighter may end its move in a sea zone next to your factory to land on a carrier you bought this turn, even after fighting there. Drag to pan, pinch or scroll to zoom. <kbd>Esc</kbd> cancels, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes a move.</p>
+      <p class="hint">Tap a unit icon to select those units; tap it again to drop one; tap another icon to add that type too. Tap the territory itself to select everything (again to clear). −/+ in the panel fine-tune counts. Tap a highlighted territory to move there. Load infantry or tanks by moving them into a sea zone with your transport; when they could board your transports in more than one way, you choose which transport each one boards. Units aboard show as dashed icons next to their transport: tap them (or the transport) and then a coast to unload, and they come off as few transports as possible. Units loaded for an attack must land in that combat move. A sea zone holding only enemy submarines or transports can be left alone instead of fought, so warships there can still bombard a landing. Your ships sharing a sea zone with enemy submarines or transports can attack them without moving: press <b>Attack here</b> in the combat-move panel. A fighter may end its move in a sea zone next to your factory to land on a carrier you bought this turn, even after fighting there. Fighters can only be sent where a friendly territory or a carrier with room for all of them (two per carrier) could take them in afterwards. Drag to pan, pinch or scroll to zoom. <kbd>Esc</kbd> cancels, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes a move.</p>
       <h3>Units (${esc(R.name)})</h3>
       <table class="hint" style="width:100%;border-collapse:collapse"><tr><th></th><th align="left">Unit</th><th>Cost</th><th>Att</th><th>Def</th><th>Move</th></tr>${rows}</table>
       <p class="hint">${esc(R.summary)}</p>
