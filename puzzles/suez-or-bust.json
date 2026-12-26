@@ -1,0 +1,187 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "suez-or-bust",
+  "title": "Suez or Bust",
+  "description": "The combined Axis fleet has left the Atlantic ports for Suez with an army aboard, and only destroyers stand in its way. Hold Egypt for three turns.",
+  "author": "Tacticle",
+  "map": "world_war_ii_v5_1942_second_edition",
+  "ruleset": "1942",
+  "difficulty": "medium",
+  "playable": [
+    "12_sea_zone",
+    "13_sea_zone",
+    "14_sea_zone",
+    "15_sea_zone",
+    "16_sea_zone",
+    "17_sea_zone",
+    "22_sea_zone",
+    "23_sea_zone",
+    "34_sea_zone",
+    "9_sea_zone",
+    "algeria",
+    "anglo_egyptian_sudan",
+    "egypt",
+    "france",
+    "gibraltar",
+    "italy",
+    "libya",
+    "morocco",
+    "persia",
+    "southern_europe",
+    "trans_jordan"
+  ],
+  "maxTurns": 3,
+  "winCheck": "roundEnd",
+  "income": false,
+  "purchase": false,
+  "powers": {
+    "United Kingdom": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 0
+    },
+    "Germany": {
+      "team": "Axis",
+      "controller": "ai",
+      "money": 0
+    }
+  },
+  "turnOrder": [
+    "United Kingdom",
+    "Germany"
+  ],
+  "setup": {
+    "12_sea_zone": {
+      "units": {
+        "Germany": {
+          "battleship": 1,
+          "cruiser": 1,
+          "destroyer": 2,
+          "transport": 3,
+          "infantry": 3,
+          "artillery": 1,
+          "tank": 2
+        }
+      }
+    },
+    "15_sea_zone": {
+      "units": {
+        "United Kingdom": {
+          "destroyer": 1
+        }
+      }
+    },
+    "17_sea_zone": {
+      "units": {
+        "United Kingdom": {
+          "destroyer": 2,
+          "cruiser": 1
+        }
+      }
+    },
+    "algeria": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1
+        }
+      }
+    },
+    "anglo_egyptian_sudan": {
+      "owner": "United Kingdom",
+      "units": {}
+    },
+    "egypt": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "infantry": 4,
+          "artillery": 1,
+          "tank": 1
+        }
+      }
+    },
+    "france": {
+      "owner": "Germany",
+      "units": {}
+    },
+    "gibraltar": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "infantry": 1
+        }
+      }
+    },
+    "italy": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2
+        }
+      }
+    },
+    "libya": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1
+        }
+      }
+    },
+    "morocco": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1
+        }
+      }
+    },
+    "persia": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "infantry": 1
+        }
+      }
+    },
+    "southern_europe": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1
+        }
+      }
+    },
+    "trans_jordan": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "infantry": 1
+        }
+      }
+    }
+  },
+  "objectives": [
+    {
+      "type": "hold",
+      "territories": [
+        "egypt"
+      ]
+    },
+    {
+      "type": "capture",
+      "side": "opponent",
+      "territories": [
+        "egypt"
+      ]
+    }
+  ],
+  "edited": "2026-12-26T00:46:09.652Z",
+  "balance": {
+    "winRate": 0.133,
+    "games": 30,
+    "ai": 2
+  }
+}

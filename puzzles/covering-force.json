@@ -1,0 +1,174 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "covering-force",
+  "title": "The Covering Force",
+  "description": "Convoy and covering force are both at sea. Clear the convoy off Newfoundland and the warships southwest of it, all in one turn.",
+  "author": "Tacticle",
+  "map": "world_war_ii_v5_1942_second_edition",
+  "ruleset": "1942",
+  "difficulty": "medium",
+  "playable": [
+    "10_sea_zone",
+    "11_sea_zone",
+    "12_sea_zone",
+    "13_sea_zone",
+    "14_sea_zone",
+    "18_sea_zone",
+    "1_sea_zone",
+    "22_sea_zone",
+    "23_sea_zone",
+    "2_sea_zone",
+    "6_sea_zone",
+    "7_sea_zone",
+    "8_sea_zone",
+    "9_sea_zone",
+    "brazil",
+    "eastern_canada",
+    "eire",
+    "france",
+    "gibraltar",
+    "morocco",
+    "northwestern_europe",
+    "united_kingdom",
+    "west_indies"
+  ],
+  "maxTurns": 1,
+  "winCheck": "turnEnd",
+  "income": false,
+  "purchase": false,
+  "powers": {
+    "Germany": {
+      "team": "Axis",
+      "controller": "human",
+      "money": 0
+    },
+    "United Kingdom": {
+      "team": "Allies",
+      "controller": "ai",
+      "money": 0
+    }
+  },
+  "turnOrder": [
+    "Germany",
+    "United Kingdom"
+  ],
+  "setup": {
+    "10_sea_zone": {
+      "units": {
+        "United Kingdom": {
+          "transport": 3,
+          "cruiser": 1
+        }
+      }
+    },
+    "12_sea_zone": {
+      "units": {
+        "United Kingdom": {
+          "battleship": 1,
+          "cruiser": 1
+        }
+      }
+    },
+    "13_sea_zone": {
+      "units": {
+        "Germany": {
+          "battleship": 1,
+          "cruiser": 1,
+          "submarine": 1
+        }
+      }
+    },
+    "22_sea_zone": {
+      "units": {
+        "Germany": {
+          "submarine": 3
+        }
+      }
+    },
+    "7_sea_zone": {
+      "units": {
+        "United Kingdom": {
+          "destroyer": 1,
+          "transport": 1
+        }
+      }
+    },
+    "brazil": {
+      "owner": "United States",
+      "units": {}
+    },
+    "eastern_canada": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "infantry": 1
+        }
+      }
+    },
+    "eire": {
+      "owner": null,
+      "units": {}
+    },
+    "france": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1,
+          "fighter": 1,
+          "bomber": 1
+        }
+      }
+    },
+    "gibraltar": {
+      "owner": "United Kingdom",
+      "units": {}
+    },
+    "morocco": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1
+        }
+      }
+    },
+    "northwestern_europe": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1,
+          "fighter": 1
+        }
+      }
+    },
+    "united_kingdom": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "infantry": 3,
+          "fighter": 1,
+          "factory": 1
+        }
+      }
+    },
+    "west_indies": {
+      "owner": "United States",
+      "units": {}
+    }
+  },
+  "objectives": [
+    {
+      "type": "destroy",
+      "territories": [
+        "10_sea_zone",
+        "12_sea_zone"
+      ]
+    }
+  ],
+  "edited": "2026-12-26T00:45:36.980Z",
+  "balance": {
+    "winRate": 0.933,
+    "games": 30,
+    "ai": 2
+  }
+}

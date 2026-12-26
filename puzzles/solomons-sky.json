@@ -1,0 +1,183 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "solomons-sky",
+  "title": "Solomons Sky",
+  "description": "Japanese aircraft own the sky over the Solomons. Keep at least one American ship in the Solomon Islands sea zone for two turns.",
+  "author": "Tacticle",
+  "map": "world_war_ii_v5_1942_second_edition",
+  "ruleset": "1942",
+  "difficulty": "medium",
+  "playable": [
+    "39_sea_zone",
+    "40_sea_zone",
+    "43_sea_zone",
+    "44_sea_zone",
+    "45_sea_zone",
+    "46_sea_zone",
+    "47_sea_zone",
+    "48_sea_zone",
+    "49_sea_zone",
+    "50_sea_zone",
+    "51_sea_zone",
+    "52_sea_zone",
+    "53_sea_zone",
+    "54_sea_zone",
+    "56_sea_zone",
+    "57_sea_zone",
+    "59_sea_zone",
+    "caroline_islands",
+    "eastern_australia",
+    "hawaiian_islands",
+    "midway",
+    "new_guinea",
+    "new_zealand",
+    "philippine_islands",
+    "solomon_islands",
+    "wake_island",
+    "western_australia"
+  ],
+  "maxTurns": 2,
+  "winCheck": "roundEnd",
+  "income": false,
+  "purchase": false,
+  "powers": {
+    "United States": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 0
+    },
+    "Japan": {
+      "team": "Axis",
+      "controller": "ai",
+      "money": 0
+    }
+  },
+  "turnOrder": [
+    "United States",
+    "Japan"
+  ],
+  "setup": {
+    "44_sea_zone": {
+      "units": {
+        "United States": {
+          "submarine": 3,
+          "cruiser": 1,
+          "destroyer": 1
+        }
+      }
+    },
+    "49_sea_zone": {
+      "units": {
+        "Japan": {
+          "destroyer": 1
+        }
+      }
+    },
+    "50_sea_zone": {
+      "units": {
+        "Japan": {
+          "cruiser": 1,
+          "transport": 1
+        }
+      }
+    },
+    "53_sea_zone": {
+      "units": {
+        "United States": {
+          "carrier": 1
+        }
+      }
+    },
+    "caroline_islands": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 1,
+          "bomber": 1,
+          "fighter": 1
+        }
+      }
+    },
+    "eastern_australia": {
+      "owner": "United States",
+      "units": {
+        "United States": {
+          "infantry": 1,
+          "fighter": 1
+        }
+      }
+    },
+    "hawaiian_islands": {
+      "owner": "United States",
+      "units": {
+        "United States": {
+          "infantry": 1,
+          "bomber": 1
+        }
+      }
+    },
+    "midway": {
+      "owner": "United States",
+      "units": {
+        "United States": {
+          "infantry": 1
+        }
+      }
+    },
+    "new_guinea": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 1,
+          "fighter": 1
+        }
+      }
+    },
+    "new_zealand": {
+      "owner": "United Kingdom",
+      "units": {}
+    },
+    "philippine_islands": {
+      "owner": "Japan",
+      "units": {}
+    },
+    "solomon_islands": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 1
+        }
+      }
+    },
+    "wake_island": {
+      "owner": "Japan",
+      "units": {}
+    },
+    "western_australia": {
+      "owner": "United Kingdom",
+      "units": {}
+    }
+  },
+  "objectives": [
+    {
+      "type": "hold",
+      "territories": [
+        "44_sea_zone"
+      ]
+    },
+    {
+      "type": "destroy",
+      "side": "opponent",
+      "territories": [
+        "44_sea_zone"
+      ]
+    }
+  ],
+  "edited": "2026-12-26T00:45:54.177Z",
+  "balance": {
+    "winRate": 0.733,
+    "games": 30,
+    "ai": 2
+  }
+}

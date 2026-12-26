@@ -1,0 +1,169 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "storm-over-india",
+  "title": "Storm over India",
+  "description": "Japanese air fleets have moved up to Indochina and Siam, and an advance guard has crossed into Burma. Hold India through the coming attack.",
+  "author": "Tacticle",
+  "map": "world_war_ii_global_1940_original",
+  "ruleset": "1942",
+  "difficulty": "medium",
+  "playable": [
+    "36_sea_zone",
+    "37_sea_zone",
+    "38_sea_zone",
+    "39_sea_zone",
+    "79_sea_zone",
+    "burma",
+    "ceylon",
+    "french_indo_china",
+    "india",
+    "kwangsi",
+    "malaya",
+    "shan_state",
+    "siam",
+    "west_india",
+    "yunnan"
+  ],
+  "maxTurns": 1,
+  "winCheck": "roundEnd",
+  "income": false,
+  "purchase": true,
+  "powers": {
+    "UK_Pacific": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 15
+    },
+    "Japan": {
+      "team": "Axis",
+      "controller": "ai",
+      "money": 0
+    }
+  },
+  "turnOrder": [
+    "UK_Pacific",
+    "Japan"
+  ],
+  "setup": {
+    "37_sea_zone": {
+      "units": {
+        "Japan": {
+          "cruiser": 1,
+          "destroyer": 1
+        }
+      }
+    },
+    "39_sea_zone": {
+      "units": {
+        "UK_Pacific": {
+          "destroyer": 1
+        }
+      }
+    },
+    "burma": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 4,
+          "artillery": 1
+        }
+      }
+    },
+    "ceylon": {
+      "owner": "UK_Pacific",
+      "units": {
+        "UK_Pacific": {
+          "fighter": 1
+        }
+      }
+    },
+    "french_indo_china": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 2,
+          "fighter": 3,
+          "bomber": 1
+        }
+      }
+    },
+    "india": {
+      "owner": "UK_Pacific",
+      "units": {
+        "UK_Pacific": {
+          "infantry": 4,
+          "artillery": 1,
+          "aaa": 1,
+          "fighter": 1,
+          "factory": 1
+        }
+      }
+    },
+    "kwangsi": {
+      "owner": "Japan",
+      "units": {}
+    },
+    "malaya": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 1,
+          "fighter": 1
+        }
+      }
+    },
+    "shan_state": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 1
+        }
+      }
+    },
+    "siam": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 1,
+          "fighter": 2,
+          "bomber": 2
+        }
+      }
+    },
+    "west_india": {
+      "owner": "UK_Pacific",
+      "units": {
+        "UK_Pacific": {
+          "infantry": 1,
+          "tank": 1
+        }
+      }
+    },
+    "yunnan": {
+      "owner": "China",
+      "units": {}
+    }
+  },
+  "objectives": [
+    {
+      "type": "hold",
+      "territories": [
+        "india"
+      ]
+    },
+    {
+      "type": "capture",
+      "side": "opponent",
+      "territories": [
+        "india"
+      ]
+    }
+  ],
+  "edited": "2026-12-26T00:45:32.885Z",
+  "balance": {
+    "winRate": 0.3,
+    "games": 30,
+    "ai": 2
+  }
+}

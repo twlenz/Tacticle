@@ -1,0 +1,219 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "war-chest",
+  "title": "War Chest",
+  "description": "Berlin has no more money to send. Whatever the southern front needs, it must take for itself. Bank 60 IPCs by the end of your fourth turn.",
+  "author": "Tacticle",
+  "map": "world_war_ii_v5_1942_second_edition",
+  "ruleset": "1942",
+  "difficulty": "medium",
+  "playable": [
+    "15_sea_zone",
+    "16_sea_zone",
+    "17_sea_zone",
+    "34_sea_zone",
+    "algeria",
+    "archangel",
+    "belorussia",
+    "bulgaria_romania",
+    "caucasus",
+    "egypt",
+    "india",
+    "karelia_s_s_r",
+    "kazakh_s_s_r",
+    "libya",
+    "novosibirsk",
+    "persia",
+    "russia",
+    "trans_jordan",
+    "turkey",
+    "ukraine_s_s_r",
+    "vologda",
+    "west_russia"
+  ],
+  "maxTurns": 4,
+  "winCheck": "turnEnd",
+  "income": true,
+  "purchase": true,
+  "powers": {
+    "Germany": {
+      "team": "Axis",
+      "controller": "human",
+      "money": 0
+    },
+    "Soviet Union": {
+      "team": "Allies",
+      "controller": "ai",
+      "money": 0,
+      "income": 0,
+      "incomeFixed": true
+    },
+    "United Kingdom": {
+      "team": "Allies",
+      "controller": "ai",
+      "money": 0,
+      "income": 0,
+      "incomeFixed": true
+    }
+  },
+  "turnOrder": [
+    "Germany",
+    "Soviet Union",
+    "United Kingdom"
+  ],
+  "setup": {
+    "algeria": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1
+        }
+      }
+    },
+    "archangel": {
+      "owner": "Soviet Union",
+      "units": {}
+    },
+    "belorussia": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2
+        }
+      }
+    },
+    "bulgaria_romania": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "tank": 1
+        }
+      }
+    },
+    "caucasus": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 5,
+          "artillery": 2,
+          "tank": 1,
+          "aaa": 1,
+          "factory": 1
+        }
+      }
+    },
+    "egypt": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "infantry": 2,
+          "artillery": 1
+        }
+      }
+    },
+    "india": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "infantry": 2
+        }
+      }
+    },
+    "karelia_s_s_r": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 1
+        }
+      }
+    },
+    "kazakh_s_s_r": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 1
+        }
+      }
+    },
+    "libya": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "tank": 1
+        }
+      }
+    },
+    "novosibirsk": {
+      "owner": "Soviet Union",
+      "units": {}
+    },
+    "persia": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "infantry": 1
+        }
+      }
+    },
+    "russia": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 4,
+          "artillery": 1,
+          "tank": 1,
+          "fighter": 1,
+          "factory": 1,
+          "aaa": 1
+        }
+      }
+    },
+    "trans_jordan": {
+      "owner": "United Kingdom",
+      "units": {}
+    },
+    "turkey": {
+      "owner": null,
+      "units": {}
+    },
+    "ukraine_s_s_r": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 3,
+          "artillery": 2,
+          "tank": 3,
+          "fighter": 1,
+          "factory": 1
+        }
+      }
+    },
+    "vologda": {
+      "owner": "Soviet Union",
+      "units": {}
+    },
+    "west_russia": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 2
+        }
+      }
+    }
+  },
+  "objectives": [
+    {
+      "type": "bank",
+      "ipc": 60
+    }
+  ],
+  "edited": "2026-12-26T00:46:15.074Z",
+  "balance": {
+    "winRate": 0.367,
+    "games": 30,
+    "ai": 2
+  }
+}

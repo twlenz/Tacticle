@@ -526,7 +526,12 @@ The objective race changes its priorities:
 - **One turn before its last chance:** in noncombat, units two turns from those territories
   move to friendly territory from which they reach one next turn (by land, or from a coast
   where a transport waits); transports sail to sea zones from which a landing zone is in reach
-  next turn. Units already in reach stay.
+  next turn. Units already in reach stay. If enemy warships are in the way or hold the landing zone,
+  transports with an escort close up behind them all the same.
+- **Invasion fleets further out:** loaded transports and the warships with them sail together
+  towards the nearest coast of such a territory, every turn. When some of the warships fought on
+  the way, the rest join them and go no further that turn, so a single ship in a strait can stop
+  the whole fleet there.
 - **Its last turn before the player's last turn** (when the player's objectives are checked
   right after it, with no computer turn in between): every unit that can reach a territory
   the player still has to capture goes to one of them. It estimates the most the player could
@@ -539,8 +544,8 @@ The objective race changes its priorities:
 - **Sea zones its side must hold:** its ships there stay put.
 
 It also plans other amphibious landings when the odds are good, retreats from hopeless fights,
-and only counts landing spots that exist (it doesn't plan carrier moves). It makes no
-multi-turn plans.
+and only counts landing spots that exist (it doesn't plan carrier moves). Apart from
+those approaches it makes no multi-turn plans.
 
 **Settings by role.** The strategy has numeric settings (`AI.DEFAULTS` in `js/ai.js`). The
 side defending the objectives (the computer, in capture and clear puzzles) uses settings found

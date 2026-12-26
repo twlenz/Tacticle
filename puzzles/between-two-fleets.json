@@ -1,0 +1,168 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "between-two-fleets",
+  "title": "Between Two Fleets",
+  "description": "One Japanese squadron is coming down from the Carolines, another is on its way from the home islands. Keep at least one American ship in the waters off Midway for three turns.",
+  "author": "Tacticle",
+  "map": "world_war_ii_v5_1942_second_edition",
+  "ruleset": "1942",
+  "difficulty": "medium",
+  "playable": [
+    "44_sea_zone",
+    "48_sea_zone",
+    "50_sea_zone",
+    "51_sea_zone",
+    "52_sea_zone",
+    "53_sea_zone",
+    "54_sea_zone",
+    "56_sea_zone",
+    "57_sea_zone",
+    "58_sea_zone",
+    "59_sea_zone",
+    "60_sea_zone",
+    "62_sea_zone",
+    "63_sea_zone",
+    "64_sea_zone",
+    "65_sea_zone",
+    "caroline_islands",
+    "hawaiian_islands",
+    "iwo_jima",
+    "japan",
+    "midway",
+    "wake_island"
+  ],
+  "maxTurns": 3,
+  "winCheck": "roundEnd",
+  "income": false,
+  "purchase": false,
+  "powers": {
+    "United States": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 0
+    },
+    "Japan": {
+      "team": "Axis",
+      "controller": "ai",
+      "money": 0
+    }
+  },
+  "turnOrder": [
+    "United States",
+    "Japan"
+  ],
+  "setup": {
+    "52_sea_zone": {
+      "units": {
+        "Japan": {
+          "cruiser": 1,
+          "destroyer": 1,
+          "carrier": 1,
+          "fighter": 1
+        }
+      }
+    },
+    "57_sea_zone": {
+      "units": {
+        "United States": {
+          "battleship": 1,
+          "carrier": 1,
+          "fighter": 2,
+          "cruiser": 2,
+          "destroyer": 1,
+          "submarine": 1
+        }
+      }
+    },
+    "58_sea_zone": {
+      "units": {
+        "Japan": {
+          "submarine": 1
+        }
+      }
+    },
+    "60_sea_zone": {
+      "units": {
+        "Japan": {
+          "battleship": 1,
+          "cruiser": 1,
+          "destroyer": 1
+        }
+      }
+    },
+    "caroline_islands": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 1
+        }
+      }
+    },
+    "hawaiian_islands": {
+      "owner": "United States",
+      "units": {
+        "United States": {
+          "infantry": 1,
+          "bomber": 1,
+          "fighter": 1
+        }
+      }
+    },
+    "iwo_jima": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 1
+        }
+      }
+    },
+    "japan": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 2,
+          "fighter": 1
+        }
+      }
+    },
+    "midway": {
+      "owner": "United States",
+      "units": {
+        "United States": {
+          "infantry": 1,
+          "fighter": 1
+        }
+      }
+    },
+    "wake_island": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 1
+        }
+      }
+    }
+  },
+  "objectives": [
+    {
+      "type": "hold",
+      "territories": [
+        "57_sea_zone"
+      ]
+    },
+    {
+      "type": "destroy",
+      "side": "opponent",
+      "territories": [
+        "57_sea_zone"
+      ]
+    }
+  ],
+  "edited": "2026-12-26T00:46:06.078Z",
+  "balance": {
+    "winRate": 0.6,
+    "games": 30,
+    "ai": 2
+  }
+}

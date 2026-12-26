@@ -1,0 +1,210 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "kiev-counterstroke",
+  "title": "Kiev Counterstroke",
+  "description": "The road to Kiev is open, but Soviet armour is massing around Moscow for a counterstroke. Take Ukraine this turn and still hold it after the Soviet reply.",
+  "author": "Tacticle",
+  "map": "world_war_ii_global_1940_original",
+  "ruleset": "1942",
+  "difficulty": "medium",
+  "playable": [
+    "100_sea_zone",
+    "archangel",
+    "baltic_states",
+    "belarus",
+    "bessarabia",
+    "bryansk",
+    "bulgaria",
+    "caucasus",
+    "eastern_poland",
+    "novgorod",
+    "romania",
+    "rostov",
+    "russia",
+    "samara",
+    "slovakia_hungary",
+    "smolensk",
+    "tambov",
+    "ukraine",
+    "volgograd",
+    "western_ukraine"
+  ],
+  "maxTurns": 1,
+  "winCheck": "roundEnd",
+  "income": false,
+  "purchase": false,
+  "powers": {
+    "Germany": {
+      "team": "Axis",
+      "controller": "human",
+      "money": 0
+    },
+    "Soviet Union": {
+      "team": "Allies",
+      "controller": "ai",
+      "money": 0
+    }
+  },
+  "turnOrder": [
+    "Germany",
+    "Soviet Union"
+  ],
+  "setup": {
+    "archangel": {
+      "owner": "Soviet Union",
+      "units": {}
+    },
+    "baltic_states": {
+      "owner": "Soviet Union",
+      "units": {}
+    },
+    "belarus": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2
+        }
+      }
+    },
+    "bessarabia": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "artillery": 1,
+          "tank": 1
+        }
+      }
+    },
+    "bryansk": {
+      "owner": "Soviet Union",
+      "units": {}
+    },
+    "bulgaria": {
+      "owner": "Neutral_Axis",
+      "units": {}
+    },
+    "caucasus": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 1
+        }
+      }
+    },
+    "eastern_poland": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "fighter": 1
+        }
+      }
+    },
+    "novgorod": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 2
+        }
+      }
+    },
+    "romania": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1,
+          "fighter": 1
+        }
+      }
+    },
+    "rostov": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 2,
+          "artillery": 1
+        }
+      }
+    },
+    "russia": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 3,
+          "tank": 5,
+          "aaa": 1,
+          "fighter": 2
+        }
+      }
+    },
+    "samara": {
+      "owner": "Soviet Union",
+      "units": {}
+    },
+    "slovakia_hungary": {
+      "owner": "Germany",
+      "units": {}
+    },
+    "smolensk": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 3,
+          "artillery": 1
+        }
+      }
+    },
+    "tambov": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 2
+        }
+      }
+    },
+    "ukraine": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 4,
+          "artillery": 1,
+          "aaa": 1
+        }
+      }
+    },
+    "volgograd": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 1,
+          "tank": 1
+        }
+      }
+    },
+    "western_ukraine": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 5,
+          "artillery": 2,
+          "tank": 2
+        }
+      }
+    }
+  },
+  "objectives": [
+    {
+      "type": "capture",
+      "territories": [
+        "ukraine"
+      ]
+    }
+  ],
+  "edited": "2026-12-26T00:45:31.881Z",
+  "balance": {
+    "winRate": 0.233,
+    "games": 30,
+    "ai": 2
+  }
+}

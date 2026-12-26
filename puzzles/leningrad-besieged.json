@@ -1,0 +1,242 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "leningrad-besieged",
+  "title": "Leningrad Besieged",
+  "description": "Germany is closing on Leningrad. Britain cannot send an army, but the RAF is at full strength. The Soviets move first, then the British. Hold Karelia for three turns.",
+  "author": "Tacticle",
+  "map": "world_war_ii_v5_1942_second_edition",
+  "ruleset": "1942",
+  "difficulty": "medium",
+  "playable": [
+    "3_sea_zone",
+    "4_sea_zone",
+    "5_sea_zone",
+    "6_sea_zone",
+    "7_sea_zone",
+    "8_sea_zone",
+    "archangel",
+    "baltic_states",
+    "belorussia",
+    "caucasus",
+    "finland",
+    "france",
+    "germany",
+    "karelia_s_s_r",
+    "northwestern_europe",
+    "norway",
+    "poland",
+    "russia",
+    "sweden",
+    "ukraine_s_s_r",
+    "united_kingdom",
+    "vologda",
+    "west_russia"
+  ],
+  "maxTurns": 3,
+  "winCheck": "roundEnd",
+  "income": true,
+  "purchase": true,
+  "powers": {
+    "Soviet Union": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 9,
+      "income": 9
+    },
+    "United Kingdom": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 0,
+      "income": 0,
+      "incomeFixed": true
+    },
+    "Germany": {
+      "team": "Axis",
+      "controller": "ai",
+      "money": 0,
+      "income": 0,
+      "incomeFixed": true
+    }
+  },
+  "turnOrder": [
+    "Soviet Union",
+    "United Kingdom",
+    "Germany"
+  ],
+  "setup": {
+    "5_sea_zone": {
+      "units": {
+        "Germany": {
+          "cruiser": 1,
+          "submarine": 1,
+          "transport": 1
+        }
+      }
+    },
+    "7_sea_zone": {
+      "units": {
+        "United Kingdom": {
+          "cruiser": 1,
+          "destroyer": 1
+        }
+      }
+    },
+    "archangel": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 1
+        }
+      }
+    },
+    "baltic_states": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 4,
+          "artillery": 1,
+          "tank": 2
+        }
+      }
+    },
+    "belorussia": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2
+        }
+      }
+    },
+    "caucasus": {
+      "owner": "Soviet Union",
+      "units": {}
+    },
+    "finland": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "fighter": 1
+        }
+      }
+    },
+    "france": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2
+        }
+      }
+    },
+    "germany": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1,
+          "bomber": 1,
+          "factory": 1
+        }
+      }
+    },
+    "karelia_s_s_r": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 7,
+          "artillery": 1,
+          "aaa": 1,
+          "factory": 1
+        }
+      }
+    },
+    "northwestern_europe": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "fighter": 1
+        }
+      }
+    },
+    "norway": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1
+        }
+      }
+    },
+    "poland": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "tank": 1
+        }
+      }
+    },
+    "russia": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 2,
+          "tank": 1,
+          "factory": 1
+        }
+      }
+    },
+    "sweden": {
+      "owner": null,
+      "units": {}
+    },
+    "ukraine_s_s_r": {
+      "owner": "Germany",
+      "units": {}
+    },
+    "united_kingdom": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "infantry": 2,
+          "fighter": 4,
+          "bomber": 1,
+          "factory": 1
+        }
+      }
+    },
+    "vologda": {
+      "owner": "Soviet Union",
+      "units": {}
+    },
+    "west_russia": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 2
+        }
+      }
+    }
+  },
+  "objectives": [
+    {
+      "type": "hold",
+      "territories": [
+        "karelia_s_s_r"
+      ]
+    },
+    {
+      "type": "capture",
+      "side": "opponent",
+      "territories": [
+        "karelia_s_s_r"
+      ]
+    }
+  ],
+  "edited": "2026-12-26T00:45:59.664Z",
+  "balance": {
+    "winRate": 0.9,
+    "games": 30,
+    "ai": 2
+  }
+}

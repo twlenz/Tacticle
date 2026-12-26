@@ -1,0 +1,183 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "cut-off-in-karelia",
+  "title": "Cut Off in Karelia",
+  "description": "The army in Karelia is cut off by the German spearhead in West Russia, and Moscow is thinly held. No reinforcements are coming. Hold Russia through the attack.",
+  "author": "Tacticle",
+  "map": "world_war_ii_v5_1942_second_edition",
+  "ruleset": "1942",
+  "difficulty": "hard",
+  "playable": [
+    "16_sea_zone",
+    "4_sea_zone",
+    "5_sea_zone",
+    "archangel",
+    "baltic_states",
+    "belorussia",
+    "bulgaria_romania",
+    "caucasus",
+    "finland",
+    "karelia_s_s_r",
+    "kazakh_s_s_r",
+    "norway",
+    "novosibirsk",
+    "poland",
+    "russia",
+    "ukraine_s_s_r",
+    "vologda",
+    "west_russia"
+  ],
+  "maxTurns": 1,
+  "winCheck": "roundEnd",
+  "income": false,
+  "purchase": false,
+  "powers": {
+    "Soviet Union": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 0
+    },
+    "Germany": {
+      "team": "Axis",
+      "controller": "ai",
+      "money": 0
+    }
+  },
+  "turnOrder": [
+    "Soviet Union",
+    "Germany"
+  ],
+  "setup": {
+    "archangel": {
+      "owner": "Soviet Union",
+      "units": {}
+    },
+    "baltic_states": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 3
+        }
+      }
+    },
+    "belorussia": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "artillery": 1
+        }
+      }
+    },
+    "bulgaria_romania": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1
+        }
+      }
+    },
+    "caucasus": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 1
+        }
+      }
+    },
+    "finland": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2
+        }
+      }
+    },
+    "karelia_s_s_r": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 9
+        }
+      }
+    },
+    "kazakh_s_s_r": {
+      "owner": "Soviet Union",
+      "units": {}
+    },
+    "norway": {
+      "owner": "Germany",
+      "units": {}
+    },
+    "novosibirsk": {
+      "owner": "Soviet Union",
+      "units": {}
+    },
+    "poland": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1
+        }
+      }
+    },
+    "russia": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 6,
+          "artillery": 1,
+          "aaa": 1,
+          "fighter": 1,
+          "factory": 1
+        }
+      }
+    },
+    "ukraine_s_s_r": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "tank": 1,
+          "fighter": 1
+        }
+      }
+    },
+    "vologda": {
+      "owner": "Soviet Union",
+      "units": {}
+    },
+    "west_russia": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 8,
+          "artillery": 2,
+          "tank": 2
+        }
+      }
+    }
+  },
+  "objectives": [
+    {
+      "type": "hold",
+      "territories": [
+        "russia"
+      ]
+    },
+    {
+      "type": "capture",
+      "side": "opponent",
+      "territories": [
+        "russia"
+      ]
+    }
+  ],
+  "edited": "2026-12-26T00:45:33.892Z",
+  "balance": {
+    "winRate": 0.033,
+    "games": 30,
+    "ai": 2
+  }
+}

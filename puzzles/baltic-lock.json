@@ -1,0 +1,202 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "baltic-lock",
+  "title": "Baltic Lock",
+  "description": "The Royal Navy means to force the Baltic. Keep at least one German ship in the Baltic Sea for two turns. You have 28 IPCs and no more coming.",
+  "author": "Tacticle",
+  "map": "world_war_ii_v3_1942",
+  "ruleset": "1942",
+  "difficulty": "medium",
+  "playable": [
+    "12_sea_zone",
+    "2_sea_zone",
+    "3_sea_zone",
+    "4_sea_zone",
+    "5_sea_zone",
+    "6_sea_zone",
+    "7_sea_zone",
+    "8_sea_zone",
+    "baltic_states",
+    "eire",
+    "finland",
+    "france",
+    "germany",
+    "iceland",
+    "karelia_s_s_r",
+    "northwestern_europe",
+    "norway",
+    "poland",
+    "sweden",
+    "united_kingdom"
+  ],
+  "maxTurns": 2,
+  "winCheck": "roundEnd",
+  "income": false,
+  "purchase": true,
+  "powers": {
+    "Germany": {
+      "team": "Axis",
+      "controller": "human",
+      "money": 28
+    },
+    "United Kingdom": {
+      "team": "Allies",
+      "controller": "ai",
+      "money": 0
+    }
+  },
+  "turnOrder": [
+    "Germany",
+    "United Kingdom"
+  ],
+  "setup": {
+    "2_sea_zone": {
+      "units": {
+        "United Kingdom": {
+          "carrier": 1,
+          "fighter": 2,
+          "destroyer": 1
+        }
+      }
+    },
+    "5_sea_zone": {
+      "units": {
+        "Germany": {
+          "cruiser": 1,
+          "submarine": 1,
+          "transport": 1
+        }
+      }
+    },
+    "6_sea_zone": {
+      "units": {
+        "United Kingdom": {
+          "battleship": 1,
+          "cruiser": 1,
+          "destroyer": 1
+        }
+      }
+    },
+    "7_sea_zone": {
+      "units": {
+        "United Kingdom": {
+          "destroyer": 1
+        }
+      }
+    },
+    "baltic_states": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1
+        }
+      }
+    },
+    "eire": {
+      "owner": null,
+      "units": {}
+    },
+    "finland": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1
+        }
+      }
+    },
+    "france": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1
+        }
+      }
+    },
+    "germany": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 3,
+          "fighter": 2,
+          "factory": 1,
+          "aaa": 1
+        }
+      }
+    },
+    "iceland": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "infantry": 1
+        }
+      }
+    },
+    "karelia_s_s_r": {
+      "owner": "Soviet Union",
+      "units": {}
+    },
+    "northwestern_europe": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "fighter": 1
+        }
+      }
+    },
+    "norway": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "fighter": 1
+        }
+      }
+    },
+    "poland": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1
+        }
+      }
+    },
+    "sweden": {
+      "owner": null,
+      "units": {}
+    },
+    "united_kingdom": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "infantry": 3,
+          "fighter": 1,
+          "bomber": 1,
+          "factory": 1
+        }
+      }
+    }
+  },
+  "objectives": [
+    {
+      "type": "hold",
+      "territories": [
+        "5_sea_zone"
+      ]
+    },
+    {
+      "type": "destroy",
+      "side": "opponent",
+      "territories": [
+        "5_sea_zone"
+      ]
+    }
+  ],
+  "edited": "2026-12-26T00:45:51.395Z",
+  "balance": {
+    "winRate": 0,
+    "games": 30,
+    "ai": 2
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "road-to-ploesti",
+  "title": "Road to Ploesti",
+  "description": "You have 24 IPCs, a small factory in the Caucasus and two turns to reach the Romanian oil fields. Spend it well.",
+  "author": "Tacticle",
+  "map": "world_war_ii_v3_1942",
+  "ruleset": "1942",
+  "difficulty": "medium",
+  "playable": [
+    "16_sea_zone",
+    "archangel",
+    "balkans",
+    "baltic_states",
+    "belorussia",
+    "bulgaria_romania",
+    "caucasus",
+    "czechoslovakia_hungary",
+    "east_poland",
+    "eastern_ukraine",
+    "kazakh_s_s_r",
+    "poland",
+    "russia",
+    "turkey",
+    "ukraine"
+  ],
+  "maxTurns": 2,
+  "winCheck": "turnEnd",
+  "income": false,
+  "purchase": true,
+  "powers": {
+    "Soviet Union": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 24
+    },
+    "Germany": {
+      "team": "Axis",
+      "controller": "ai",
+      "money": 0
+    },
+    "Italy": {
+      "team": "Axis",
+      "controller": "ai",
+      "money": 0
+    }
+  },
+  "turnOrder": [
+    "Soviet Union",
+    "Germany",
+    "Italy"
+  ],
+  "setup": {
+    "archangel": {
+      "owner": "Soviet Union",
+      "units": {}
+    },
+    "balkans": {
+      "owner": "Italy",
+      "units": {
+        "Italy": {
+          "infantry": 1
+        }
+      }
+    },
+    "baltic_states": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1
+        }
+      }
+    },
+    "belorussia": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 3
+        }
+      }
+    },
+    "bulgaria_romania": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 3,
+          "artillery": 1,
+          "tank": 1,
+          "aaa": 1
+        }
+      }
+    },
+    "caucasus": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 4,
+          "artillery": 2,
+          "tank": 1,
+          "factory": 1
+        }
+      }
+    },
+    "czechoslovakia_hungary": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1,
+          "tank": 1
+        }
+      }
+    },
+    "east_poland": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "tank": 1
+        }
+      }
+    },
+    "eastern_ukraine": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 3,
+          "artillery": 1
+        }
+      }
+    },
+    "kazakh_s_s_r": {
+      "owner": "Soviet Union",
+      "units": {}
+    },
+    "poland": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2
+        }
+      }
+    },
+    "russia": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 2,
+          "fighter": 1,
+          "factory": 1
+        }
+      }
+    },
+    "turkey": {
+      "owner": null,
+      "units": {}
+    },
+    "ukraine": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "artillery": 1
+        }
+      }
+    }
+  },
+  "objectives": [
+    {
+      "type": "capture",
+      "territories": [
+        "bulgaria_romania"
+      ]
+    }
+  ],
+  "edited": "2026-12-26T00:45:45.894Z",
+  "balance": {
+    "winRate": 0,
+    "games": 30,
+    "ai": 2
+  }
+}

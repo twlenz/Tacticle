@@ -1,0 +1,191 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "iwo-jima-station",
+  "title": "Iwo Jima Station",
+  "description": "The shipyards of Japan launch new hulls every turn. Your task force holds the waters off Iwo Jima. Keep at least one American ship there for four turns.",
+  "author": "Tacticle",
+  "map": "world_war_ii_v5_1942_second_edition",
+  "ruleset": "1942",
+  "difficulty": "hard",
+  "playable": [
+    "44_sea_zone",
+    "48_sea_zone",
+    "49_sea_zone",
+    "50_sea_zone",
+    "51_sea_zone",
+    "52_sea_zone",
+    "53_sea_zone",
+    "57_sea_zone",
+    "58_sea_zone",
+    "59_sea_zone",
+    "60_sea_zone",
+    "61_sea_zone",
+    "62_sea_zone",
+    "63_sea_zone",
+    "64_sea_zone",
+    "caroline_islands",
+    "iwo_jima",
+    "japan",
+    "manchuria",
+    "midway",
+    "okinawa",
+    "philippine_islands",
+    "wake_island"
+  ],
+  "maxTurns": 4,
+  "winCheck": "roundEnd",
+  "income": true,
+  "purchase": true,
+  "powers": {
+    "United States": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 0,
+      "income": 0,
+      "incomeFixed": true
+    },
+    "Japan": {
+      "team": "Axis",
+      "controller": "ai",
+      "money": 28,
+      "income": 28,
+      "incomeFixed": true
+    }
+  },
+  "turnOrder": [
+    "United States",
+    "Japan"
+  ],
+  "setup": {
+    "48_sea_zone": {
+      "units": {
+        "Japan": {
+          "battleship": 1,
+          "cruiser": 1,
+          "destroyer": 1
+        }
+      }
+    },
+    "50_sea_zone": {
+      "units": {
+        "Japan": {
+          "submarine": 1
+        }
+      }
+    },
+    "59_sea_zone": {
+      "units": {
+        "United States": {
+          "battleship": 1,
+          "cruiser": 1,
+          "destroyer": 2,
+          "carrier": 1,
+          "fighter": 2,
+          "submarine": 2
+        }
+      }
+    },
+    "60_sea_zone": {
+      "units": {
+        "Japan": {
+          "cruiser": 1,
+          "destroyer": 1
+        }
+      }
+    },
+    "62_sea_zone": {
+      "units": {
+        "Japan": {
+          "submarine": 1
+        }
+      }
+    },
+    "caroline_islands": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 1
+        }
+      }
+    },
+    "iwo_jima": {
+      "owner": "United States",
+      "units": {
+        "United States": {
+          "infantry": 1,
+          "fighter": 1
+        }
+      }
+    },
+    "japan": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 3,
+          "fighter": 1,
+          "factory": 1
+        }
+      }
+    },
+    "manchuria": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 1
+        }
+      }
+    },
+    "midway": {
+      "owner": "United States",
+      "units": {
+        "United States": {
+          "infantry": 1,
+          "bomber": 1
+        }
+      }
+    },
+    "okinawa": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 1,
+          "fighter": 1
+        }
+      }
+    },
+    "philippine_islands": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 1
+        }
+      }
+    },
+    "wake_island": {
+      "owner": "Japan",
+      "units": {}
+    }
+  },
+  "objectives": [
+    {
+      "type": "hold",
+      "territories": [
+        "59_sea_zone"
+      ]
+    },
+    {
+      "type": "destroy",
+      "side": "opponent",
+      "territories": [
+        "59_sea_zone"
+      ]
+    }
+  ],
+  "edited": "2026-12-26T00:46:17.006Z",
+  "balance": {
+    "winRate": 0.267,
+    "games": 30,
+    "ai": 2
+  }
+}

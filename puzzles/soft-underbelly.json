@@ -1,0 +1,232 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "soft-underbelly",
+  "title": "The Soft Underbelly",
+  "description": "An American task force lies off Gibraltar and another is idling in the Red Sea. The British Eighth Army moves first. Take Southern Europe this turn.",
+  "author": "Tacticle",
+  "map": "world_war_ii_v5_1942_second_edition",
+  "ruleset": "1942",
+  "difficulty": "hard",
+  "playable": [
+    "13_sea_zone",
+    "14_sea_zone",
+    "15_sea_zone",
+    "16_sea_zone",
+    "17_sea_zone",
+    "34_sea_zone",
+    "algeria",
+    "anglo_egyptian_sudan",
+    "bulgaria_romania",
+    "egypt",
+    "france",
+    "gibraltar",
+    "india",
+    "italy",
+    "libya",
+    "morocco",
+    "persia",
+    "saudi_arabia",
+    "southern_europe",
+    "trans_jordan",
+    "turkey"
+  ],
+  "maxTurns": 1,
+  "winCheck": "turnEnd",
+  "income": false,
+  "purchase": false,
+  "powers": {
+    "United Kingdom": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 0
+    },
+    "United States": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 0
+    },
+    "Germany": {
+      "team": "Axis",
+      "controller": "ai",
+      "money": 0
+    }
+  },
+  "turnOrder": [
+    "United Kingdom",
+    "United States",
+    "Germany"
+  ],
+  "setup": {
+    "13_sea_zone": {
+      "units": {
+        "United States": {
+          "cruiser": 1,
+          "destroyer": 1,
+          "transport": 2,
+          "infantry": 2,
+          "artillery": 1,
+          "tank": 1
+        }
+      }
+    },
+    "14_sea_zone": {
+      "units": {
+        "Germany": {
+          "destroyer": 1
+        }
+      }
+    },
+    "15_sea_zone": {
+      "units": {
+        "Germany": {
+          "destroyer": 1
+        }
+      }
+    },
+    "17_sea_zone": {
+      "units": {
+        "United Kingdom": {
+          "destroyer": 1
+        }
+      }
+    },
+    "34_sea_zone": {
+      "units": {
+        "United States": {
+          "battleship": 1,
+          "cruiser": 1,
+          "transport": 3,
+          "infantry": 3,
+          "artillery": 1,
+          "tank": 2
+        }
+      }
+    },
+    "algeria": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1
+        }
+      }
+    },
+    "anglo_egyptian_sudan": {
+      "owner": "United Kingdom",
+      "units": {}
+    },
+    "bulgaria_romania": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2
+        }
+      }
+    },
+    "egypt": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "infantry": 3,
+          "artillery": 1,
+          "tank": 1,
+          "fighter": 1
+        }
+      }
+    },
+    "france": {
+      "owner": "Germany",
+      "units": {}
+    },
+    "gibraltar": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "fighter": 1
+        }
+      }
+    },
+    "india": {
+      "owner": "United Kingdom",
+      "units": {}
+    },
+    "italy": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "artillery": 1,
+          "fighter": 1,
+          "aaa": 1
+        }
+      }
+    },
+    "libya": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "artillery": 1,
+          "tank": 1
+        }
+      }
+    },
+    "morocco": {
+      "owner": "United States",
+      "units": {
+        "United States": {
+          "infantry": 1
+        }
+      }
+    },
+    "persia": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "infantry": 1,
+          "tank": 1
+        }
+      }
+    },
+    "saudi_arabia": {
+      "owner": null,
+      "units": {}
+    },
+    "southern_europe": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 4,
+          "artillery": 1,
+          "tank": 1
+        }
+      }
+    },
+    "trans_jordan": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2
+        }
+      }
+    },
+    "turkey": {
+      "owner": null,
+      "units": {}
+    }
+  },
+  "objectives": [
+    {
+      "type": "capture",
+      "territories": [
+        "southern_europe"
+      ]
+    }
+  ],
+  "edited": "2026-12-26T00:45:40.280Z",
+  "balance": {
+    "winRate": 0,
+    "games": 30,
+    "ai": 2
+  }
+}

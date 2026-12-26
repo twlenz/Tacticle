@@ -1,0 +1,207 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "cut-the-purse",
+  "title": "Cut the Purse",
+  "description": "Moscow is hoarding every rouble for next year's offensive. Hold Ukraine for three turns and do not let the Soviet treasury reach 52 IPCs.",
+  "author": "Tacticle",
+  "map": "world_war_ii_v5_1942_second_edition",
+  "ruleset": "1942",
+  "difficulty": "medium",
+  "playable": [
+    "16_sea_zone",
+    "archangel",
+    "baltic_states",
+    "belorussia",
+    "bulgaria_romania",
+    "caucasus",
+    "evenki_national_okrug",
+    "finland",
+    "germany",
+    "karelia_s_s_r",
+    "kazakh_s_s_r",
+    "norway",
+    "novosibirsk",
+    "persia",
+    "poland",
+    "russia",
+    "ukraine_s_s_r",
+    "vologda",
+    "west_russia"
+  ],
+  "maxTurns": 3,
+  "winCheck": "roundEnd",
+  "income": true,
+  "purchase": false,
+  "powers": {
+    "Germany": {
+      "team": "Axis",
+      "controller": "human",
+      "money": 0,
+      "income": 0,
+      "incomeFixed": true
+    },
+    "Soviet Union": {
+      "team": "Allies",
+      "controller": "ai",
+      "money": 0
+    }
+  },
+  "turnOrder": [
+    "Germany",
+    "Soviet Union"
+  ],
+  "setup": {
+    "archangel": {
+      "owner": "Soviet Union",
+      "units": {}
+    },
+    "baltic_states": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "artillery": 1,
+          "tank": 1
+        }
+      }
+    },
+    "belorussia": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 3,
+          "artillery": 1,
+          "tank": 1
+        }
+      }
+    },
+    "bulgaria_romania": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "fighter": 1
+        }
+      }
+    },
+    "caucasus": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 3,
+          "artillery": 1
+        }
+      }
+    },
+    "evenki_national_okrug": {
+      "owner": "Soviet Union",
+      "units": {}
+    },
+    "finland": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 3
+        }
+      }
+    },
+    "germany": {
+      "owner": "Germany",
+      "units": {}
+    },
+    "karelia_s_s_r": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 2
+        }
+      }
+    },
+    "kazakh_s_s_r": {
+      "owner": "Soviet Union",
+      "units": {}
+    },
+    "norway": {
+      "owner": "Germany",
+      "units": {}
+    },
+    "novosibirsk": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 1
+        }
+      }
+    },
+    "persia": {
+      "owner": "United Kingdom",
+      "units": {}
+    },
+    "poland": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2
+        }
+      }
+    },
+    "russia": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 6,
+          "artillery": 1,
+          "tank": 2,
+          "fighter": 1,
+          "aaa": 1
+        }
+      }
+    },
+    "ukraine_s_s_r": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 6,
+          "artillery": 2,
+          "tank": 4,
+          "fighter": 1
+        }
+      }
+    },
+    "vologda": {
+      "owner": "Soviet Union",
+      "units": {}
+    },
+    "west_russia": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 5,
+          "artillery": 1,
+          "tank": 1,
+          "aaa": 1
+        }
+      }
+    }
+  },
+  "objectives": [
+    {
+      "type": "hold",
+      "territories": [
+        "ukraine_s_s_r"
+      ]
+    },
+    {
+      "type": "bank",
+      "side": "opponent",
+      "ipc": 52
+    }
+  ],
+  "edited": "2026-12-26T00:46:03.098Z",
+  "balance": {
+    "winRate": 0.1,
+    "games": 30,
+    "ai": 2
+  }
+}

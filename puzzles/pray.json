@@ -1,0 +1,89 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "pray",
+  "title": "Pray",
+  "description": "Two infantry. Three countries. One infantry in each of them. Cairo by the end of turn three. You know what to do.",
+  "author": "Tacticle",
+  "map": "world_war_ii_v5_1942_second_edition",
+  "ruleset": "1942",
+  "difficulty": "hard",
+  "playable": [
+    "13_sea_zone",
+    "14_sea_zone",
+    "15_sea_zone",
+    "17_sea_zone",
+    "algeria",
+    "egypt",
+    "libya",
+    "morocco"
+  ],
+  "maxTurns": 3,
+  "winCheck": "turnEnd",
+  "income": false,
+  "purchase": false,
+  "powers": {
+    "United Kingdom": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 0
+    },
+    "Germany": {
+      "team": "Axis",
+      "controller": "ai",
+      "money": 0
+    }
+  },
+  "turnOrder": [
+    "United Kingdom",
+    "Germany"
+  ],
+  "setup": {
+    "algeria": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1
+        }
+      }
+    },
+    "egypt": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1
+        }
+      }
+    },
+    "libya": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1
+        }
+      }
+    },
+    "morocco": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "infantry": 2
+        }
+      }
+    }
+  },
+  "objectives": [
+    {
+      "type": "capture",
+      "territories": [
+        "egypt"
+      ]
+    }
+  ],
+  "edited": "2026-12-26T00:45:58.131Z",
+  "balance": {
+    "winRate": 0,
+    "games": 30,
+    "ai": 2
+  }
+}

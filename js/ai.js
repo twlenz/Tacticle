@@ -796,12 +796,13 @@
     /**
      * Sea zones ship `u` could reach from `from` with `ml` moves this phase (ships stop in zones with
      * enemy warships, canals need a friendly owner): {zone: moves}. Zones with enemy warships are left
-     * out, unless `endHostile` (then they can be the end of the move, as an attack).
+     * out, unless `endHostile` (then they can be the end of the move, as an attack) or `through` (as if they
+     * had been sunk).
      */
-    _seaReach(u, from, ml, endHostile) {
+    _seaReach(u, from, ml, endHostile, through) {
       const g = this.g;
       const p = u.o;
-      const blocked = (x) => g.enemies(x, p).some((e) => g.blocksShips(e, u));
+      const blocked = (x) => !through && g.enemies(x, p).some((e) => g.blocksShips(e, u));
       const dist = { [from]: 0 };
       const q = [from];
       while (q.length) {
@@ -1191,6 +1192,48 @@
       }
     }
     /**
+     * Invasion fleets still too far out to land next turn: loaded transports and the warships in their sea zone
+     * sail together towards the nearest coast of a target. When some of the warships fought ahead of them this
+     * turn, the others close up to those and go no further, so the fleet stays whole. Returns the ids of the
+     * ships placed (kept there).
+     */
+    _sailInvasion(doMove, sit, keep) {
+      const g = this.g;
+      const p = g.current();
+      const pinned = new Set();
+      const targets = this._attackTargets(sit);
+      if (!targets.length || this._laterTeamTurns() < 1) return pinned;
+      const kept = (u) => keep && keep.has(u.id);
+      const shores = new Set([].concat(...targets.map((t) => g.B.adj[t].filter((z) => g.B.isSea(z)))));
+      const probe = { o: p, t: 'transport' };
+      const togo = (z) => { const r = this._seaReach(probe, z, 20, false, true); return Math.min(99, ...[...shores].map((x) => (r[x] === undefined ? 99 : r[x]))); };
+      const warships = (z) => g.units(z).filter((u) => u.o === p && g.def(u).domain === 'sea' && !g.def(u).transport && g.def(u).att > 0);
+      const trMove = g.R.units.transport ? g.R.units.transport.move : 2;
+      for (const z0 of [...g.B.playable]) {
+        if (!g.B.isSea(z0)) continue;
+        const cargo = new Set(g.units(z0).filter((u) => u.tr).map((u) => u.tr));
+        const boats = g.units(z0).filter((u) => u.o === p && g.def(u).transport && cargo.has(u.id) && !kept(u) && g.canUnitMove(u, z0));
+        const left = boats.length ? togo(z0) : 0;
+        if (!boats.length || left <= trMove || left >= 99) continue;
+        const escort = warships(z0).filter((u) => g.canUnitMove(u, z0) && !kept(u));
+        let best = null;
+        const reach = this._seaReach(boats[0], z0, boats[0].ml);
+        const van = Object.keys(reach).filter((z) => warships(z).some((u) => u.f || u.cm));
+        if (van.includes(z0)) continue;
+        for (const z of van.length ? van : Object.keys(reach)) {
+          const n = z === z0 ? left : togo(z);
+          if (z === z0 || n >= left || !boats.every((u) => g.checkMove(z0, [u.id], z).ok)) continue;
+          const along = escort.filter((u) => g.checkMove(z0, [u.id], z).ok);
+          if (!warships(z).length && !along.length) continue;
+          const sc = -n * 10 + warships(z).length + along.length;
+          if (!best || sc > best.sc) best = { z, sc, along };
+        }
+        if (!best) continue;
+        for (const u of boats.concat(best.along)) if (doMove(z0, [u.id], best.z)) pinned.add(u.id);
+      }
+      return pinned;
+    }
+    /**
      * Staging (the turn before the computer's last chance at its objectives): land units that are two
      * turns away move to friendly territory from which they reach an objective next turn, by land or from
      * a coast where a transport waits; transports sail to zones from which a landing zone is in reach next
@@ -1210,12 +1253,17 @@
       // sea zones from which a transport reaches a landing zone next turn (full move)
       const trMove = g.R.units.transport ? g.R.units.transport.move : 2;
       const launch = new Set();
+      const guarded = new Set(); // the same, but enemy warships are in the way or hold the landing zone: the escorts must clear them first
       for (const z of g.B.playable) {
         if (!g.B.isSea(z) || g.hostileSurface(z, p)) continue;
         const probe = { o: p, t: 'transport' };
         const reach = this._seaReach(probe, z, trMove);
-        if (targets.some((t) => landZonesOf(t).some((lz) => reach[lz] !== undefined && !g.hostileSurface(lz, p)))) launch.add(z);
+        const zones = [].concat(...targets.map(landZonesOf));
+        if (zones.some((lz) => reach[lz] !== undefined)) { launch.add(z); continue; }
+        const far = this._seaReach(probe, z, trMove, false, true);
+        if (zones.some((lz) => far[lz] !== undefined)) guarded.add(z);
       }
+      const escorts = [...g.B.playable].some((z) => g.B.isSea(z) && g.units(z).some((u) => u.o === p && g.def(u).domain === 'sea' && g.def(u).att > 0));
       const risk = (X) => this._threat(X, p) - this._defense(X, p);
       // 1) transports: sail to (or stay in) a launch zone, preferring one next to our land units
       const ownLand = (X) => g.units(X).filter((u) => u.o === p && g.def(u).domain === 'land' && !g.def(u).infrastructure && !g.def(u).aa).length;
@@ -1227,10 +1275,13 @@
           if (!g.canUnitMove(tr, z0)) continue;
           const reach = this._seaReach(tr, z0, tr.ml);
           let best = null;
-          for (const z of Object.keys(reach)) {
-            if (!launch.has(z) || !g.checkMove(z0, [tr.id], z).ok) continue;
-            const sc = g.B.adj[z].reduce((a, X) => a + (g.B.isLand(X) && g.friendlyOwner(X, p) ? ownLand(X) : 0), 0) - reach[z] * 0.1;
-            if (!best || sc > best.sc) best = { z, sc };
+          for (const from of escorts ? [launch, guarded] : [launch]) {
+            if (best || (from === guarded && guarded.has(z0))) break;
+            for (const z of Object.keys(reach)) {
+              if (!from.has(z) || !g.checkMove(z0, [tr.id], z).ok) continue;
+              const sc = g.B.adj[z].reduce((a, X) => a + (g.B.isLand(X) && g.friendlyOwner(X, p) ? ownLand(X) : 0), 0) - reach[z] * 0.1;
+              if (!best || sc > best.sc) best = { z, sc };
+            }
           }
           if (best && doMove(z0, [tr.id], best.z)) { pinned.add(tr.id); trZones.add(best.z); }
         }
@@ -1448,6 +1499,7 @@
       };
       // the endgame: bring everything to the objectives (and keep it there)
       const held = this._planHold(doMove, sit);
+      for (const id of this._sailInvasion(doMove, sit, held)) held.add(id);
       const pinned = new Set([...held, ...this._stageForObjectives(doMove, sit, held)]);
       const free = (u) => !pinned.has(u.id);
       if (this.opts.valueMoves && V && V.model) this._valueMoves(doMove, D, pinned);

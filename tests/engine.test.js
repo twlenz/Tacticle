@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const E = require('../js/engine.js');
+const AI = require('../js/ai.js');
 const { map, scenario } = require('./fixture.js');
 
 function newGame(over, seed) {
@@ -1515,4 +1516,44 @@ test('setup cargo fills transports biggest units first, whatever order it is lis
   assert.ok(!E.Game.validate(map, sc).some((i) => /do(es)? not fit/.test(i.msg)));
   sc.setup.S1.units.Germany.infantry = 4;
   assert.ok(E.Game.validate(map, sc).some((i) => i.level === 'warn' && /1 Germany land unit does not fit/.test(i.msg)));
+});
+
+// ---- the computer's invasion fleet sails together, and a ship in a strait stops it (js/ai.js _sailInvasion)
+function invasionGame(blocker) {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const m = JSON.parse(fs.readFileSync(path.join(__dirname, '../maps/world_war_ii_v5_1942_second_edition.json'), 'utf8'));
+  const z = (n) => `${n}_sea_zone`;
+  const setup = {
+    egypt: { owner: 'United Kingdom', units: { 'United Kingdom': { infantry: 3 } } },
+    [z(12)]: { units: { Germany: { battleship: 1, cruiser: 1, transport: 2, infantry: 4 } } },
+  };
+  if (blocker) setup[z(13)] = { units: { 'United Kingdom': { destroyer: 1 } } };
+  return E.Game.create(m, {
+    id: 't', title: 'T', map: m.id, ruleset: '1942', maxTurns: 3, winCheck: 'roundEnd', income: false, purchase: false,
+    playable: ['egypt', 'libya', z(9), z(12), z(13), z(14), z(15), z(17)],
+    powers: { 'United Kingdom': { team: 'Allies', controller: 'human', money: 0 }, Germany: { team: 'Axis', controller: 'ai', money: 0 } },
+    turnOrder: ['United Kingdom', 'Germany'], setup,
+    objectives: [{ type: 'hold', territories: ['egypt'] }, { type: 'capture', side: 'opponent', territories: ['egypt'] }],
+  }, { seed: 4 });
+}
+function playAiTurn(g) {
+  g.s.autoCasualties = true;
+  let n = 0;
+  while (g.isHuman(g.current()) && n++ < 10) g.nextPhase();
+  const ai = new AI(g);
+  while (g.phase !== 'gameOver' && !g.isHuman(g.current()) && n++ < 500) {
+    if (!ai.step()) { if (g.s.battle && !g.s.battle.over) g.autoResolve(); else break; }
+  }
+}
+const fleetAt = (g) => Object.keys(g.s.terr).filter((id) => g.B.isSea(id) && g.units(id).some((u) => u.o === 'Germany'));
+test('AI: an invasion fleet more than a turn away sails towards its objective with its escort', () => {
+  const g = invasionGame(false);
+  playAiTurn(g);
+  assert.deepEqual(fleetAt(g), ['14_sea_zone']);
+});
+test('AI: a destroyer in the strait holds the whole fleet there for the turn', () => {
+  const g = invasionGame(true);
+  playAiTurn(g);
+  assert.deepEqual(fleetAt(g), ['13_sea_zone']);
 });

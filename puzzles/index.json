@@ -11,6 +11,26 @@
       "edited": "2026-12-09T19:59:31.668Z"
     },
     {
+      "id": "baltic-lock",
+      "file": "puzzles/baltic-lock.json",
+      "title": "Baltic Lock",
+      "map": "world_war_ii_v3_1942",
+      "ruleset": "1942",
+      "maxTurns": 2,
+      "difficulty": "medium",
+      "edited": "2026-12-26T00:45:51.395Z"
+    },
+    {
+      "id": "between-two-fleets",
+      "file": "puzzles/between-two-fleets.json",
+      "title": "Between Two Fleets",
+      "map": "world_war_ii_v5_1942_second_edition",
+      "ruleset": "1942",
+      "maxTurns": 3,
+      "difficulty": "medium",
+      "edited": "2026-12-26T00:46:06.078Z"
+    },
+    {
       "id": "block-the-blitz",
       "file": "puzzles/block-the-blitz.json",
       "title": "Block the Blitz",
@@ -61,6 +81,36 @@
       "edited": "2026-12-09T19:59:30.668Z"
     },
     {
+      "id": "covering-force",
+      "file": "puzzles/covering-force.json",
+      "title": "The Covering Force",
+      "map": "world_war_ii_v5_1942_second_edition",
+      "ruleset": "1942",
+      "maxTurns": 1,
+      "difficulty": "medium",
+      "edited": "2026-12-26T00:45:36.980Z"
+    },
+    {
+      "id": "cut-off-in-karelia",
+      "file": "puzzles/cut-off-in-karelia.json",
+      "title": "Cut Off in Karelia",
+      "map": "world_war_ii_v5_1942_second_edition",
+      "ruleset": "1942",
+      "maxTurns": 1,
+      "difficulty": "hard",
+      "edited": "2026-12-26T00:45:33.892Z"
+    },
+    {
+      "id": "cut-the-purse",
+      "file": "puzzles/cut-the-purse.json",
+      "title": "Cut the Purse",
+      "map": "world_war_ii_v5_1942_second_edition",
+      "ruleset": "1942",
+      "maxTurns": 3,
+      "difficulty": "medium",
+      "edited": "2026-12-26T00:46:03.098Z"
+    },
+    {
       "id": "defend-moscow",
       "file": "puzzles/defend-moscow.json",
       "title": "Defend Moscow",
@@ -89,6 +139,16 @@
       "maxTurns": 3,
       "difficulty": "medium",
       "edited": "2026-11-26T02:39:21.000Z"
+    },
+    {
+      "id": "destination-algiers",
+      "file": "puzzles/destination-algiers.json",
+      "title": "Destination Algiers",
+      "map": "world_war_ii_v5_1942_second_edition",
+      "ruleset": "1942",
+      "maxTurns": 3,
+      "difficulty": "easy",
+      "edited": "2026-12-26T00:46:13.342Z"
     },
     {
       "id": "east-african-sweep",
@@ -171,6 +231,16 @@
       "edited": "2026-11-20T04:49:48.000Z"
     },
     {
+      "id": "iwo-jima-station",
+      "file": "puzzles/iwo-jima-station.json",
+      "title": "Iwo Jima Station",
+      "map": "world_war_ii_v5_1942_second_edition",
+      "ruleset": "1942",
+      "maxTurns": 4,
+      "difficulty": "hard",
+      "edited": "2026-12-26T00:46:17.006Z"
+    },
+    {
       "id": "karelian-front",
       "file": "puzzles/karelian-front.json",
       "title": "Karelian Front",
@@ -189,6 +259,36 @@
       "maxTurns": 1,
       "difficulty": "hard",
       "edited": "2026-12-09T19:59:28.668Z"
+    },
+    {
+      "id": "kharkov-winter",
+      "file": "puzzles/kharkov-winter.json",
+      "title": "Kharkov, Winter",
+      "map": "world_war_ii_v3_1942",
+      "ruleset": "1942",
+      "maxTurns": 2,
+      "difficulty": "hard",
+      "edited": "2026-12-26T00:45:42.968Z"
+    },
+    {
+      "id": "kiev-counterstroke",
+      "file": "puzzles/kiev-counterstroke.json",
+      "title": "Kiev Counterstroke",
+      "map": "world_war_ii_global_1940_original",
+      "ruleset": "1942",
+      "maxTurns": 1,
+      "difficulty": "medium",
+      "edited": "2026-12-26T00:45:31.881Z"
+    },
+    {
+      "id": "leningrad-besieged",
+      "file": "puzzles/leningrad-besieged.json",
+      "title": "Leningrad Besieged",
+      "map": "world_war_ii_v5_1942_second_edition",
+      "ruleset": "1942",
+      "maxTurns": 3,
+      "difficulty": "medium",
+      "edited": "2026-12-26T00:45:59.664Z"
     },
     {
       "id": "malayan-gambit",
@@ -331,6 +431,16 @@
       "edited": "2026-12-02T19:21:08.042Z"
     },
     {
+      "id": "pray",
+      "file": "puzzles/pray.json",
+      "title": "Pray",
+      "map": "world_war_ii_v5_1942_second_edition",
+      "ruleset": "1942",
+      "maxTurns": 3,
+      "difficulty": "hard",
+      "edited": "2026-12-26T00:45:58.131Z"
+    },
+    {
       "id": "preserve-egypt",
       "file": "puzzles/preserve-egypt.json",
       "title": "Preserve Egypt",
@@ -341,6 +451,26 @@
       "edited": "2026-12-02T05:04:53.593Z"
     },
     {
+      "id": "quick-warm-up",
+      "file": "puzzles/quick-warm-up.json",
+      "title": "Quick Warm-Up",
+      "map": "world_war_ii_v5_1942_second_edition",
+      "ruleset": "1942",
+      "maxTurns": 100,
+      "difficulty": "easy",
+      "edited": "2026-12-26T00:47:36.593Z"
+    },
+    {
+      "id": "race-to-the-rhine",
+      "file": "puzzles/race-to-the-rhine.json",
+      "title": "Race to the Rhine",
+      "map": "world_war_ii_global_1940_original",
+      "ruleset": "1942",
+      "maxTurns": 2,
+      "difficulty": "medium",
+      "edited": "2026-12-26T00:45:41.818Z"
+    },
+    {
       "id": "road-to-cairo",
       "file": "puzzles/road-to-cairo.json",
       "title": "Road to Cairo",
@@ -349,6 +479,16 @@
       "maxTurns": 4,
       "difficulty": "medium",
       "edited": "2026-11-18T06:30:59.000Z"
+    },
+    {
+      "id": "road-to-ploesti",
+      "file": "puzzles/road-to-ploesti.json",
+      "title": "Road to Ploesti",
+      "map": "world_war_ii_v3_1942",
+      "ruleset": "1942",
+      "maxTurns": 2,
+      "difficulty": "medium",
+      "edited": "2026-12-26T00:45:45.894Z"
     },
     {
       "id": "rommels-dash",
@@ -391,6 +531,26 @@
       "edited": "2026-11-18T06:30:59.000Z"
     },
     {
+      "id": "soft-underbelly",
+      "file": "puzzles/soft-underbelly.json",
+      "title": "The Soft Underbelly",
+      "map": "world_war_ii_v5_1942_second_edition",
+      "ruleset": "1942",
+      "maxTurns": 1,
+      "difficulty": "hard",
+      "edited": "2026-12-26T00:45:40.280Z"
+    },
+    {
+      "id": "solomons-sky",
+      "file": "puzzles/solomons-sky.json",
+      "title": "Solomons Sky",
+      "map": "world_war_ii_v5_1942_second_edition",
+      "ruleset": "1942",
+      "maxTurns": 2,
+      "difficulty": "medium",
+      "edited": "2026-12-26T00:45:54.177Z"
+    },
+    {
       "id": "spoiling-attack",
       "file": "puzzles/spoiling-attack.json",
       "title": "Spoiling Attack",
@@ -399,6 +559,36 @@
       "maxTurns": 1,
       "difficulty": "hard",
       "edited": "2026-12-10T19:54:51.187Z"
+    },
+    {
+      "id": "storm-over-india",
+      "file": "puzzles/storm-over-india.json",
+      "title": "Storm over India",
+      "map": "world_war_ii_global_1940_original",
+      "ruleset": "1942",
+      "maxTurns": 1,
+      "difficulty": "medium",
+      "edited": "2026-12-26T00:45:32.885Z"
+    },
+    {
+      "id": "suez-or-bust",
+      "file": "puzzles/suez-or-bust.json",
+      "title": "Suez or Bust",
+      "map": "world_war_ii_v5_1942_second_edition",
+      "ruleset": "1942",
+      "maxTurns": 3,
+      "difficulty": "medium",
+      "edited": "2026-12-26T00:46:09.652Z"
+    },
+    {
+      "id": "three-islands-two-boats",
+      "file": "puzzles/three-islands-two-boats.json",
+      "title": "Three Islands, Two Boats",
+      "map": "world_war_ii_v5_1942_second_edition",
+      "ruleset": "1942",
+      "maxTurns": 4,
+      "difficulty": "hard",
+      "edited": "2026-12-26T00:46:18.025Z"
     },
     {
       "id": "tobruk",
@@ -411,6 +601,16 @@
       "edited": "2026-11-26T02:39:21.000Z"
     },
     {
+      "id": "volcano-island",
+      "file": "puzzles/volcano-island.json",
+      "title": "Volcano Island",
+      "map": "world_war_ii_v5_1942_second_edition",
+      "ruleset": "1942",
+      "maxTurns": 2,
+      "difficulty": "medium",
+      "edited": "2026-12-26T00:45:55.563Z"
+    },
+    {
       "id": "vyborg-thrust",
       "file": "puzzles/vyborg-thrust.json",
       "title": "Vyborg Thrust",
@@ -419,6 +619,16 @@
       "maxTurns": 2,
       "difficulty": "medium",
       "edited": "2026-11-18T06:30:59.000Z"
+    },
+    {
+      "id": "war-chest",
+      "file": "puzzles/war-chest.json",
+      "title": "War Chest",
+      "map": "world_war_ii_v5_1942_second_edition",
+      "ruleset": "1942",
+      "maxTurns": 4,
+      "difficulty": "medium",
+      "edited": "2026-12-26T00:46:15.074Z"
     },
     {
       "id": "what-to-buy",

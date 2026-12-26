@@ -1,0 +1,1083 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "quick-warm-up",
+  "title": "Quick Warm-Up",
+  "description": "Just a short one to get you going. Take Berlin. You have 100 turns.",
+  "author": "Tacticle",
+  "map": "world_war_ii_v5_1942_second_edition",
+  "ruleset": "1942",
+  "difficulty": "easy",
+  "playable": [
+    "10_sea_zone",
+    "11_sea_zone",
+    "12_sea_zone",
+    "13_sea_zone",
+    "14_sea_zone",
+    "15_sea_zone",
+    "16_sea_zone",
+    "17_sea_zone",
+    "18_sea_zone",
+    "19_sea_zone",
+    "1_sea_zone",
+    "20_sea_zone",
+    "21_sea_zone",
+    "22_sea_zone",
+    "23_sea_zone",
+    "24_sea_zone",
+    "25_sea_zone",
+    "26_sea_zone",
+    "27_sea_zone",
+    "28_sea_zone",
+    "29_sea_zone",
+    "2_sea_zone",
+    "30_sea_zone",
+    "31_sea_zone",
+    "32_sea_zone",
+    "33_sea_zone",
+    "34_sea_zone",
+    "35_sea_zone",
+    "36_sea_zone",
+    "37_sea_zone",
+    "38_sea_zone",
+    "39_sea_zone",
+    "3_sea_zone",
+    "40_sea_zone",
+    "41_sea_zone",
+    "42_sea_zone",
+    "43_sea_zone",
+    "44_sea_zone",
+    "45_sea_zone",
+    "46_sea_zone",
+    "47_sea_zone",
+    "48_sea_zone",
+    "49_sea_zone",
+    "4_sea_zone",
+    "50_sea_zone",
+    "51_sea_zone",
+    "52_sea_zone",
+    "53_sea_zone",
+    "54_sea_zone",
+    "55_sea_zone",
+    "56_sea_zone",
+    "57_sea_zone",
+    "58_sea_zone",
+    "59_sea_zone",
+    "5_sea_zone",
+    "60_sea_zone",
+    "61_sea_zone",
+    "62_sea_zone",
+    "63_sea_zone",
+    "64_sea_zone",
+    "65_sea_zone",
+    "6_sea_zone",
+    "7_sea_zone",
+    "8_sea_zone",
+    "9_sea_zone",
+    "afghanistan",
+    "alaska",
+    "algeria",
+    "anglo_egyptian_sudan",
+    "angola",
+    "anhwei",
+    "archangel",
+    "baltic_states",
+    "belgian_congo",
+    "belorussia",
+    "borneo",
+    "brazil",
+    "bulgaria_romania",
+    "burma",
+    "buryatia_s_s_r",
+    "caroline_islands",
+    "caucasus",
+    "central_america",
+    "central_united_states",
+    "chile",
+    "colombia_equador",
+    "east_indies",
+    "east_mexico",
+    "eastern_australia",
+    "eastern_canada",
+    "eastern_united_states",
+    "egypt",
+    "eire",
+    "evenki_national_okrug",
+    "finland",
+    "formosa",
+    "france",
+    "french_equatorial_africa",
+    "french_indo_china_thailand",
+    "french_madagascar",
+    "french_west_africa",
+    "germany",
+    "gibraltar",
+    "greenland",
+    "hawaiian_islands",
+    "himalaya",
+    "iceland",
+    "india",
+    "italian_east_africa",
+    "italy",
+    "iwo_jima",
+    "japan",
+    "karelia_s_s_r",
+    "kazakh_s_s_r",
+    "kiangsu",
+    "kwangtung",
+    "libya",
+    "malaya",
+    "manchuria",
+    "mexico",
+    "midway",
+    "mongolia",
+    "morocco",
+    "mozambique",
+    "new_guinea",
+    "new_zealand",
+    "northwestern_europe",
+    "norway",
+    "novosibirsk",
+    "okinawa",
+    "persia",
+    "peru_argentina",
+    "philippine_islands",
+    "poland",
+    "rhodesia",
+    "russia",
+    "sahara",
+    "saudi_arabia",
+    "sinkiang",
+    "solomon_islands",
+    "southern_europe",
+    "soviet_far_east",
+    "spain_portugal",
+    "sweden",
+    "switzerland",
+    "szechwan",
+    "trans_jordan",
+    "turkey",
+    "ukraine_s_s_r",
+    "union_of_south_africa",
+    "united_kingdom",
+    "venezuela",
+    "vologda",
+    "wake_island",
+    "west_indies",
+    "west_russia",
+    "western_australia",
+    "western_canada",
+    "western_united_states",
+    "yakut_s_s_r",
+    "yunnan"
+  ],
+  "maxTurns": 100,
+  "winCheck": "turnEnd",
+  "income": true,
+  "purchase": true,
+  "powers": {
+    "Soviet Union": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 24
+    },
+    "Germany": {
+      "team": "Axis",
+      "controller": "ai",
+      "money": 41
+    },
+    "United Kingdom": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 31
+    },
+    "Japan": {
+      "team": "Axis",
+      "controller": "ai",
+      "money": 30
+    },
+    "United States": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 42
+    }
+  },
+  "turnOrder": [
+    "Soviet Union",
+    "Germany",
+    "United Kingdom",
+    "Japan",
+    "United States"
+  ],
+  "setup": {
+    "10_sea_zone": {
+      "units": {
+        "United Kingdom": {
+          "transport": 1,
+          "destroyer": 1
+        }
+      }
+    },
+    "11_sea_zone": {
+      "units": {
+        "United States": {
+          "transport": 2,
+          "destroyer": 1
+        }
+      }
+    },
+    "14_sea_zone": {
+      "units": {
+        "United Kingdom": {
+          "cruiser": 1
+        }
+      }
+    },
+    "15_sea_zone": {
+      "units": {
+        "Germany": {
+          "transport": 1,
+          "battleship": 1
+        }
+      }
+    },
+    "17_sea_zone": {
+      "units": {
+        "United Kingdom": {
+          "destroyer": 1
+        }
+      }
+    },
+    "19_sea_zone": {
+      "units": {
+        "United States": {
+          "cruiser": 1
+        }
+      }
+    },
+    "35_sea_zone": {
+      "units": {
+        "United Kingdom": {
+          "carrier": 1,
+          "transport": 1,
+          "fighter": 1,
+          "cruiser": 1
+        }
+      }
+    },
+    "37_sea_zone": {
+      "units": {
+        "Japan": {
+          "battleship": 1,
+          "fighter": 2,
+          "carrier": 1
+        }
+      }
+    },
+    "39_sea_zone": {
+      "units": {
+        "United Kingdom": {
+          "transport": 1,
+          "submarine": 1,
+          "cruiser": 1
+        }
+      }
+    },
+    "44_sea_zone": {
+      "units": {
+        "Japan": {
+          "submarine": 1
+        }
+      }
+    },
+    "4_sea_zone": {
+      "units": {
+        "Soviet Union": {
+          "submarine": 1
+        }
+      }
+    },
+    "50_sea_zone": {
+      "units": {
+        "Japan": {
+          "fighter": 1,
+          "cruiser": 1,
+          "carrier": 1
+        }
+      }
+    },
+    "53_sea_zone": {
+      "units": {
+        "United States": {
+          "fighter": 1,
+          "carrier": 1,
+          "submarine": 1,
+          "destroyer": 1
+        }
+      }
+    },
+    "56_sea_zone": {
+      "units": {
+        "United States": {
+          "battleship": 1,
+          "destroyer": 1,
+          "transport": 1
+        }
+      }
+    },
+    "5_sea_zone": {
+      "units": {
+        "Germany": {
+          "transport": 1,
+          "submarine": 2,
+          "cruiser": 1
+        }
+      }
+    },
+    "60_sea_zone": {
+      "units": {
+        "Japan": {
+          "transport": 1,
+          "battleship": 1,
+          "destroyer": 1
+        }
+      }
+    },
+    "61_sea_zone": {
+      "units": {
+        "Japan": {
+          "transport": 1,
+          "destroyer": 1
+        }
+      }
+    },
+    "7_sea_zone": {
+      "units": {
+        "United Kingdom": {
+          "battleship": 1,
+          "transport": 1
+        }
+      }
+    },
+    "9_sea_zone": {
+      "units": {
+        "Germany": {
+          "submarine": 2
+        }
+      }
+    },
+    "afghanistan": {
+      "owner": null,
+      "units": {}
+    },
+    "alaska": {
+      "owner": "United States",
+      "units": {
+        "United States": {
+          "infantry": 1
+        }
+      }
+    },
+    "algeria": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1,
+          "artillery": 1
+        }
+      }
+    },
+    "anglo_egyptian_sudan": {
+      "owner": "United Kingdom",
+      "units": {}
+    },
+    "angola": {
+      "owner": null,
+      "units": {}
+    },
+    "anhwei": {
+      "owner": "United States",
+      "units": {
+        "United States": {
+          "infantry": 2
+        }
+      }
+    },
+    "archangel": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "tank": 1,
+          "infantry": 1
+        }
+      }
+    },
+    "baltic_states": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1,
+          "tank": 1
+        }
+      }
+    },
+    "belgian_congo": {
+      "owner": "United Kingdom",
+      "units": {}
+    },
+    "belorussia": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 3
+        }
+      }
+    },
+    "borneo": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 1
+        }
+      }
+    },
+    "brazil": {
+      "owner": "United States",
+      "units": {}
+    },
+    "bulgaria_romania": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "fighter": 1,
+          "tank": 1
+        }
+      }
+    },
+    "burma": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "infantry": 1
+        }
+      }
+    },
+    "buryatia_s_s_r": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 2
+        }
+      }
+    },
+    "caroline_islands": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 1
+        }
+      }
+    },
+    "caucasus": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "factory": 1,
+          "aaa": 1,
+          "artillery": 1,
+          "infantry": 3,
+          "tank": 1
+        }
+      }
+    },
+    "central_america": {
+      "owner": "United States",
+      "units": {}
+    },
+    "central_united_states": {
+      "owner": "United States",
+      "units": {
+        "United States": {
+          "infantry": 1
+        }
+      }
+    },
+    "chile": {
+      "owner": null,
+      "units": {}
+    },
+    "colombia_equador": {
+      "owner": null,
+      "units": {}
+    },
+    "east_indies": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 2
+        }
+      }
+    },
+    "east_mexico": {
+      "owner": "United States",
+      "units": {}
+    },
+    "eastern_australia": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "infantry": 2
+        }
+      }
+    },
+    "eastern_canada": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "tank": 1
+        }
+      }
+    },
+    "eastern_united_states": {
+      "owner": "United States",
+      "units": {
+        "United States": {
+          "factory": 1,
+          "tank": 1,
+          "aaa": 1,
+          "infantry": 2,
+          "artillery": 1,
+          "fighter": 1,
+          "bomber": 1
+        }
+      }
+    },
+    "egypt": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "infantry": 1,
+          "artillery": 1,
+          "tank": 1,
+          "fighter": 1
+        }
+      }
+    },
+    "eire": {
+      "owner": null,
+      "units": {}
+    },
+    "evenki_national_okrug": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 2
+        }
+      }
+    },
+    "finland": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 3
+        }
+      }
+    },
+    "formosa": {
+      "owner": "Japan",
+      "units": {}
+    },
+    "france": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "aaa": 1,
+          "infantry": 1,
+          "tank": 2
+        }
+      }
+    },
+    "french_equatorial_africa": {
+      "owner": "United Kingdom",
+      "units": {}
+    },
+    "french_indo_china_thailand": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "fighter": 1,
+          "infantry": 2,
+          "artillery": 1
+        }
+      }
+    },
+    "french_madagascar": {
+      "owner": "United Kingdom",
+      "units": {}
+    },
+    "french_west_africa": {
+      "owner": "United Kingdom",
+      "units": {}
+    },
+    "germany": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "factory": 1,
+          "aaa": 1,
+          "infantry": 3,
+          "tank": 2,
+          "bomber": 1,
+          "fighter": 1
+        }
+      }
+    },
+    "gibraltar": {
+      "owner": "United Kingdom",
+      "units": {}
+    },
+    "greenland": {
+      "owner": "United States",
+      "units": {}
+    },
+    "hawaiian_islands": {
+      "owner": "United States",
+      "units": {
+        "United States": {
+          "infantry": 1,
+          "fighter": 1
+        }
+      }
+    },
+    "himalaya": {
+      "owner": null,
+      "units": {}
+    },
+    "iceland": {
+      "owner": "United Kingdom",
+      "units": {}
+    },
+    "india": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "aaa": 1,
+          "factory": 1,
+          "infantry": 3
+        }
+      }
+    },
+    "italian_east_africa": {
+      "owner": "United Kingdom",
+      "units": {}
+    },
+    "italy": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "aaa": 1,
+          "tank": 1,
+          "factory": 1,
+          "infantry": 1
+        }
+      }
+    },
+    "iwo_jima": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 1
+        }
+      }
+    },
+    "japan": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "aaa": 1,
+          "factory": 1,
+          "infantry": 4,
+          "artillery": 1,
+          "tank": 1,
+          "fighter": 1,
+          "bomber": 1
+        }
+      }
+    },
+    "karelia_s_s_r": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 4,
+          "fighter": 1,
+          "artillery": 1,
+          "factory": 1
+        }
+      }
+    },
+    "kazakh_s_s_r": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 1
+        }
+      }
+    },
+    "kiangsu": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 4
+        }
+      }
+    },
+    "kwangtung": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 1,
+          "artillery": 1
+        }
+      }
+    },
+    "libya": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1,
+          "tank": 1
+        }
+      }
+    },
+    "malaya": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 1
+        }
+      }
+    },
+    "manchuria": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "fighter": 1,
+          "infantry": 3
+        }
+      }
+    },
+    "mexico": {
+      "owner": "United States",
+      "units": {}
+    },
+    "midway": {
+      "owner": "United States",
+      "units": {
+        "United States": {
+          "infantry": 1
+        }
+      }
+    },
+    "mongolia": {
+      "owner": null,
+      "units": {}
+    },
+    "morocco": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1
+        }
+      }
+    },
+    "mozambique": {
+      "owner": null,
+      "units": {}
+    },
+    "new_guinea": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 1
+        }
+      }
+    },
+    "new_zealand": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "infantry": 1
+        }
+      }
+    },
+    "northwestern_europe": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "fighter": 1,
+          "infantry": 1,
+          "tank": 1
+        }
+      }
+    },
+    "norway": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "fighter": 1
+        }
+      }
+    },
+    "novosibirsk": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 1
+        }
+      }
+    },
+    "okinawa": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 1
+        }
+      }
+    },
+    "persia": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "infantry": 1
+        }
+      }
+    },
+    "peru_argentina": {
+      "owner": null,
+      "units": {}
+    },
+    "philippine_islands": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 1,
+          "artillery": 1
+        }
+      }
+    },
+    "poland": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "tank": 1,
+          "fighter": 1,
+          "infantry": 2
+        }
+      }
+    },
+    "rhodesia": {
+      "owner": "United Kingdom",
+      "units": {}
+    },
+    "russia": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "factory": 1,
+          "aaa": 1,
+          "infantry": 4,
+          "artillery": 1,
+          "tank": 2,
+          "fighter": 1
+        }
+      }
+    },
+    "sahara": {
+      "owner": null,
+      "units": {}
+    },
+    "saudi_arabia": {
+      "owner": null,
+      "units": {}
+    },
+    "sinkiang": {
+      "owner": "United States",
+      "units": {}
+    },
+    "solomon_islands": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 1
+        }
+      }
+    },
+    "southern_europe": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1,
+          "artillery": 1
+        }
+      }
+    },
+    "soviet_far_east": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 2
+        }
+      }
+    },
+    "spain_portugal": {
+      "owner": null,
+      "units": {}
+    },
+    "sweden": {
+      "owner": null,
+      "units": {}
+    },
+    "switzerland": {
+      "owner": null,
+      "units": {}
+    },
+    "szechwan": {
+      "owner": "United States",
+      "units": {
+        "United States": {
+          "infantry": 2,
+          "fighter": 1
+        }
+      }
+    },
+    "trans_jordan": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "infantry": 1
+        }
+      }
+    },
+    "turkey": {
+      "owner": null,
+      "units": {}
+    },
+    "ukraine_s_s_r": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "artillery": 1,
+          "infantry": 3,
+          "tank": 1,
+          "fighter": 1
+        }
+      }
+    },
+    "union_of_south_africa": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "infantry": 1
+        }
+      }
+    },
+    "united_kingdom": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "infantry": 2,
+          "artillery": 1,
+          "tank": 1,
+          "factory": 1,
+          "aaa": 1,
+          "fighter": 2,
+          "bomber": 1
+        }
+      }
+    },
+    "venezuela": {
+      "owner": null,
+      "units": {}
+    },
+    "vologda": {
+      "owner": "Soviet Union",
+      "units": {}
+    },
+    "wake_island": {
+      "owner": "Japan",
+      "units": {
+        "Japan": {
+          "infantry": 1
+        }
+      }
+    },
+    "west_indies": {
+      "owner": "United States",
+      "units": {}
+    },
+    "west_russia": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 3,
+          "artillery": 1,
+          "tank": 1
+        }
+      }
+    },
+    "western_australia": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "infantry": 1
+        }
+      }
+    },
+    "western_canada": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "infantry": 1
+        }
+      }
+    },
+    "western_united_states": {
+      "owner": "United States",
+      "units": {
+        "United States": {
+          "aaa": 1,
+          "factory": 1,
+          "infantry": 2,
+          "fighter": 1
+        }
+      }
+    },
+    "yakut_s_s_r": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 1
+        }
+      }
+    },
+    "yunnan": {
+      "owner": "United States",
+      "units": {
+        "United States": {
+          "infantry": 2
+        }
+      }
+    }
+  },
+  "objectives": [
+    {
+      "type": "capture",
+      "territories": [
+        "germany"
+      ]
+    }
+  ],
+  "edited": "2026-12-26T00:47:36.593Z"
+}

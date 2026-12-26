@@ -1,0 +1,195 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "destination-algiers",
+  "title": "Destination Algiers",
+  "description": "The American army is ready on the East Coast and Algiers is three thousand miles away. Spend 28 IPCs and take Algeria within three turns.",
+  "author": "Tacticle",
+  "map": "world_war_ii_v5_1942_second_edition",
+  "ruleset": "1942",
+  "difficulty": "easy",
+  "playable": [
+    "10_sea_zone",
+    "11_sea_zone",
+    "12_sea_zone",
+    "13_sea_zone",
+    "14_sea_zone",
+    "15_sea_zone",
+    "18_sea_zone",
+    "1_sea_zone",
+    "22_sea_zone",
+    "23_sea_zone",
+    "2_sea_zone",
+    "7_sea_zone",
+    "8_sea_zone",
+    "9_sea_zone",
+    "algeria",
+    "central_united_states",
+    "eastern_canada",
+    "eastern_united_states",
+    "france",
+    "gibraltar",
+    "iceland",
+    "italy",
+    "libya",
+    "morocco",
+    "spain_portugal",
+    "united_kingdom",
+    "west_indies"
+  ],
+  "maxTurns": 3,
+  "winCheck": "turnEnd",
+  "income": false,
+  "purchase": true,
+  "powers": {
+    "United States": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 28
+    },
+    "Germany": {
+      "team": "Axis",
+      "controller": "ai",
+      "money": 0
+    }
+  },
+  "turnOrder": [
+    "United States",
+    "Germany"
+  ],
+  "setup": {
+    "10_sea_zone": {
+      "units": {
+        "United States": {
+          "cruiser": 1
+        }
+      }
+    },
+    "11_sea_zone": {
+      "units": {
+        "United States": {
+          "transport": 1,
+          "cruiser": 1,
+          "destroyer": 1
+        }
+      }
+    },
+    "14_sea_zone": {
+      "units": {
+        "Germany": {
+          "submarine": 1
+        }
+      }
+    },
+    "9_sea_zone": {
+      "units": {
+        "Germany": {
+          "submarine": 1
+        }
+      }
+    },
+    "algeria": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 3,
+          "artillery": 1
+        }
+      }
+    },
+    "central_united_states": {
+      "owner": "United States",
+      "units": {
+        "United States": {
+          "infantry": 2,
+          "tank": 1
+        }
+      }
+    },
+    "eastern_canada": {
+      "owner": "United Kingdom",
+      "units": {}
+    },
+    "eastern_united_states": {
+      "owner": "United States",
+      "units": {
+        "United States": {
+          "infantry": 5,
+          "artillery": 2,
+          "tank": 2,
+          "fighter": 1,
+          "bomber": 1,
+          "factory": 1
+        }
+      }
+    },
+    "france": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "fighter": 1
+        }
+      }
+    },
+    "gibraltar": {
+      "owner": "United Kingdom",
+      "units": {}
+    },
+    "iceland": {
+      "owner": "United Kingdom",
+      "units": {}
+    },
+    "italy": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1
+        }
+      }
+    },
+    "libya": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1,
+          "tank": 1
+        }
+      }
+    },
+    "morocco": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2
+        }
+      }
+    },
+    "spain_portugal": {
+      "owner": null,
+      "units": {}
+    },
+    "united_kingdom": {
+      "owner": "United Kingdom",
+      "units": {}
+    },
+    "west_indies": {
+      "owner": "United States",
+      "units": {}
+    }
+  },
+  "objectives": [
+    {
+      "type": "capture",
+      "territories": [
+        "algeria"
+      ]
+    }
+  ],
+  "edited": "2026-12-26T00:46:13.342Z",
+  "balance": {
+    "winRate": 0,
+    "games": 30,
+    "ai": 2
+  }
+}

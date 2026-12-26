@@ -1,0 +1,217 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "race-to-the-rhine",
+  "title": "Race to the Rhine",
+  "description": "The Allies are ashore in Normandy. The British move first, the Americans second, and the Germans are rushing reserves to the border. Take Western Germany within two turns.",
+  "author": "Tacticle",
+  "map": "world_war_ii_global_1940_original",
+  "ruleset": "1942",
+  "difficulty": "medium",
+  "playable": [
+    "105_sea_zone",
+    "109_sea_zone",
+    "110_sea_zone",
+    "111_sea_zone",
+    "112_sea_zone",
+    "113_sea_zone",
+    "93_sea_zone",
+    "denmark",
+    "france",
+    "germany",
+    "greater_southern_germany",
+    "holland_belgium",
+    "normandy_bordeaux",
+    "northern_italy",
+    "poland",
+    "scotland",
+    "slovakia_hungary",
+    "southern_france",
+    "spain",
+    "switzerland",
+    "united_kingdom",
+    "western_germany"
+  ],
+  "maxTurns": 2,
+  "winCheck": "turnEnd",
+  "income": false,
+  "purchase": false,
+  "powers": {
+    "United Kingdom": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 0
+    },
+    "United States": {
+      "team": "Allies",
+      "controller": "human",
+      "money": 0
+    },
+    "Germany": {
+      "team": "Axis",
+      "controller": "ai",
+      "money": 0
+    }
+  },
+  "turnOrder": [
+    "United Kingdom",
+    "United States",
+    "Germany"
+  ],
+  "setup": {
+    "110_sea_zone": {
+      "units": {
+        "United Kingdom": {
+          "cruiser": 1,
+          "destroyer": 1
+        },
+        "United States": {
+          "transport": 1
+        }
+      }
+    },
+    "denmark": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 1
+        }
+      }
+    },
+    "france": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 6,
+          "artillery": 2,
+          "tank": 2,
+          "aaa": 1
+        }
+      }
+    },
+    "germany": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 5,
+          "tank": 2,
+          "aaa": 1
+        }
+      }
+    },
+    "greater_southern_germany": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 4,
+          "artillery": 1,
+          "tank": 1
+        }
+      }
+    },
+    "holland_belgium": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "artillery": 1
+        }
+      }
+    },
+    "normandy_bordeaux": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "infantry": 4,
+          "artillery": 1,
+          "tank": 1
+        },
+        "United States": {
+          "infantry": 3,
+          "artillery": 1,
+          "tank": 5
+        }
+      }
+    },
+    "northern_italy": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "artillery": 1
+        }
+      }
+    },
+    "poland": {
+      "owner": "Germany",
+      "units": {}
+    },
+    "scotland": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "fighter": 1
+        }
+      }
+    },
+    "slovakia_hungary": {
+      "owner": "Germany",
+      "units": {}
+    },
+    "southern_france": {
+      "owner": "United States",
+      "units": {
+        "United States": {
+          "infantry": 2,
+          "artillery": 1
+        }
+      }
+    },
+    "spain": {
+      "owner": "Neutral_True",
+      "units": {}
+    },
+    "switzerland": {
+      "owner": "Neutral_True",
+      "units": {}
+    },
+    "united_kingdom": {
+      "owner": "United Kingdom",
+      "units": {
+        "United Kingdom": {
+          "infantry": 1,
+          "aaa": 1,
+          "fighter": 1
+        },
+        "United States": {
+          "fighter": 1,
+          "bomber": 1
+        }
+      }
+    },
+    "western_germany": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 3,
+          "aaa": 1,
+          "fighter": 1
+        }
+      }
+    }
+  },
+  "objectives": [
+    {
+      "type": "capture",
+      "territories": [
+        "western_germany"
+      ]
+    }
+  ],
+  "edited": "2026-12-26T00:45:41.818Z",
+  "balance": {
+    "winRate": 0.8,
+    "games": 30,
+    "ai": 2
+  }
+}
