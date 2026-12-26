@@ -2,7 +2,7 @@
   "format": "tacticle-scenario",
   "version": 1,
   "id": "iwo-jima-station",
-  "title": "Iwo Jima Station",
+  "title": "Iwo Jima Station - NOT GOOD",
   "description": "The shipyards of Japan launch new hulls every turn. Your task force holds the waters off Iwo Jima. Keep at least one American ship there for four turns.",
   "author": "Tacticle",
   "map": "world_war_ii_v5_1942_second_edition",
@@ -163,8 +163,7 @@
       }
     },
     "wake_island": {
-      "owner": "Japan",
-      "units": {}
+      "owner": "Japan"
     }
   },
   "objectives": [
@@ -182,7 +181,7 @@
       ]
     }
   ],
-  "edited": "2026-12-26T00:46:17.006Z",
+  "edited": "2026-12-26T17:23:49.367Z",
   "balance": {
     "winRate": 0.267,
     "games": 30,

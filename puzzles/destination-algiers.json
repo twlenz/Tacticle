@@ -3,7 +3,7 @@
   "version": 1,
   "id": "destination-algiers",
   "title": "Destination Algiers",
-  "description": "The American army is ready on the East Coast and Algiers is three thousand miles away. Spend 28 IPCs and take Algeria within three turns.",
+  "description": "The American army is ready on the East Coast and Algiers is three thousand miles away. Spend 28 IPCs and take Algeria within three turns (no income).",
   "author": "Tacticle",
   "map": "world_war_ii_v5_1942_second_edition",
   "ruleset": "1942",
@@ -51,11 +51,17 @@
       "team": "Axis",
       "controller": "ai",
       "money": 0
+    },
+    "United Kingdom": {
+      "team": "Allies",
+      "controller": "ai",
+      "money": 31
     }
   },
   "turnOrder": [
-    "United States",
-    "Germany"
+    "Germany",
+    "United Kingdom",
+    "United States"
   ],
   "setup": {
     "10_sea_zone": {
@@ -92,7 +98,7 @@
       "owner": "Germany",
       "units": {
         "Germany": {
-          "infantry": 3,
+          "infantry": 4,
           "artillery": 1
         }
       }
@@ -107,8 +113,7 @@
       }
     },
     "eastern_canada": {
-      "owner": "United Kingdom",
-      "units": {}
+      "owner": "United Kingdom"
     },
     "eastern_united_states": {
       "owner": "United States",
@@ -117,7 +122,7 @@
           "infantry": 5,
           "artillery": 2,
           "tank": 2,
-          "fighter": 1,
+          "fighter": 4,
           "bomber": 1,
           "factory": 1
         }
@@ -128,17 +133,21 @@
       "units": {
         "Germany": {
           "infantry": 2,
-          "fighter": 1
+          "fighter": 1,
+          "aaa": 1
         }
       }
     },
     "gibraltar": {
-      "owner": "United Kingdom",
-      "units": {}
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2
+        }
+      }
     },
     "iceland": {
-      "owner": "United Kingdom",
-      "units": {}
+      "owner": "United Kingdom"
     },
     "italy": {
       "owner": "Germany",
@@ -152,7 +161,7 @@
       "owner": "Germany",
       "units": {
         "Germany": {
-          "infantry": 1,
+          "infantry": 5,
           "tank": 1
         }
       }
@@ -161,21 +170,25 @@
       "owner": "Germany",
       "units": {
         "Germany": {
-          "infantry": 2
+          "infantry": 3
         }
       }
     },
     "spain_portugal": {
-      "owner": null,
-      "units": {}
+      "owner": null
     },
     "united_kingdom": {
-      "owner": "United Kingdom",
-      "units": {}
+      "owner": "United Kingdom"
     },
     "west_indies": {
-      "owner": "United States",
-      "units": {}
+      "owner": "United States"
+    },
+    "22_sea_zone": {
+      "units": {
+        "United States": {
+          "submarine": 1
+        }
+      }
     }
   },
   "objectives": [
@@ -186,7 +199,7 @@
       ]
     }
   ],
-  "edited": "2026-12-26T00:46:13.342Z",
+  "edited": "2026-12-26T17:18:46.280Z",
   "balance": {
     "winRate": 0,
     "games": 30,

@@ -3,7 +3,7 @@
   "version": 1,
   "id": "three-islands-two-boats",
   "title": "Three Islands, Two Boats",
-  "description": "Two transports, eight soldiers on the Australian docks and three oil islands to the north. Take the East Indies, Borneo and the Philippines within four turns.",
+  "description": "Two transports, eight soldiers on the Australian docks and three oil islands to the north. Take the East Indies, Borneo and the Philippines within three turns.",
   "author": "Tacticle",
   "map": "world_war_ii_v5_1942_second_edition",
   "ruleset": "1942",
@@ -40,7 +40,7 @@
     "solomon_islands",
     "western_australia"
   ],
-  "maxTurns": 4,
+  "maxTurns": 3,
   "winCheck": "turnEnd",
   "income": false,
   "purchase": false,
@@ -152,8 +152,7 @@
       }
     },
     "kwangtung": {
-      "owner": "Japan",
-      "units": {}
+      "owner": "Japan"
     },
     "malaya": {
       "owner": "Japan",
@@ -188,8 +187,7 @@
       }
     },
     "solomon_islands": {
-      "owner": "Japan",
-      "units": {}
+      "owner": "Japan"
     },
     "western_australia": {
       "owner": "United States",
@@ -210,7 +208,7 @@
       ]
     }
   ],
-  "edited": "2026-12-26T00:46:18.025Z",
+  "edited": "2026-12-26T16:48:31.932Z",
   "balance": {
     "winRate": 0.133,
     "games": 30,

@@ -2,7 +2,7 @@
   "format": "tacticle-scenario",
   "version": 1,
   "id": "war-chest",
-  "title": "War Chest",
+  "title": "War Chest - NOT BALANCED",
   "description": "Berlin has no more money to send. Whatever the southern front needs, it must take for itself. Bank 60 IPCs by the end of your fourth turn.",
   "author": "Tacticle",
   "map": "world_war_ii_v5_1942_second_edition",
@@ -72,8 +72,7 @@
       }
     },
     "archangel": {
-      "owner": "Soviet Union",
-      "units": {}
+      "owner": "Soviet Union"
     },
     "belorussia": {
       "owner": "Germany",
@@ -147,8 +146,7 @@
       }
     },
     "novosibirsk": {
-      "owner": "Soviet Union",
-      "units": {}
+      "owner": "Soviet Union"
     },
     "persia": {
       "owner": "United Kingdom",
@@ -172,12 +170,10 @@
       }
     },
     "trans_jordan": {
-      "owner": "United Kingdom",
-      "units": {}
+      "owner": "United Kingdom"
     },
     "turkey": {
-      "owner": null,
-      "units": {}
+      "owner": null
     },
     "ukraine_s_s_r": {
       "owner": "Germany",
@@ -192,8 +188,7 @@
       }
     },
     "vologda": {
-      "owner": "Soviet Union",
-      "units": {}
+      "owner": "Soviet Union"
     },
     "west_russia": {
       "owner": "Soviet Union",
@@ -207,10 +202,11 @@
   "objectives": [
     {
       "type": "bank",
-      "ipc": 60
+      "ipc": 60,
+      "territories": []
     }
   ],
-  "edited": "2026-12-26T00:46:15.074Z",
+  "edited": "2026-12-26T17:51:00.121Z",
   "balance": {
     "winRate": 0.367,
     "games": 30,

@@ -148,7 +148,7 @@
       "ruleset": "1942",
       "maxTurns": 3,
       "difficulty": "easy",
-      "edited": "2026-12-26T00:46:13.342Z"
+      "edited": "2026-12-26T17:18:46.280Z"
     },
     {
       "id": "east-african-sweep",
@@ -233,12 +233,12 @@
     {
       "id": "iwo-jima-station",
       "file": "puzzles/iwo-jima-station.json",
-      "title": "Iwo Jima Station",
+      "title": "Iwo Jima Station - NOT GOOD",
       "map": "world_war_ii_v5_1942_second_edition",
       "ruleset": "1942",
       "maxTurns": 4,
       "difficulty": "hard",
-      "edited": "2026-12-26T00:46:17.006Z"
+      "edited": "2026-12-26T17:23:49.367Z"
     },
     {
       "id": "karelian-front",
@@ -586,9 +586,9 @@
       "title": "Three Islands, Two Boats",
       "map": "world_war_ii_v5_1942_second_edition",
       "ruleset": "1942",
-      "maxTurns": 4,
+      "maxTurns": 3,
       "difficulty": "hard",
-      "edited": "2026-12-26T00:46:18.025Z"
+      "edited": "2026-12-26T16:48:31.932Z"
     },
     {
       "id": "tobruk",
@@ -623,12 +623,12 @@
     {
       "id": "war-chest",
       "file": "puzzles/war-chest.json",
-      "title": "War Chest",
+      "title": "War Chest - NOT BALANCED",
       "map": "world_war_ii_v5_1942_second_edition",
       "ruleset": "1942",
       "maxTurns": 4,
       "difficulty": "medium",
-      "edited": "2026-12-26T00:46:15.074Z"
+      "edited": "2026-12-26T17:51:00.121Z"
     },
     {
       "id": "what-to-buy",
