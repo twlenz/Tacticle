@@ -1,0 +1,224 @@
+{
+  "format": "tacticle-scenario",
+  "version": 1,
+  "id": "capture-everything",
+  "title": "Capture Everything",
+  "description": "Hold Ukraine for three turns and do not let the Soviet treasury reach 52 IPCs. But most of all, capture everything.",
+  "author": "Tacticle",
+  "map": "world_war_ii_v5_1942_second_edition",
+  "ruleset": "1942",
+  "difficulty": "medium",
+  "playable": [
+    "16_sea_zone",
+    "archangel",
+    "baltic_states",
+    "belorussia",
+    "bulgaria_romania",
+    "caucasus",
+    "evenki_national_okrug",
+    "finland",
+    "germany",
+    "karelia_s_s_r",
+    "kazakh_s_s_r",
+    "norway",
+    "novosibirsk",
+    "persia",
+    "poland",
+    "russia",
+    "ukraine_s_s_r",
+    "vologda",
+    "west_russia"
+  ],
+  "maxTurns": 3,
+  "winCheck": "roundEnd",
+  "income": true,
+  "purchase": false,
+  "powers": {
+    "Germany": {
+      "team": "Axis",
+      "controller": "human",
+      "money": 0,
+      "income": 0,
+      "incomeFixed": true
+    },
+    "Soviet Union": {
+      "team": "Allies",
+      "controller": "ai",
+      "money": 0
+    }
+  },
+  "turnOrder": [
+    "Germany",
+    "Soviet Union"
+  ],
+  "setup": {
+    "archangel": {
+      "owner": "Soviet Union"
+    },
+    "baltic_states": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "artillery": 1,
+          "tank": 1
+        }
+      }
+    },
+    "belorussia": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 3,
+          "artillery": 1,
+          "tank": 1
+        }
+      }
+    },
+    "bulgaria_romania": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2,
+          "fighter": 1
+        }
+      }
+    },
+    "caucasus": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 3,
+          "artillery": 1
+        }
+      }
+    },
+    "evenki_national_okrug": {
+      "owner": "Soviet Union"
+    },
+    "finland": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 3
+        }
+      }
+    },
+    "germany": {
+      "owner": "Germany"
+    },
+    "karelia_s_s_r": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 2
+        }
+      }
+    },
+    "kazakh_s_s_r": {
+      "owner": "Soviet Union"
+    },
+    "norway": {
+      "owner": "Germany"
+    },
+    "novosibirsk": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 1
+        }
+      }
+    },
+    "persia": {
+      "owner": "Soviet Union"
+    },
+    "poland": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 2
+        }
+      }
+    },
+    "russia": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 6,
+          "artillery": 1,
+          "tank": 2,
+          "fighter": 1,
+          "aaa": 1
+        }
+      }
+    },
+    "ukraine_s_s_r": {
+      "owner": "Germany",
+      "units": {
+        "Germany": {
+          "infantry": 6,
+          "artillery": 2,
+          "tank": 4,
+          "fighter": 1
+        }
+      }
+    },
+    "vologda": {
+      "owner": "Soviet Union"
+    },
+    "west_russia": {
+      "owner": "Soviet Union",
+      "units": {
+        "Soviet Union": {
+          "infantry": 5,
+          "artillery": 1,
+          "tank": 1,
+          "aaa": 1
+        }
+      }
+    }
+  },
+  "objectives": [
+    {
+      "type": "hold",
+      "territories": [
+        "ukraine_s_s_r"
+      ]
+    },
+    {
+      "type": "bank",
+      "side": "opponent",
+      "ipc": 52,
+      "territories": []
+    },
+    {
+      "type": "capture",
+      "territories": [
+        "caucasus",
+        "kazakh_s_s_r",
+        "novosibirsk",
+        "russia",
+        "evenki_national_okrug",
+        "vologda",
+        "archangel",
+        "karelia_s_s_r",
+        "west_russia",
+        "belorussia",
+        "ukraine_s_s_r",
+        "bulgaria_romania",
+        "poland",
+        "baltic_states",
+        "finland",
+        "norway",
+        "germany",
+        "persia"
+      ]
+    }
+  ],
+  "edited": "2026-12-27T02:34:37.573Z",
+  "balance": {
+    "winRate": 0.1,
+    "games": 30,
+    "ai": 2
+  }
+}

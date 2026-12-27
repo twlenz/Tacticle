@@ -17,17 +17,26 @@
     "17_sea_zone",
     "22_sea_zone",
     "23_sea_zone",
+    "24_sea_zone",
+    "27_sea_zone",
+    "28_sea_zone",
+    "33_sea_zone",
     "34_sea_zone",
+    "8_sea_zone",
     "9_sea_zone",
     "algeria",
     "anglo_egyptian_sudan",
     "egypt",
     "france",
+    "french_equatorial_africa",
+    "french_west_africa",
     "gibraltar",
+    "italian_east_africa",
     "italy",
     "libya",
     "morocco",
     "persia",
+    "sahara",
     "southern_europe",
     "trans_jordan"
   ],
@@ -61,14 +70,8 @@
           "transport": 3,
           "infantry": 3,
           "artillery": 1,
-          "tank": 2
-        }
-      }
-    },
-    "15_sea_zone": {
-      "units": {
-        "United Kingdom": {
-          "destroyer": 1
+          "tank": 2,
+          "submarine": 1
         }
       }
     },
@@ -89,22 +92,19 @@
       }
     },
     "anglo_egyptian_sudan": {
-      "owner": "United Kingdom",
-      "units": {}
+      "owner": "United Kingdom"
     },
     "egypt": {
       "owner": "United Kingdom",
       "units": {
         "United Kingdom": {
-          "infantry": 4,
-          "artillery": 1,
-          "tank": 1
+          "infantry": 2,
+          "artillery": 2
         }
       }
     },
     "france": {
-      "owner": "Germany",
-      "units": {}
+      "owner": "Germany"
     },
     "gibraltar": {
       "owner": "United Kingdom",
@@ -126,7 +126,7 @@
       "owner": "Germany",
       "units": {
         "Germany": {
-          "infantry": 1
+          "artillery": 2
         }
       }
     },
@@ -161,6 +161,30 @@
           "infantry": 1
         }
       }
+    },
+    "french_equatorial_africa": {
+      "units": {
+        "Germany": {
+          "infantry": 1
+        }
+      },
+      "owner": "Germany"
+    },
+    "french_west_africa": {
+      "owner": "Germany"
+    },
+    "24_sea_zone": {
+      "units": {
+        "United Kingdom": {
+          "destroyer": 1
+        }
+      }
+    },
+    "sahara": {
+      "owner": null
+    },
+    "italian_east_africa": {
+      "owner": "United Kingdom"
     }
   },
   "objectives": [
@@ -178,7 +202,7 @@
       ]
     }
   ],
-  "edited": "2026-12-26T00:46:09.652Z",
+  "edited": "2026-12-27T02:13:09.988Z",
   "balance": {
     "winRate": 0.133,
     "games": 30,

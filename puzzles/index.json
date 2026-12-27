@@ -28,7 +28,7 @@
       "ruleset": "1942",
       "maxTurns": 3,
       "difficulty": "medium",
-      "edited": "2026-12-26T00:46:06.078Z"
+      "edited": "2026-12-27T02:24:25.068Z"
     },
     {
       "id": "block-the-blitz",
@@ -49,6 +49,16 @@
       "maxTurns": 1,
       "difficulty": "medium",
       "edited": "2026-12-10T22:32:59.319Z"
+    },
+    {
+      "id": "capture-everything",
+      "file": "puzzles/capture-everything.json",
+      "title": "Capture Everything",
+      "map": "world_war_ii_v5_1942_second_edition",
+      "ruleset": "1942",
+      "maxTurns": 3,
+      "difficulty": "medium",
+      "edited": "2026-12-27T02:34:37.573Z"
     },
     {
       "id": "caucasus-stand",
@@ -438,7 +448,7 @@
       "ruleset": "1942",
       "maxTurns": 3,
       "difficulty": "hard",
-      "edited": "2026-12-26T00:45:58.131Z"
+      "edited": "2026-12-27T02:43:35.507Z"
     },
     {
       "id": "preserve-egypt",
@@ -538,7 +548,7 @@
       "ruleset": "1942",
       "maxTurns": 1,
       "difficulty": "hard",
-      "edited": "2026-12-26T00:45:40.280Z"
+      "edited": "2026-12-27T01:59:20.626Z"
     },
     {
       "id": "solomons-sky",
@@ -578,7 +588,7 @@
       "ruleset": "1942",
       "maxTurns": 3,
       "difficulty": "medium",
-      "edited": "2026-12-26T00:46:09.652Z"
+      "edited": "2026-12-27T02:13:09.988Z"
     },
     {
       "id": "three-islands-two-boats",

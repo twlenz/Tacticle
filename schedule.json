@@ -37,7 +37,12 @@
     "2026-12-25": "puzzles/money-islands.json",
     "2026-12-26": "puzzles/desert-airfields.json",
     "2026-12-27": "puzzles/quick-warm-up.json",
-    "2026-12-28": "puzzles/destination-algiers.json",
-    "2027-01-01": "puzzles/three-islands-two-boats.json"
+    "2026-12-28": "puzzles/three-islands-two-boats.json",
+    "2026-12-29": "puzzles/destination-algiers.json",
+    "2026-12-30": "puzzles/between-two-fleets.json",
+    "2026-12-31": "puzzles/capture-everything.json",
+    "2027-01-01": "puzzles/soft-underbelly.json",
+    "2027-01-02": "puzzles/pray.json",
+    "2027-01-03": "puzzles/suez-or-bust.json"
   }
 }

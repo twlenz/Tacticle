@@ -21,13 +21,15 @@
     "egypt",
     "france",
     "gibraltar",
-    "india",
     "italy",
     "libya",
     "morocco",
     "persia",
+    "sahara",
     "saudi_arabia",
     "southern_europe",
+    "spain_portugal",
+    "switzerland",
     "trans_jordan",
     "turkey"
   ],
@@ -87,7 +89,7 @@
     "17_sea_zone": {
       "units": {
         "United Kingdom": {
-          "destroyer": 1
+          "cruiser": 1
         }
       }
     },
@@ -95,7 +97,7 @@
       "units": {
         "United States": {
           "battleship": 1,
-          "cruiser": 1,
+          "cruiser": 2,
           "transport": 3,
           "infantry": 3,
           "artillery": 1,
@@ -113,7 +115,11 @@
     },
     "anglo_egyptian_sudan": {
       "owner": "United Kingdom",
-      "units": {}
+      "units": {
+        "United Kingdom": {
+          "infantry": 1
+        }
+      }
     },
     "bulgaria_romania": {
       "owner": "Germany",
@@ -136,7 +142,12 @@
     },
     "france": {
       "owner": "Germany",
-      "units": {}
+      "units": {
+        "Germany": {
+          "infantry": 3,
+          "aaa": 1
+        }
+      }
     },
     "gibraltar": {
       "owner": "United Kingdom",
@@ -145,10 +156,6 @@
           "fighter": 1
         }
       }
-    },
-    "india": {
-      "owner": "United Kingdom",
-      "units": {}
     },
     "italy": {
       "owner": "Germany",
@@ -189,15 +196,14 @@
       }
     },
     "saudi_arabia": {
-      "owner": null,
-      "units": {}
+      "owner": null
     },
     "southern_europe": {
       "owner": "Germany",
       "units": {
         "Germany": {
-          "infantry": 4,
-          "artillery": 1,
+          "infantry": 5,
+          "artillery": 2,
           "tank": 1
         }
       }
@@ -211,8 +217,16 @@
       }
     },
     "turkey": {
-      "owner": null,
-      "units": {}
+      "owner": null
+    },
+    "sahara": {
+      "owner": null
+    },
+    "spain_portugal": {
+      "owner": null
+    },
+    "switzerland": {
+      "owner": null
     }
   },
   "objectives": [
@@ -223,7 +237,7 @@
       ]
     }
   ],
-  "edited": "2026-12-26T00:45:40.280Z",
+  "edited": "2026-12-27T01:59:20.626Z",
   "balance": {
     "winRate": 0,
     "games": 30,

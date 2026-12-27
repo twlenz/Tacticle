@@ -9,8 +9,6 @@
   "ruleset": "1942",
   "difficulty": "medium",
   "playable": [
-    "44_sea_zone",
-    "48_sea_zone",
     "50_sea_zone",
     "51_sea_zone",
     "52_sea_zone",
@@ -159,7 +157,7 @@
       ]
     }
   ],
-  "edited": "2026-12-26T00:46:06.078Z",
+  "edited": "2026-12-27T02:24:25.068Z",
   "balance": {
     "winRate": 0.6,
     "games": 30,

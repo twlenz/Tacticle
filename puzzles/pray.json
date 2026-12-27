@@ -16,7 +16,8 @@
     "algeria",
     "egypt",
     "libya",
-    "morocco"
+    "morocco",
+    "trans_jordan"
   ],
   "maxTurns": 3,
   "winCheck": "turnEnd",
@@ -56,12 +57,7 @@
       }
     },
     "libya": {
-      "owner": "Germany",
-      "units": {
-        "Germany": {
-          "infantry": 1
-        }
-      }
+      "owner": "Germany"
     },
     "morocco": {
       "owner": "United Kingdom",
@@ -70,6 +66,14 @@
           "infantry": 2
         }
       }
+    },
+    "trans_jordan": {
+      "units": {
+        "Germany": {
+          "infantry": 1
+        }
+      },
+      "owner": "Germany"
     }
   },
   "objectives": [
@@ -80,7 +84,7 @@
       ]
     }
   ],
-  "edited": "2026-12-26T00:45:58.131Z",
+  "edited": "2026-12-27T02:43:35.507Z",
   "balance": {
     "winRate": 0,
     "games": 30,
